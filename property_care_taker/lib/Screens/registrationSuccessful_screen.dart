@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+//Needs to be verified PLEASE do not refer!!
+/*import 'package:flutter/material.dart';
 
 class RegistrationSuccessScreen extends StatelessWidget {
   const RegistrationSuccessScreen({super.key});
@@ -95,3 +96,4 @@ class RegistrationSuccessScreen extends StatelessWidget {
     );
   }
 }
+*/
