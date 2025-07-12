@@ -1,8 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Screens/setPassword_screen.dart';
 
-class OTPScreen extends StatelessWidget {
+class OTPScreen extends StatefulWidget {
   const OTPScreen({super.key});
+  @override
+  State<OTPScreen> createState() => _OTPInputState();
+}
+
+class _OTPInputState extends State<OTPScreen> {
+  final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  final List<TextEditingController> _controllers = List.generate(
+    4,
+    (_) => TextEditingController(),
+  );
+
+  @override
+  void dispose() {
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +63,7 @@ class OTPScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const SizedBox(height: 90),
-              
+
                   // Logo and Title
                   Column(
                     children: [
@@ -59,15 +80,15 @@ class OTPScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-              
+
                   const SizedBox(height: 30),
-              
+
                   // Card
                   Center(
                     child: Container(
                       width: 386,
                       height: 370,
-                      margin: const EdgeInsets.symmetric(horizontal: 30),
+                      margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 24,
@@ -96,64 +117,102 @@ class OTPScreen extends StatelessWidget {
                               color: Color(0xFF1E3D3D),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            "OTP sent to ...",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF707070),
-                              fontFamily: 'Poppins',
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 32),
-              
-                          // Mobile Number Field
-                          TextFormField(
-                            keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              hintText: "Mobile Number",
-                              hintStyle: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                color: Color(0xFF707070),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: Color(0xFF1FB198),
+                          //const SizedBox(height: 16),
+                          const SizedBox(height: 43),
+
+                          Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 57,
+                                  right: 89,
+                                ),
+                                child: const Text(
+                                  "OTP sent to ....",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF707070),
+                                    fontFamily: 'Poppins',
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
                               ),
-                              focusedBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: Color(0xFF1FB198),
-                                  width: 2,
-                                ),
-                              ),
-                            ),
+                            ],
                           ),
-              
+                          const SizedBox(height: 9),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(4, (index) {
+                              return Container(
+                                width: 40,
+                                height: 40,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                child: TextField(
+                                  controller: _controllers[index],
+                                  focusNode: _focusNodes[index],
+                                  textAlign: TextAlign.center,
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 1,
+                                  style: const TextStyle(fontSize: 24,fontWeight: FontWeight.bold, color: Colors.black),
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    counterText: "",
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                      borderSide: const BorderSide(
+                                        color: Color.fromRGBO(31, 177, 152, 1),
+                                        width: 2,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(5),
+                                      borderSide: const BorderSide(
+                                        color: Color.fromRGBO(31, 177, 152, 1),
+                                        width: 2.5,
+                                      ),
+                                    ),
+                                  ),
+                                  onChanged: (value) {
+                                    if (value.isNotEmpty && index < 3) {
+                                      FocusScope.of(
+                                        context,
+                                      ).requestFocus(_focusNodes[index + 1]);
+                                    } else if (value.isEmpty && index > 0) {
+                                      FocusScope.of(
+                                        context,
+                                      ).requestFocus(_focusNodes[index - 1]);
+                                    }
+                                  },
+                                ),
+                              );
+                            }),
+                          ),
+
                           const SizedBox(height: 55),
-              
+
                           // SEND OTP Button
                           ElevatedButton(
                             onPressed: () {
-                             Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              const SetpasswordScreen(),
-                                    ),
-                                  );
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => const SetpasswordScreen(),
+                                ),
+                              );
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1FB198),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 40,
-                                vertical: 14,
+                                vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(15),
                               ),
                               elevation: 6,
                             ),

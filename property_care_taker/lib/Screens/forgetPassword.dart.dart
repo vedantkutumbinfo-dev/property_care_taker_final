@@ -66,8 +66,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                   Center(
                     child: Container(
                       width: 386,
-                      height: 370,
-                      margin: const EdgeInsets.symmetric(horizontal: 30),
+                      height: 375,
+                      margin: const EdgeInsets.symmetric(horizontal: 30,vertical: 16),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                         vertical: 24,
@@ -79,7 +79,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                           BoxShadow(
                             color: Color.fromRGBO(0, 0, 0, 0.25),
                             blurRadius: 30,
-                            offset: Offset(0, 10),
+                            //offset: Offset(0, 10),
                           ),
                         ],
                       ),
@@ -88,7 +88,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                         children: [
                           const SizedBox(height: 16),
                           const Text(
-                            "Confirm Your OTP here",
+                            "Forget Password",
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -96,41 +96,51 @@ class ForgotPasswordScreen extends StatelessWidget {
                               color: Color(0xFF1E3D3D),
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            "Forget Password",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF707070),
-                              fontFamily: 'Poppins',
+                          const SizedBox(height: 43 ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Row(
+                              children: [
+                                const Text(
+                                  "Please Enter Your Mobile Number",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF707070),
+                                    fontFamily: 'Poppins',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 9),
               
                           // Mobile Number Field
-                          TextFormField(
+                          TextField(
                             keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              hintText: "Mobile Number",
-                              hintStyle: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                color: Color(0xFF707070),
-                              ),
-                              enabledBorder: UnderlineInputBorder(
+                            decoration: InputDecoration(
+                              enabledBorder: OutlineInputBorder(
                                 borderSide: BorderSide(
-                                  color: Color(0xFF1FB198),
+                                  color: Color.fromRGBO(31, 177, 152, 1),
+                                  width: 1.5,
                                 ),
                               ),
-                              focusedBorder: UnderlineInputBorder(
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(24),
                                 borderSide: BorderSide(
-                                  color: Color(0xFF1FB198),
+                                  color: Color.fromRGBO(31, 177, 152, 1),
                                   width: 2,
                                 ),
                               ),
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 14,
+                                
+                              ),
                             ),
                           ),
+
               
                           const SizedBox(height: 55),
               
@@ -153,7 +163,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 vertical: 14,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(15),
                               ),
                               elevation: 6,
                             ),

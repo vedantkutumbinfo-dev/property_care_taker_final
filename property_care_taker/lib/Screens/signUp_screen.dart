@@ -146,13 +146,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                         const SizedBox(height: 14),
 
-                        // TENANT NAME 
+                        // BROKER NAME 
                         Padding(
                           padding:
                               const EdgeInsets.symmetric(horizontal: 34.0),
                           child: TextFormField(
                             decoration: const InputDecoration(
-                              hintText: "Tenant Full Name",
+                              hintText: "Broker Full Name",
                               hintStyle: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -173,7 +173,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           padding:
                               const EdgeInsets.symmetric(horizontal: 34.0),
                           child: TextFormField(
-                            obscureText: true,
+                            obscureText: false,
                             decoration: const InputDecoration(
                               hintText: "Mobile Number",
                               hintStyle: TextStyle(fontSize: 14),
@@ -190,7 +190,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           padding:
                               const EdgeInsets.symmetric(horizontal: 34.0),
                           child: TextFormField(
-                            obscureText: true,
+                            obscureText: false,
                             decoration: const InputDecoration(
                               hintText: "Email Id",
                               hintStyle: TextStyle(fontSize: 14),

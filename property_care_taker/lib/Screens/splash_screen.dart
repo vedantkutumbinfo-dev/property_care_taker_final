@@ -67,22 +67,18 @@ class SplashScreen extends StatelessWidget {
 
                     const SizedBox(height: 16),
                     
-                    Positioned(
-                      top: 474.75,
-                      left: 66,
-                      child: SizedBox(
-                        width: 297,
-                        child: Text(
-                          "Lorem ipsum dolor sit amet consectetur. Eget sit nec et euismod. Consequat urna quam felis interdum quisque. Malesuada adipiscing tristique ut eget sed.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontWeight: FontWeight.w400,
-                            fontSize: 12,
-                            height: 1.57,
-                            letterSpacing: 0.0,
-                            color: Colors.black.withAlpha(222),
-                          ),
+                    SizedBox(
+                      width: 297,
+                      child: Text(
+                        "Lorem ipsum dolor sit amet consectetur. Eget sit nec et euismod. Consequat urna quam felis interdum quisque. Malesuada adipiscing tristique ut eget sed.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Roboto',
+                          fontWeight: FontWeight.w400,
+                          fontSize: 12,
+                          height: 1.57,
+                          letterSpacing: 0.0,
+                          color: Colors.black.withAlpha(222),
                         ),
                       ),
                     ),
