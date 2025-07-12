@@ -1,4 +1,4 @@
-//Needs to be verified PLEASE do not refer!!
+//Needs changes PLEASE do not refer!!
 /*import 'package:flutter/material.dart';
 
 class RegistrationSuccessScreen extends StatelessWidget {
