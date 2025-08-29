@@ -64,7 +64,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     }
 
     final url = Uri.parse(
-      'https://pct-backend-production.up.railway.app/api/appartment/add-flat',
+      'https://pct-backend-production-c6ed.up.railway.app/api/appartment/add-flat',
     );
 
     try {
@@ -110,7 +110,8 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     }
 
     final url = Uri.parse(
-        'https://pct-backend-production.up.railway.app/api/property/add');
+      'https://pct-backend-production-c6ed.up.railway.app/api/property/add',
+    );
 
     try {
       log("Sending property data to backend: $propertyData");
@@ -151,9 +152,9 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     if (token == null || token.isEmpty) {
       log("Token not found on AppartmentInfoScreen");
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Please login again")),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Please login again")));
         Navigator.pop(context);
       }
     } else {
@@ -190,27 +191,45 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
             children: [
               const SectionHeader(title: 'FLAT DETAILS'),
               const SizedBox(height: 10),
-              CustomTextField(label: 'Building Name', controller: buildingNameController),
+              CustomTextField(
+                label: 'Building Name',
+                controller: buildingNameController,
+              ),
               const SizedBox(height: 17),
               Row(
                 children: [
                   Expanded(
-                    child: CustomTextField(label: 'Wing', controller: wingController),
+                    child: CustomTextField(
+                      label: 'Wing',
+                      controller: wingController,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: CustomTextField(label: 'Type of Flat', controller: typeController),
+                    child: CustomTextField(
+                      label: 'Type of Flat',
+                      controller: typeController,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: CustomTextField(label: 'Flat Number', controller: flatNumberController),
+                    child: CustomTextField(
+                      label: 'Flat Number',
+                      controller: flatNumberController,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 17),
-              CustomTextField(label: 'Address Line 1', controller: address1Controller),
+              CustomTextField(
+                label: 'Address Line 1',
+                controller: address1Controller,
+              ),
               const SizedBox(height: 17),
-              CustomTextField(label: 'Address Line 2', controller: address2Controller),
+              CustomTextField(
+                label: 'Address Line 2',
+                controller: address2Controller,
+              ),
               const SizedBox(height: 25),
               const Padding(
                 padding: EdgeInsets.only(left: 5),
@@ -283,7 +302,9 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                       ],
                     };
 
-                    final savedProperty = await savePropertyToBackend(appartmentData,);
+                    final savedProperty = await savePropertyToBackend(
+                      appartmentData,
+                    );
 
                     setState(() => _isSaving = false);
 
@@ -293,10 +314,10 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
 
                       await addPropertyIdToPrefs(savedProperty['_id']);
                       if (flatAdded) {
-      log("[SAVE] Flat added successfully to backend");
-    } else {
-      log("[SAVE] Failed to add flat separately");
-    }
+                        log("[SAVE] Flat added successfully to backend");
+                      } else {
+                        log("[SAVE] Failed to add flat separately");
+                      }
 
                       // ---- Normalize backend response to match UI ----
                       final normalizedData = <String, String>{
@@ -404,7 +425,11 @@ class SectionHeader extends StatelessWidget {
 class CustomTextField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
-  const CustomTextField({super.key, required this.label, required this.controller});
+  const CustomTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {

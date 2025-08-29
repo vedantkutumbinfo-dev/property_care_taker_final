@@ -30,6 +30,9 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
     try {
       log("Fetching property details for ID: ${widget.propertyId}");
       final property = await context.read<PropertyProvider>().fetchPropertyById(widget.propertyId, widget.token);
+
+      log("Raw property response: $property");
+      
       setState(() {
         propertyDetails = property;
         isLoading = false;

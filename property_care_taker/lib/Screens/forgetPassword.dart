@@ -23,7 +23,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    final Uri url = Uri.parse("https://pct-backend-production.up.railway.app/api/broker/forgot-password");
+    final Uri url = Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/broker/forgot-password");
 
 
     try {

@@ -34,7 +34,7 @@ class _OTPInputState extends State<OTPScreen> {
 
   try {
     final response = await http.post(
-      Uri.parse("https://pct-backend-production.up.railway.app/api/broker/verify-otp"),
+      Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/broker/verify-otp"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
         "userName": widget.mobileNumber,

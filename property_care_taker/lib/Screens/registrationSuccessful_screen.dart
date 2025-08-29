@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 //Needs changes PLEASE do not refer!!
-/*import 'package:flutter/material.dart';
-=======
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
->>>>>>> 8bf3fa3 (Initial commit)
 
 class RegistrationSuccessScreen extends StatelessWidget {
   final String name; 
@@ -123,4 +119,4 @@ class RegistrationSuccessScreen extends StatelessWidget {
     );
   }
 }
-*/
+

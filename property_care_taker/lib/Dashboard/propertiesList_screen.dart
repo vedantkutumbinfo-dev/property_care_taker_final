@@ -36,7 +36,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
     final response = await http.post(
       Uri.parse(
-        'https://pct-backend-production.up.railway.app/api/property/add',
+        'https://pct-backend-production-c6ed.up.railway.app/api/property/add',
       ),
       headers: {
         'Authorization': 'Bearer $token',
@@ -121,51 +121,66 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     }
   }
 */
+
   Future<void> fetchUserProperties() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  List<String> propertyIds = prefs.getStringList('propertyIds') ?? [];
   String? token = prefs.getString('token');
+  String? brokerId = prefs.getString('id'); // logged-in broker's id
 
-  if (token == null || token.isEmpty) {
-    log("No token found in SharedPreferences while fetching properties");
+  if (token == null || token.isEmpty || brokerId == null) {
+    log("Missing token or brokerId while fetching properties");
     return;
   }
 
-  List<Map<String, String>> mappedList = [];
-
-  for (var id in propertyIds) {
-    final response = await http.get(
-      Uri.parse('https://pct-backend-production.up.railway.app/api/property/fetch?id=$id'),
+  try {
+    final response = await http.post(
+      Uri.parse(
+        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch-all',
+      ),
       headers: {
-        'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
         'x-access-token': token,
       },
     );
 
     if (response.statusCode == 200) {
       final body = jsonDecode(response.body);
-      if (body['success'] == true && body['data'] != null) {
-        final e = body['data'];
-        final propertyType = (e['propertyType'] ?? '').toString();
-        final type = propertyType.toLowerCase() == 'appartment' ? 'Apartment' : propertyType;
-        final units = (e['details'] is List) ? (e['details'] as List).length : 0;
+      log("Fetched properties successfully: $body");
 
-        mappedList.add({
-          'name': e['name']?.toString() ?? '',
-          'type': type,
-          'units': units.toString(),
-          'propertyId': e['_id']?.toString() ?? '',
-        });
+      if (body['success'] == true && body['data'] != null) {
+        final List<dynamic> allProperties = body['data'];
+
+        //  Filter only properties of this broker
+        final brokerProperties = allProperties.where((e) {
+          return e['brokerId']?.toString() == brokerId;
+        }).toList();
+
+        // Map to your required format
+        final mappedList = brokerProperties.map<Map<String, String>>((e) {  
+          final propertyType = (e['propertyType'] ?? '').toString();
+          final type = propertyType.toLowerCase() == 'appartment'
+              ? 'Apartment'
+              : propertyType;
+          final units = (e['details'] is List) ? (e['details'] as List).length : 0;
+
+          return {
+            'name': e['name']?.toString() ?? '',
+            'type': type,
+            'units': units.toString(),
+            'propertyId': e['id']?.toString() ?? '',
+          };
+        }).toList();
+
+        context.read<PropertyProvider>().setProperties(mappedList);
       }
     } else {
-      log("Error fetching property $id: ${response.body}");
+      log("Error fetching properties: ${response.body}");
     }
+  } catch (err) {
+    log("Exception fetching properties: $err");
   }
-
-  context.read<PropertyProvider>().setProperties(mappedList);
 }
-
 
 
   @override

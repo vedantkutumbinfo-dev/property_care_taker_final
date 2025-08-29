@@ -70,7 +70,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
     }
 
     final url =
-        Uri.parse('https://pct-backend-production.up.railway.app/api/property/add');
+        Uri.parse('https://pct-backend-production-c6ed.up.railway.app/api/property/add');
 
     try {
       log("Sending PG data: $PGData");

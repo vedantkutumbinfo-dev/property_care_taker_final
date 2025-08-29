@@ -44,10 +44,10 @@ class PropertyProvider with ChangeNotifier {
     log("Fetching property details for ID: $id");
     log("Token being used: $token");
 
-  final response = await http.get(Uri.parse("https://pct-backend-production.up.railway.app/api/properties/fetch?id=$id"),
+  final response = await http.get(Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/properties/fetch/$id"),
   headers: {
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
+      //'Authorization': 'Bearer $token',
       'x-access-token': token,
     },);
     

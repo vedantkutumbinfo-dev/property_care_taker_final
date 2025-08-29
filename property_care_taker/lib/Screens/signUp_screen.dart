@@ -29,9 +29,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
 
   final String brokerURL =
-      'https://pct-backend-production.up.railway.app/api/broker/register';
+      'https://pct-backend-production-c6ed.up.railway.app/api/broker/register';
   final String tenantURL =
-      'https://pct-backend-production.up.railway.app/api/tenent/register';
+      'https://pct-backend-production-c6ed.up.railway.app/api/tenent/register';
 
   Future<void> registerUser() async {
     // For Broker: check password match
@@ -157,9 +157,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const Text(
                         "Property Care Taker",
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 18  ,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E3D3D),
+                          color: Color.fromRGBO(18, 94, 81, 1),
                           fontFamily: 'Poppins',
                         ),
                       ),
@@ -168,8 +168,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 20),
                   Container(
                     width: 370,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    height: 616,
+                    // padding:
+                    //     const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(15),
@@ -184,47 +185,46 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Column(
                       children: [
                         // Tab Switch
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedTab = 0;
-                                });
-                              },
-                              child: Text(
-                                'BROKER',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                  fontFamily: 'Poppins',
-                                  color: selectedTab == 0
-                                      ? const Color(0xFF1E3D3D)
-                                      : Colors.grey,
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        //   children: [
+                        //     GestureDetector(
+                        //       onTap: () {
+                        //         setState(() {
+                        //           selectedTab = 0;
+                        //         });
+                        //       },
+                        //       child: Image.asset('assets/images/broker.png'),
+                        //     ),
+                        //     GestureDetector(
+                        //       onTap: () {
+                        //         setState(() {
+                        //           selectedTab = 1;
+                        //         });
+                        //       },
+                        //       child: Image.asset('assets/images/broker.png'),
+                        //     ),
+                        //   ],
+                        // ),
+
+                        GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      selectedTab =
+                                          selectedTab == 0
+                                              ? 1
+                                              : 0; // Toggle between 0 and 1
+                                    });
+                                  },
+                                  child: Image.asset(
+                                    selectedTab == 0
+                                        ? 'assets/images/broker.png'
+                                        : 'assets/images/tenent.png',
+                                    width: 500,
+                                    height: 50,
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedTab = 1;
-                                });
-                              },
-                              child: Text(
-                                'TENANT',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12,
-                                  fontFamily: 'Poppins',
-                                  color: selectedTab == 1
-                                      ? const Color.fromRGBO(255, 61, 0, 1)
-                                      : Colors.grey,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 33),
                         const Text(
                           "SIGN UP",
@@ -239,7 +239,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                         // Name Field
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 34.0),
+                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
                           child: TextFormField(
                             controller: nameController,
                             decoration: InputDecoration(
@@ -260,7 +260,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                         // Mobile Field
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 34.0),
+                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
                           child: TextFormField(
                             controller: mobileController,
                             keyboardType: TextInputType.phone,
@@ -277,7 +277,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                         // Email Field
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 34.0),
+                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
                           child: TextFormField(
                             controller: emailController,
                             keyboardType: TextInputType.emailAddress,
@@ -296,7 +296,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         if (selectedTab == 1) ...[
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               obscureText: true,
                               controller: passwordController,
@@ -313,7 +313,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const SizedBox(height: 20),
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               obscureText: true,
                               controller: confirmPasswordController,
@@ -330,7 +330,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const SizedBox(height: 20),
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               controller: address1Controller,
                               decoration: const InputDecoration(
@@ -346,7 +346,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const SizedBox(height: 20),
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               controller: address2Controller,
                               decoration: const InputDecoration(
@@ -365,7 +365,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         if (selectedTab == 0) ...[
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               controller: passwordController,
                               obscureText: true,
@@ -382,7 +382,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           const SizedBox(height: 20),
                           Padding(
                             padding:
-                                const EdgeInsets.symmetric(horizontal: 34.0),
+                                const EdgeInsets.symmetric(horizontal: 58.0),
                             child: TextFormField(
                               controller: confirmPasswordController,
                               obscureText: true,
@@ -396,7 +396,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 55),
                         ],
 
                         // Submit Button
