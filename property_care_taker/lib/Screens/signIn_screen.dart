@@ -1,6 +1,13 @@
+import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Screens/forgetPassword.dart.dart';
+import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
+import 'package:property_care_taker/Dashboard/home_Screen.dart';
+import 'package:property_care_taker/Screens/forgetPassword.dart';
 import 'package:property_care_taker/Screens/signUp_screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -10,8 +17,93 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final userNameController = TextEditingController();
+  final passwordController = TextEditingController();
+
   bool rememberMe = false;
   int selectedTab = 0;
+
+  Future<void> loginUser() async {
+    final String backendUrl =
+        selectedTab == 0
+            ? 'https://pct-backend-production.up.railway.app/api/broker/login'
+            : 'https://pct-backend-production.up.railway.app/api/tenent/login';
+
+    try {
+      final response = await http.post(
+        Uri.parse(backendUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'userName': userNameController.text.trim(),
+          'password': passwordController.text.trim(),
+        }),
+      );
+
+      final responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        final prefs = await SharedPreferences.getInstance();
+        if (selectedTab == 0) {
+          final String token = responseData['token'] ?? '';
+          await prefs.setString('token', token);
+        } else {
+          // Tenant login – no token is given
+          await prefs.setString(
+            'token',
+            '',
+          ); // store empty token or handle accordingly
+        }
+
+        if (response.statusCode == 200 && responseData['success'] == true) {
+          final prefs = await SharedPreferences.getInstance();
+
+          if (selectedTab == 0) {
+            // Broker login with token
+            final String token = responseData['token'] ?? '';
+            final broker = responseData['data'];
+            await prefs.setString('token', token);
+            await UserPreferences.saveUserData(
+              id: broker['_id'] ?? '',
+              token: token,
+              name: broker['name'] ?? '',
+              email: broker['email'] ?? '',
+              mobileNumber: broker['mobileNumber'] ?? '',
+            );
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => HomeScreen()),
+            );
+          } else {
+            // Tenant login (no token from backend)
+            final tenantData = responseData['data'];
+            final tenantId = tenantData['tenantId'] ?? tenantData['_id'] ?? '';
+            await prefs.setString('token', ''); // store empty token
+            await UserPreferences.saveUserData(
+              id: tenantId,
+              token: '',
+              name: userNameController.text.trim(),
+              email: '',
+              mobileNumber: '',
+            );
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => TenantHomePageScreen(tenantId: tenantId),
+              ),
+            );
+          }
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(responseData['message'] ?? 'Login failed')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Something went wrong.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,16 +143,19 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 60),
-                
+
                     // Logo + Title
                     Padding(
-                      padding: const EdgeInsets.only(left: 113,right: 114),
+                      padding: const EdgeInsets.only(left: 113, right: 114),
                       child: SizedBox(
                         width: 203,
                         height: 100,
                         child: Column(
                           children: [
-                            Image.asset('assets/images/splash_logo.png', height: 65),
+                            Image.asset(
+                              'assets/images/splash_logo.png',
+                              height: 65,
+                            ),
                             const SizedBox(height: 10),
                             const Text(
                               "Property Care Taker",
@@ -75,18 +170,21 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                     ),
-                
+
                     const SizedBox(height: 13),
-                
+
                     // Card Container
                     SizedBox(
                       width: 370,
                       height: 495,
+
                       // top: 216,
                       // left: 30,
-                
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 24,vertical: 12.9),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12.9,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 20,
@@ -109,7 +207,8 @@ class _SignInScreenState extends State<SignInScreen> {
                             children: [
                               // Tab Bar: Broker / Tenant (static in this mock)
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
                                 children: [
                                   GestureDetector(
                                     onTap: () {
@@ -151,11 +250,10 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 ],
                               ),
-                
+
                               // const SizedBox(height: 24),
-                
                               const SizedBox(height: 29),
-                
+
                               Padding(
                                 padding: const EdgeInsets.only(top: 90),
                                 child: const Text(
@@ -168,21 +266,28 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 ),
                               ),
-                
+
                               const SizedBox(height: 10),
-                
+
                               // Username
                               Padding(
-                                padding: const EdgeInsets.only(left: 45, right: 45),
+                                padding: const EdgeInsets.only(
+                                  left: 45,
+                                  right: 45,
+                                ),
                                 child: TextFormField(
-                                  decoration: const InputDecoration(
-                                    hintText: "Username",
-                                    hintStyle: TextStyle(
+                                  controller: userNameController,
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        selectedTab == 0
+                                            ? "Broker Username"
+                                            : "Tenant Username",
+                                    hintStyle: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w400,
                                       fontFamily: 'Poppins',
                                     ),
-                                    enabledBorder: UnderlineInputBorder(
+                                    enabledBorder: const UnderlineInputBorder(
                                       borderSide: BorderSide(
                                         color: Color(0xFF1FB198),
                                       ),
@@ -190,13 +295,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 ),
                               ),
-                
+
                               const SizedBox(height: 20),
-                
+
                               // Password
                               Padding(
-                                padding: const EdgeInsets.only(left: 45, right: 45),
+                                padding: const EdgeInsets.only(
+                                  left: 45,
+                                  right: 45,
+                                ),
                                 child: TextFormField(
+                                  controller: passwordController,
                                   obscureText: true,
                                   decoration: const InputDecoration(
                                     hintText: "Password",
@@ -209,14 +318,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                   ),
                                 ),
                               ),
-                
+
                               const SizedBox(height: 7),
-                
+
                               // Remember me & Forgot password
-                              Row(                          
+                              Row(
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.only(left:18 ,right:12 ),
+                                    padding: const EdgeInsets.only(
+                                      left: 18,
+                                      right: 12,
+                                    ),
                                     child: Row(
                                       children: [
                                         Checkbox(
@@ -229,13 +341,14 @@ class _SignInScreenState extends State<SignInScreen> {
                                           activeColor: Color(0xFF1FB198),
                                           //visualDensity: VisualDensity.compact,
                                         ),
-                                        const Text("Remember me",style: TextStyle(
-                                          fontSize: 12,
-                                        ),),
+                                        const Text(
+                                          "Remember me",
+                                          style: TextStyle(fontSize: 12),
+                                        ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 0.1,),
+                                  const SizedBox(width: 0.1),
                                   TextButton(
                                     onPressed: () {
                                       Navigator.push(
@@ -249,17 +362,38 @@ class _SignInScreenState extends State<SignInScreen> {
                                     },
                                     child: const Text(
                                       "Forget password?",
-                                      style: TextStyle(color: Colors.black,fontSize: 12),
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                
+
                               const SizedBox(height: 10),
-                
+
                               // Login Button
                               ElevatedButton(
-                                onPressed: () {},
+                                onPressed: loginUser,
+                                // () {
+                                //     Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder:
+                                //         (context) => const HomeScreen(),
+                                //   ),
+                                // );
+                                // },
+                                //  () {
+                                //     Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder:
+                                //         (context) => const TenantHomePageScreen (tenantId: '',),
+                                //   ),
+                                // );
+                                //   },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF1FB198),
                                   padding: const EdgeInsets.only(
@@ -280,13 +414,12 @@ class _SignInScreenState extends State<SignInScreen> {
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
                                     color: Colors.white,
-                                    
                                   ),
                                 ),
                               ),
-                
+
                               const SizedBox(height: 12),
-                
+
                               // Sign up redirect
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -294,12 +427,12 @@ class _SignInScreenState extends State<SignInScreen> {
                                   const Text("Don't have an account ? "),
                                   GestureDetector(
                                     onTap: () {
-                                       Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SignUpScreen(),
-                              ),
-                            );
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => SignUpScreen(),
+                                        ),
+                                      );
                                     },
                                     child: const Text(
                                       "SIGN UP",
@@ -307,7 +440,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                         color: Color.fromRGBO(0, 0, 0, 1),
                                         fontWeight: FontWeight.bold,
                                         decoration: TextDecoration.underline,
-                                        decorationColor: Color.fromRGBO(0, 0, 0, 1),
+                                        decorationColor: Color.fromRGBO(0,0,0,1,),
                                         decorationThickness: 1.00,
                                       ),
                                     ),
@@ -328,10 +461,7 @@ class _SignInScreenState extends State<SignInScreen> {
               width: 121.15,
               top: 205,
               height: 162,
-              child: Image.asset(
-                                'assets/images/SignIn_logo.png',
-                                height: 162,
-                              ),
+              child: Image.asset('assets/images/SignIn_logo.png', height: 162),
             ),
           ],
         ),

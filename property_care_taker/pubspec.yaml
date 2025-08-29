@@ -7,9 +7,17 @@ environment:
   sdk: ^3.7.0
 
 dependencies:
+  fl_chart: ^1.0.0
   flutter:
     sdk: flutter
   flutter_svg: ^2.0.9
+  image_picker: ^1.1.2
+  permission_handler: ^11.3.0
+  http: ^0.13.6
+  shared_preferences: ^2.2.2
+  provider: ^6.0.5
+  
+
 
 dev_dependencies:
   flutter_test:
@@ -23,6 +31,42 @@ flutter:
   assets:
       - assets/images/splash_logo.png
       - assets/images/SignIn_logo.png
+      - assets/images/homeGraph.png
+      - assets/images/homePieChart.png
+      - assets/images/homeIcon.png
+      - assets/images/propertiesIcon.png
+      - assets/images/tenentsIcon.png
+      - assets/images/ledgerIcon.png
+      - assets/images/homeIconDark.png
+      - assets/images/propertiesIconDark.png
+      - assets/images/tenentsIconDark.png
+      - assets/images/ledgerIconDark.png
+      - assets/images/passwordIcon.png
+      - assets/images/profilePic.png
+      - assets/images/profilePicDemo.png
+      - assets/images/addProperty.png
+      - assets/images/informationIcon.png
+      - assets/images/informationIconDark.png
+      - assets/images/helpIcon.png
+      - assets/images/helpIconDark.png
+      - assets/images/profileIcon.png
+      - assets/images/ledger.png
+      - assets/images/notificationIcon.png
+      - assets/images/logOutIcon.png
+      - assets/images/tenantProfileIcon.png
+      - assets/images/profileCamera.png
+      - assets/images/editIcon.png
+      - assets/images/resendIcon.png
+      - assets/images/openIcon.png
+      - assets/images/closeIcon.png
+      - assets/images/uploadIcon.png
+      - assets/images/calenderIcon.png
+      - assets/images/unallotedIcon.png
+      - assets/images/eyeIcon.png
+      - assets/images/downloadIcon.png
+      - assets/images/unpaidIcon.png
+      - assets/images/paidIcon.png
+      - assets/images/partialIcon.png
 
   fonts:
     - family: Poppins

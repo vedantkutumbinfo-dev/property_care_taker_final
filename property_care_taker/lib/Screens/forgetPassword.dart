@@ -1,8 +1,66 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/otp_screen.dart';
 
-class ForgotPasswordScreen extends StatelessWidget {
+class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final TextEditingController _mobileController = TextEditingController();
+
+  Future<void> _sendOtp() async {
+    final String mobile = _mobileController.text.trim();
+
+    if (mobile.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter your mobile number")),
+      );
+      return;
+    }
+
+    final Uri url = Uri.parse("https://pct-backend-production.up.railway.app/api/broker/forgot-password");
+
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "userName": mobile, 
+        }),
+      );
+
+      final responseData = json.decode(response.body);
+      if (response.statusCode == 200 && responseData['success']) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("OTP sent successfully")),
+        );
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OTPScreen(
+              mobileNumber: mobile, 
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(responseData['message'] ?? 'Failed to send OTP')),
+        );
+      }
+    } catch (e) {
+      print("Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error sending OTP')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +69,6 @@ class ForgotPasswordScreen extends StatelessWidget {
       backgroundColor: const Color(0xFFE7F4F1),
       body: Stack(
         children: [
-          // Top Background Circles
           Positioned(
             top: -70,
             left: 0,
@@ -36,14 +93,11 @@ class ForgotPasswordScreen extends StatelessWidget {
               ),
             ),
           ),
-
           SafeArea(
             child: SingleChildScrollView(
               child: Column(
                 children: [
                   const SizedBox(height: 90),
-              
-                  // Logo and Title
                   Column(
                     children: [
                       Image.asset('assets/images/splash_logo.png', height: 65),
@@ -59,19 +113,13 @@ class ForgotPasswordScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-              
                   const SizedBox(height: 30),
-              
-                  // Card
                   Center(
                     child: Container(
                       width: 386,
                       height: 375,
-                      margin: const EdgeInsets.symmetric(horizontal: 30,vertical: 16),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 24,
-                      ),
+                      margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
@@ -79,7 +127,6 @@ class ForgotPasswordScreen extends StatelessWidget {
                           BoxShadow(
                             color: Color.fromRGBO(0, 0, 0, 0.25),
                             blurRadius: 30,
-                            //offset: Offset(0, 10),
                           ),
                         ],
                       ),
@@ -96,9 +143,9 @@ class ForgotPasswordScreen extends StatelessWidget {
                               color: Color(0xFF1E3D3D),
                             ),
                           ),
-                          const SizedBox(height: 43 ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
+                          const SizedBox(height: 43),
+                          const Padding(
+                            padding: EdgeInsets.only(left: 8),
                             child: Row(
                               children: [
                                 const Text(
@@ -114,12 +161,11 @@ class ForgotPasswordScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 9),
-              
-                          // Mobile Number Field
                           TextField(
+                            controller: _mobileController,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
-                              enabledBorder: OutlineInputBorder(
+                              enabledBorder: const OutlineInputBorder(
                                 borderSide: BorderSide(
                                   color: Color.fromRGBO(31, 177, 152, 1),
                                   width: 1.5,
@@ -127,41 +173,21 @@ class ForgotPasswordScreen extends StatelessWidget {
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(24),
-                                borderSide: BorderSide(
+                                borderSide: const BorderSide(
                                   color: Color.fromRGBO(31, 177, 152, 1),
                                   width: 2,
                                 ),
                               ),
                               isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 14,
-                                
-                              ),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                             ),
                           ),
-
-              
                           const SizedBox(height: 55),
-              
-                          // SEND OTP Button
                           ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              const OTPScreen(),
-                                    ),
-                                  );
-                            },
+                            onPressed: _sendOtp,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1FB198),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 40,
-                                vertical: 14,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(15),
                               ),

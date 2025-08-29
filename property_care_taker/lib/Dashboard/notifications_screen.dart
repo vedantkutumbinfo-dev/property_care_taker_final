@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+
+class NotificationsScreen extends StatefulWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  // Sample data with toggle state
+  final List<Map<String, dynamic>> notifications = List.generate(
+    6,
+    (index) => {
+      'name': 'Rajat Shahu',
+      'message':
+          'I have paid for a rent this month, but did not update an account. What should I do?',
+      'date': '21st Oct 2021',
+      'isOpen': true, // default status
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(86), // 40px top + 46 height
+        child: Container(
+          padding: const EdgeInsets.only(top: 40), // simulate top: 40px
+          color: const Color(0xFF1FB198),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    "NOTIFICATION",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 48), // placeholder for symmetry
+            ],
+          ),
+        ),
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.only(left: 30, right: 30, top: 20),
+        itemCount: notifications.length,
+        itemBuilder: (context, index) {
+          final item = notifications[index];
+          return NotificationCard(
+            name: item['name'],
+            message: item['message'],
+            date: item['date'],
+            isOpen: item['isOpen'],
+            onToggle: (bool newStatus) {
+              setState(() {
+                notifications[index]['isOpen'] = newStatus;
+              });
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class NotificationCard extends StatefulWidget {
+  final String name;
+  final String message;
+  final String date;
+  final bool isOpen;
+  final ValueChanged<bool> onToggle;
+
+  const NotificationCard({
+    super.key,
+    required this.name,
+    required this.message,
+    required this.date,
+    required this.isOpen,
+    required this.onToggle,
+  });
+
+  @override
+  State<NotificationCard> createState() => _NotificationCardState();
+}
+
+class _NotificationCardState extends State<NotificationCard> {
+  late bool isOpen;
+
+  @override
+  void initState() {
+    super.initState();
+    isOpen = widget.isOpen;
+  }
+
+  void _toggle() {
+    setState(() {
+      isOpen = !isOpen; // toggle state
+      widget.onToggle(isOpen); // notify parent
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 138,
+      width: 370,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(5),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 4,
+            color: Colors.black45,
+            offset: Offset(0, 2),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.name,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: Color.fromRGBO(18, 94, 81, 1),
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            widget.message,
+            style: const TextStyle(
+              fontFamily: 'Roboto',
+              fontWeight: FontWeight.w400,
+              fontSize: 14,
+              color: Colors.black87),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              // Toggle icon (Open / Close)
+              GestureDetector(
+                onTap: _toggle,
+                child: Image.asset(
+                  isOpen
+                      ? 'assets/images/openIcon.png'
+                      : 'assets/images/closeIcon.png',
+                  width: 101,
+                  height: 24,
+                ),
+              ),
+              const SizedBox(width: 120,),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(
+                  widget.date,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}

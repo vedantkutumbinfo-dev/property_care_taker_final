@@ -1,95 +1,122 @@
+<<<<<<< HEAD
 //Needs changes PLEASE do not refer!!
 /*import 'package:flutter/material.dart';
+=======
+import 'package:flutter/material.dart';
+import 'package:property_care_taker/Screens/signIn_screen.dart';
+>>>>>>> 8bf3fa3 (Initial commit)
 
 class RegistrationSuccessScreen extends StatelessWidget {
-  const RegistrationSuccessScreen({super.key});
+  final String name; 
+  const RegistrationSuccessScreen({super.key,required this.name});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF2E2E2E), // Dark background from Figma
       body: Center(
-        child: Container(
-          width: 300,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Checkmark Icon
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFDDF5F0), // light teal circle background
-                  shape: BoxShape.circle,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 32,right: 31,top: 283,bottom: 282),
+          child: Container(
+            width: 367,
+            height: 367,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Color(0xFF0AB27D), // teal check
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Title Text
-              const Text(
-                'Registration Successful',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFF0AB27D),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Subtext
-              const Text(
-                'Your account is created successfully',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black54,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Done Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Add your navigation logic
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0AB27D),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                //SizedBox(height: 56,),
+                // Checkmark Icon
+                Padding(
+                  padding:  EdgeInsets.only(top: 35),
+                  child: Container(
+                    height: 84,
+                    width: 84 ,
+                    padding:  EdgeInsets.all(12),
+                    decoration:  BoxDecoration(
+                      color: Color.fromRGBO(222, 250, 246, 1),
+                      shape: BoxShape.circle,
                     ),
-                    elevation: 4,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text(
-                    'DONE',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
+                    child: Container(
+                      child: const Icon(
+                        Icons.check,
+                        color: Color.fromRGBO(31, 177, 152, 1),
+                        size: 55,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 26),
+          
+                // Title Text
+                const Text(
+                  'Registration Successful',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 18,
+                    color: Color.fromRGBO(31, 177, 152,1),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 11),
+          
+                // Subtext
+                const Text(
+                  'Your account is created successfully',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 37),
+          
+                // Done Button
+                SizedBox(
+                  width: 120,
+                  height: 41,
+                  child: ElevatedButton(
+                    onPressed: () {
+                    Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                  (context) => const  SignInScreen()
+                                  ),
+                                  );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromRGBO(31, 177, 152, 0.7),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      elevation: 4,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    child: const Text(
+                      'DONE',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

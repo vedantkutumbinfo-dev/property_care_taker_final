@@ -1,8 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Screens/setPassword_screen.dart';
+import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Screens/otpSuccessful_screen.dart';
+//import 'package:property_care_taker/Screens/setPassword_screen.dart';
 
 class OTPScreen extends StatefulWidget {
-  const OTPScreen({super.key});
+
+  final String mobileNumber;
+
+  const OTPScreen({super.key, required this.mobileNumber,});
+
   @override
   State<OTPScreen> createState() => _OTPInputState();
 }
@@ -13,6 +21,48 @@ class _OTPInputState extends State<OTPScreen> {
     4,
     (_) => TextEditingController(),
   );
+
+  void _confirmOtp() async {
+  String otp = _controllers.map((controller) => controller.text).join('');
+  
+  if (otp.length != 4) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Enter complete OTP")),
+    );
+    return;
+  }
+
+  try {
+    final response = await http.post(
+      Uri.parse("https://pct-backend-production.up.railway.app/api/broker/verify-otp"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "userName": widget.mobileNumber,
+        "otp": otp,
+      }),
+    );
+
+    final data = jsonDecode(response.body);
+    if (response.statusCode == 200 && data['success'] == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              OTPSuccessScreen(mobileNumber: widget.mobileNumber,),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(data['message'] ?? "OTP verification failed")),
+      );
+    }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Error verifying OTP")),
+    );
+  }
+}
+
 
   @override
   void dispose() {
@@ -125,10 +175,10 @@ class _OTPInputState extends State<OTPScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(
                                   left: 57,
-                                  right: 89,
+                                  right: 70,
                                 ),
-                                child: const Text(
-                                  "OTP sent to ....",
+                                child: Text(
+                                  "OTP sent to ${widget.mobileNumber}",
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Color(0xFF707070),
@@ -156,11 +206,18 @@ class _OTPInputState extends State<OTPScreen> {
                                   textAlign: TextAlign.center,
                                   keyboardType: TextInputType.number,
                                   maxLength: 1,
-                                  style: const TextStyle(fontSize: 24,fontWeight: FontWeight.bold, color: Colors.black),
+
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: Colors.white,
+                                    fillColor: Colors.grey[200],
                                     counterText: "",
+                                    contentPadding: EdgeInsets.zero,
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(5),
                                       borderSide: const BorderSide(
@@ -196,15 +253,8 @@ class _OTPInputState extends State<OTPScreen> {
 
                           // SEND OTP Button
                           ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => const SetpasswordScreen(),
-                                ),
-                              );
-                            },
+                            onPressed:
+                                _confirmOtp, // <-- call the function we wrote
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1FB198),
                               padding: const EdgeInsets.symmetric(
