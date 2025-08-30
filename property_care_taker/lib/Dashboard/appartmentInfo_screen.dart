@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/appSuccessful_screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppartmentInfoScreen extends StatefulWidget {
@@ -282,8 +283,22 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                   onPressed: () async {
                     setState(() => _isSaving = true);
 
+                    final brokerId = await UserPreferences.getUserId();
+
+                    if (brokerId == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            "User not logged in, please login again",
+                          ),
+                        ),
+                      );
+                      setState(() => _isSaving = false);
+                      return;
+                    }
+
                     Map<String, dynamic> appartmentData = {
-                      'id': null,
+                      'id': brokerId,
                       'name': buildingNameController.text,
                       'propertyType': 'Appartment',
                       'propertyAddress1': address1Controller.text,
@@ -302,9 +317,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                       ],
                     };
 
-                    final savedProperty = await savePropertyToBackend(
-                      appartmentData,
-                    );
+                    final savedProperty = await savePropertyToBackend(appartmentData,);
 
                     setState(() => _isSaving = false);
 

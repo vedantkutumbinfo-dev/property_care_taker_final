@@ -168,7 +168,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const SizedBox(height: 20),
                   Container(
                     width: 370,
-                    height: 616,
+                    height: 665,
                     // padding:
                     //     const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                     decoration: BoxDecoration(
