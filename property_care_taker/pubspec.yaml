@@ -69,6 +69,7 @@ flutter:
       - assets/images/partialIcon.png
       - assets/images/broker.png
       - assets/images/tenent.png
+      - assets/images/dashNotiIcon.png
 
   fonts:
     - family: Poppins

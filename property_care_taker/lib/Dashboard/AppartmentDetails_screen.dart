@@ -26,9 +26,10 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
     fetchProperty();
   }
 
+  // IN THIS METHOD 'fetchPropertyById' METHOD IS ADDED   
   Future<void> fetchProperty() async {
     try {
-      log("Fetching property details for ID: ${widget.propertyId}");
+      log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
       final property = await context.read<PropertyProvider>().fetchPropertyById(widget.propertyId, widget.token);
 
       log("Raw property response: $property");

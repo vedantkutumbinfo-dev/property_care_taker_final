@@ -298,7 +298,8 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                     }
 
                     Map<String, dynamic> appartmentData = {
-                      'id': brokerId,
+                      //'id': brokerId,
+                      'id' : null,
                       'name': buildingNameController.text,
                       'propertyType': 'Appartment',
                       'propertyAddress1': address1Controller.text,
@@ -317,7 +318,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                       ],
                     };
 
-                    final savedProperty = await savePropertyToBackend(appartmentData,);
+                    final savedProperty = await savePropertyToBackend(appartmentData);
 
                     setState(() => _isSaving = false);
 

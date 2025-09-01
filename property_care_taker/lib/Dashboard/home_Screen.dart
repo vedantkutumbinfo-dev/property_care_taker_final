@@ -60,11 +60,68 @@ class _HomeScreenState extends State<HomeScreen> {
       drawer: _currentIndex == 0 ? _buildDrawer(context) : null,
 
       // Show AppBar only on Dashboard (index 0)
-      appBar: _currentIndex == 0 ? _buildDashboardAppBar(context) : null,
+      //appBar: _currentIndex == 0 ? _buildDashboardAppBar(context) : null,
 
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (_currentIndex == 0)
+            Builder(
+              builder:
+                  (context) => Container(
+                    color: const Color(0xFF00A187),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Scaffold.of(context).openDrawer();
+                            },
+                            child: const Icon(
+                              Icons.menu,
+                              size: 30,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+      
+                        // Title (centered)
+                        const Text(
+                          'Dashboard',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            onTap: () {
+                            },
+                            child: Image.asset("assets/images/dashNotiIcon.png"),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+            ),
+            Expanded(
+              child: IndexedStack(
+                index: _currentIndex,
+                children: _screens,
+              ),
+            ),
+          ],
+        ),
       ),
 
       bottomNavigationBar: _buildBottomNavigationBar(),
@@ -187,44 +244,44 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---------- AppBar ----------
-  AppBar _buildDashboardAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: const Color(0xFF1FB198),
-      title: const Text("Dashboard"),
-      centerTitle: true,
-      leading: Builder(
-        builder: (context) => IconButton(
-          icon: const Icon(Icons.menu),
-          onPressed: () => Scaffold.of(context).openDrawer(),
-        ),
-      ),
-      actions: [
-        Stack(
-          alignment: Alignment.topRight,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.notifications, color: Colors.white),
-              onPressed: () {},
-            ),
-            Positioned(
-              right: 10,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                ),
-                child: const Text(
-                  '14',
-                  style: TextStyle(fontSize: 10, color: Colors.white),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  // AppBar _buildDashboardAppBar(BuildContext context) {
+  //   return AppBar(
+  //     backgroundColor: const Color(0xFF1FB198),
+  //     title: const Text("Dashboard"),
+  //     centerTitle: true,
+  //     leading: Builder(
+  //       builder: (context) => IconButton(
+  //         icon: const Icon(Icons.menu),
+  //         onPressed: () => Scaffold.of(context).openDrawer(),
+  //       ),
+  //     ),
+  //     actions: [
+  //       Stack(
+  //         alignment: Alignment.topRight,
+  //         children: [
+  //           IconButton(
+  //             icon: const Icon(Icons.notifications, color: Colors.white),
+  //             onPressed: () {},
+  //           ),
+  //           Positioned(
+  //             right: 10,
+  //             child: Container(
+  //               padding: const EdgeInsets.all(2),
+  //               decoration: const BoxDecoration(
+  //                 color: Colors.red,
+  //                 shape: BoxShape.circle,
+  //               ),
+  //               child: const Text(
+  //                 '14',
+  //                 style: TextStyle(fontSize: 10, color: Colors.white),
+  //               ),
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ],
+  //   );
+  // }
 
   // ---------- Drawer Item ----------
   Widget _drawerItem({

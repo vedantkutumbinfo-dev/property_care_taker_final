@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-//import 'package:property_care_taker/Screens/signIn_screen.dart';
-import 'package:property_care_taker/Screens/signUp_screen.dart';
+import 'package:property_care_taker/Screens/signIn_screen.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -90,7 +89,7 @@ class SplashScreen extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SignUpScreen(),
+                            builder: (context) => SignInScreen(),
                           ),
                         );
                       },

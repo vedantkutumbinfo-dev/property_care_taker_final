@@ -41,10 +41,15 @@ class PropertyProvider with ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> fetchPropertyById(String id, String token) async {
-    log("Fetching property details for ID: $id");
+    log("Fetching property details for ID(in provider): $id");
     log("Token being used: $token");
 
-  final response = await http.get(Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/properties/fetch/$id"),
+  dynamic propertyId = id;
+  if (id.isEmpty) {
+    throw Exception("Property ID cannot be empty");
+  }
+  
+  final response = await http.get(Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/properties/fetch?id=$propertyId"),
   headers: {
       'Content-Type': 'application/json',
       //'Authorization': 'Bearer $token',

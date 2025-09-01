@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
@@ -300,8 +299,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                     decoration: InputDecoration(
                                       hintText:
                                           selectedTab == 0
-                                              ? "Broker Username"
-                                              : "Tenant Username",
+                                              ? "Username"
+                                              : "Username",
                                       hintStyle: const TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w400,

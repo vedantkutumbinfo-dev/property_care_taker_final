@@ -11,7 +11,7 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(30),
             decoration: const BoxDecoration(color: Colors.white),
             child: Column(
               children: [

@@ -55,7 +55,6 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
       return null;
     }
   }
-/*
   /// Fetch properties for logged-in user
   Future<void> fetchUserProperties() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -71,7 +70,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
     final response = await http.get(
       Uri.parse(
-        'https://pct-backend-production.up.railway.app/api/property/fetch?id=$propertyId',
+        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch?id=$propertyId',
       ),
       headers: {
         'Content-Type': 'application/json',
@@ -120,8 +119,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
       log("Error fetching properties: ${response.body}");
     }
   }
-*/
-
+/*
   Future<void> fetchUserProperties() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   String? token = prefs.getString('token');
@@ -181,7 +179,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     log("Exception fetching properties: $err");
   }
 }
-
+*/
 
   @override
   void initState() {
