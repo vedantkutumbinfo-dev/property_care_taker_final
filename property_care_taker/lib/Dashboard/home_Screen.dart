@@ -77,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Back arrow (aligned left)
                         Align(
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
@@ -166,9 +165,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          _drawerItem(icon: Icons.home, label: 'Home', selected: true),
           _drawerItem(
-            icon: Icons.notifications_none,
+            leading: Image.asset("assets/images/homeIconDraw.png"), label: 'Home', selected: true
+          ),
+
+          _drawerItem(
+            leading: Image.asset("assets/images/notificationIconDraw.png"),
             label: 'Notification',
             onPressed:
                 () => Navigator.push(
@@ -179,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
           ),
           _drawerItem(
-            icon: Icons.person_outline,
+            leading: Image.asset(""),
             label: 'Profile',
             onPressed: () async {
               final refresh = await Navigator.push(
@@ -194,18 +196,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           _drawerItem(
-            icon: Icons.apartment_outlined,
+            leading: Image.asset("assets/images/propertiesIconDraw.png"),
             label: 'All Properties',
             onPressed: () => Navigator.pushNamed(context, '/properties'),
           ),
           _drawerItem(
-            icon: Icons.people_outline,
+            leading: Image.asset("assets/images/tenantIconDraw.png"),
             label: 'All Tenants',
             onPressed: () => Navigator.pushNamed(context, '/tenants'),
           ),
           const SizedBox(height: 8),
           _drawerItem(
-            icon: Icons.settings_outlined,
+            leading: Image.asset("assets/images/settingsIconDraw.png",width: 1,),
             label: 'Setting',
             onPressed:
                 () => Navigator.push(
@@ -216,12 +218,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
           ),
           _drawerItem(
-            icon: Icons.help_outline,
+            leading: Image.asset("assets/images/helpIconDraw.png"),
             label: 'Help',
             onPressed: () => Navigator.pushNamed(context, '/help'),
           ),
           _drawerItem(
-            icon: Icons.logout,
+            leading: Image.asset("assets/images/logOutIconDraw.png"),
             label: 'Logout',
             onPressed: () async {
               final prefs = await SharedPreferences.getInstance();
@@ -243,49 +245,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ---------- AppBar ----------
-  // AppBar _buildDashboardAppBar(BuildContext context) {
-  //   return AppBar(
-  //     backgroundColor: const Color(0xFF1FB198),
-  //     title: const Text("Dashboard"),
-  //     centerTitle: true,
-  //     leading: Builder(
-  //       builder: (context) => IconButton(
-  //         icon: const Icon(Icons.menu),
-  //         onPressed: () => Scaffold.of(context).openDrawer(),
-  //       ),
-  //     ),
-  //     actions: [
-  //       Stack(
-  //         alignment: Alignment.topRight,
-  //         children: [
-  //           IconButton(
-  //             icon: const Icon(Icons.notifications, color: Colors.white),
-  //             onPressed: () {},
-  //           ),
-  //           Positioned(
-  //             right: 10,
-  //             child: Container(
-  //               padding: const EdgeInsets.all(2),
-  //               decoration: const BoxDecoration(
-  //                 color: Colors.red,
-  //                 shape: BoxShape.circle,
-  //               ),
-  //               child: const Text(
-  //                 '14',
-  //                 style: TextStyle(fontSize: 10, color: Colors.white),
-  //               ),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ],
-  //   );
-  // }
-
   // ---------- Drawer Item ----------
   Widget _drawerItem({
-    required IconData icon,
+    IconData?  icon,
+    required Widget? leading,
     required String label,
     bool selected = false,
     VoidCallback? onPressed,
@@ -302,7 +265,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Row(
             children: [
-              Icon(icon, color: selected ? Colors.white : Colors.black),
+              if (leading != null)
+                leading
+              else if (icon != null)
+                Icon(icon, color: selected ? Colors.white : Colors.black),
+
               const SizedBox(width: 10),
               Text(
                 label,

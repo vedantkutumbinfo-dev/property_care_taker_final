@@ -28,22 +28,52 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
 
   // IN THIS METHOD 'fetchPropertyById' METHOD IS ADDED   
   Future<void> fetchProperty() async {
-    try {
-      log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
-      final property = await context.read<PropertyProvider>().fetchPropertyById(widget.propertyId, widget.token);
+  try {
+    log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
+    final property = await context.read<PropertyProvider>().fetchPropertyById(widget.propertyId, widget.token);
 
-      log("Raw property response: $property");
-      
+    log("Raw property response: $property");
+
+    if (property != null) {
+      final normalizedData = <String, String>{
+        'id': property['_id']?.toString() ?? '',
+        'name': property['name']?.toString() ?? '',
+        'address':
+            '${property['propertyAddress1'] ?? ''} ${property['propertyAddress2'] ?? ''}',
+        'ownerName': property['ownerName']?.toString() ?? '',
+        'email': property['email']?.toString() ?? '',
+        'mobile': property['mobileNumber']?.toString() ?? '',
+        'alternateMobile': property['altMoNo']?.toString() ?? '',
+        'ownerAddress': property['ownerAddress']?.toString() ?? '',
+        'wing': '',
+        'flatNumber': '',
+        'flatType': '',
+      };
+
+      if (property['details'] != null &&
+          property['details'] is List &&
+          property['details'].isNotEmpty) {
+        final detail = property['details'][0];
+        normalizedData['wing'] = detail['wing']?.toString() ?? '';
+        normalizedData['flatNumber'] = detail['flatNumber']?.toString() ?? '';
+        normalizedData['flatType'] = detail['flatType']?.toString() ?? '';
+      }
+
       setState(() {
-        propertyDetails = property;
+        propertyDetails = normalizedData;
         isLoading = false;
       });
-      log("Property fetched: $property");
-    } catch (e) {
-      log("Error fetching property: $e");
+
+      log("Property normalized: $normalizedData");
+    } else {
       setState(() => isLoading = false);
     }
+  } catch (e) {
+    log("Error fetching property: $e");
+    setState(() => isLoading = false);
   }
+}
+
 
   Widget buildDetailRow(String label, String? value) {
     return Padding(

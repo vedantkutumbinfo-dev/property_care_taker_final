@@ -255,7 +255,7 @@ class _ApartmentFlatDisplayListScreenState
 
     final res = await http.get(
       Uri.parse(
-        'https://pct-backend-production.up.railway.app/api/property/fetch?id=${widget.propertyId}',
+        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch?id=${widget.propertyId}',
       ),
       headers: {
         'Content-Type': 'application/json',
@@ -305,140 +305,185 @@ class _ApartmentFlatDisplayListScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1FB198),
-        title: Text("${widget.propertyName} (${apartments.length})"),
-        centerTitle: true,
-      ),
-      body: Stack(
-        children: [
-          /// Bottom background image
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Image.asset(
-              'assets/images/addProperty.png',
-              height: 180,
-              fit: BoxFit.contain,
+      //Text("${widget.propertyName} (${apartments.length})"),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            
+            /// Bottom background image
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Image.asset(
+                'assets/images/addProperty.png',
+                height: 180,
+                fit: BoxFit.contain,
+              ),
             ),
-          ),
-
-          /// Main column content
-          Column(
-            children: [
-              // Search Bar
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Container(
-                  height: 45,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.grey.shade400),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.search, color: Colors.grey),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            hintText: "Search",
-                            border: InputBorder.none,
+        
+            /// Main column content
+            Column(
+              children: [
+                Builder(
+              builder:
+                  (context) => Container(
+                    color: const Color(0xFF00A187),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          FlatTenentDetailsScreen(),
+                                ),
+                              );
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+        
+                        // Title (centered)
+                        Text("${widget.propertyName} (${apartments.length})",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            ),
+                // Search Bar
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Container(
+                    height: 45,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.grey.shade400),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.search, color: Colors.grey),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: "Search",
+                              border: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-
-              // Tabs
-              TabBar(
-                controller: _tabController,
-                labelColor: const Color(0xFF1FB198),
-                unselectedLabelColor: Colors.grey,
-                indicatorColor: const Color(0xFF1FB198),
-                tabs: tabs.map((t) => Tab(text: t)).toList(),
-              ),
-              const SizedBox(height: 8),
-
-              // List (scrollable)
-              Expanded(
-                child: ListView.builder(
-                  itemCount: apartments.length,
-                  itemBuilder: (context, index) {
-                    final flat = apartments[index]["flat"];
-                    final tenants = List<String>.from(
-                      apartments[index]["tenants"],
-                    );
-                    return Container(
-                      color: Colors.white,
-                      child: ListTile(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => FlatTenentDetailsScreen(
-                                    // flatNumber: flat,
-                                    // tenants: tenants,
-                                  ),
+        
+                // Tabs
+                TabBar(
+                  controller: _tabController,
+                  labelColor: const Color(0xFF1FB198),
+                  unselectedLabelColor: Colors.grey,
+                  indicatorColor: const Color(0xFF1FB198),
+                  tabs: tabs.map((t) => Tab(text: t)).toList(),
+                ),
+                const SizedBox(height: 8),
+        
+                // List (scrollable)
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: apartments.length,
+                    itemBuilder: (context, index) {
+                      final flat = apartments[index]["flat"];
+                      final tenants = List<String>.from(
+                        apartments[index]["tenants"],
+                      );
+                      return Container(
+                        color: Colors.white,
+                        child: ListTile(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => FlatTenentDetailsScreen(
+                                      // flatNumber: flat,
+                                      // tenants: tenants,
+                                    ),
+                              ),
+                            );
+                          },
+                          title: Text(
+                            flat,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
                             ),
-                          );
-                        },
-                        title: Text(
-                          flat,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16,
                           ),
-                        ),
-                        trailing:
-                            tenants.isNotEmpty
-                                ? Wrap(
-                                  spacing: 6,
-                                  children:
-                                      tenants.map((t) {
-                                        return GestureDetector(
-                                          onTap: () {
-                                            // Handle click for this specific tenant name
-                                            print("Tapped on $t");
-                                            // Example: navigate to details screen
-                                            Navigator.push(context, MaterialPageRoute(
-                                              builder: (context) => TenantDetailsScreen(),
-                                            ));
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey.shade700,
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                            child: Text(
-                                              t,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
+                          trailing:
+                              tenants.isNotEmpty
+                                  ? Wrap(
+                                    spacing: 6,
+                                    children:
+                                        tenants.map((t) {
+                                          return GestureDetector(
+                                            onTap: () {
+                                              // Handle click for this specific tenant name
+                                              print("Tapped on $t");
+                                              // Example: navigate to details screen
+                                              Navigator.push(context, MaterialPageRoute(
+                                                builder: (context) => TenantDetailsScreen(),
+                                              ));
+                                            },
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 4,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey.shade700,
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                t,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                )
-                                : null,
-                      ),
-                    );
-                  },
+                                          );
+                                        }).toList(),
+                                  )
+                                  : null,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

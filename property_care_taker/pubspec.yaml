@@ -52,7 +52,6 @@ flutter:
       - assets/images/profileIcon.png
       - assets/images/ledger.png
       - assets/images/notificationIcon.png
-      - assets/images/logOutIcon.png
       - assets/images/tenantProfileIcon.png
       - assets/images/profileCamera.png
       - assets/images/editIcon.png
@@ -70,6 +69,21 @@ flutter:
       - assets/images/broker.png
       - assets/images/tenent.png
       - assets/images/dashNotiIcon.png
+      - assets/images/logOutIconDraw.png
+      - assets/images/homeIconDraw.png
+      - assets/images/profileIconDraw.png
+      - assets/images/notificationIconDraw.png
+      - assets/images/propertiesIconDraw.png
+      - assets/images/tenantIconDraw.png
+      - assets/images/settingIconDraw.png
+      - assets/images/helpIconDraw.png
+      - assets/images/qrcode.png
+      - assets/images/properties.png
+      - assets/images/Tenant.png
+      
+
+
+      
 
   fonts:
     - family: Poppins

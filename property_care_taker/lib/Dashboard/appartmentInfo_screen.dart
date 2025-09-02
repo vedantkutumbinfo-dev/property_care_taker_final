@@ -363,8 +363,9 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                             detail['flatNumber']?.toString() ?? '';
                         normalizedData['flatType'] =
                             detail['flatType']?.toString() ?? '';
-                      }
+                      } 
 
+                      final propertyId = savedProperty['_id']?.toString() ?? '';
                       // ---- Navigate to success ----
                       final result = await Navigator.push(
                         context,
@@ -372,6 +373,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                           builder:
                               (context) => AppartmentSuccessScreen(
                                 appartmentData: normalizedData,
+                                propertyId: propertyId,
                               ),
                         ),
                       );

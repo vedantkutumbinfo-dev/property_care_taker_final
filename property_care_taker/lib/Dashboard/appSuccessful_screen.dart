@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/AppartmentDetails_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AppartmentSuccessScreen extends StatelessWidget {
 
-    final Map<String, String> appartmentData;
+  final Map<String, String> appartmentData;
+  final String propertyId;
 
-  const AppartmentSuccessScreen({super.key, required this.appartmentData});
+
+  const AppartmentSuccessScreen({super.key, required this.appartmentData, required this.propertyId});
 
   @override
   Widget build(BuildContext context) {
