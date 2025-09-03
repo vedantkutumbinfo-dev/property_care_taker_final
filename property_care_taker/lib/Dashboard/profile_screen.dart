@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -153,73 +152,98 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        elevation: 0,
-        backgroundColor: const Color(0xFF1FB198),
-        title: const Text(
-          'PROFILE',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12.0),
-            child: Center(
-              child: TextButton(
-                onPressed: () async {
-                  if (isEditing) {
-                    await _updateProfile();
-                  }
-                  setState(() {
-                    isEditing = !isEditing;
-                  });
-                },
-                child: Text(
-                  isEditing ? 'SAVE' : 'EDIT',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Builder(
+              builder:
+                  (context) => Container(
+                    color: const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+
+                        // Title (centered)
+                        const Align(
+                          alignment: Alignment.center,
+                          child: Text(
+                            'PROFILE',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+
+                        // EDIT/SAVE button (aligned right)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () async {
+                              if (isEditing) {
+                                await _updateProfile();
+                              }
+                              setState(() {
+                                isEditing = !isEditing;
+                              });
+                            },
+                            child: Text(
+                              isEditing ? 'SAVE' : 'EDIT',
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+            ),
+
+            const SizedBox(height: 10),
+            Center(child: _profileImage()),
+            const SizedBox(height: 16),
+            TabBar(
+              controller: _tabController,
+              indicatorColor: const Color(0xFF1FB198),
+              labelColor: const Color(0xFF1FB198),
+              unselectedLabelColor: Colors.black54,
+              tabs: const [
+                Tab(text: 'Personal Details'),
+                Tab(text: 'Business Details'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [_buildPersonalDetails(), _buildBusinessDetails()],
               ),
             ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          const SizedBox(height: 16),
-          Center(child: _profileImage()),
-          const SizedBox(height: 16),
-          TabBar(
-            controller: _tabController,
-            indicatorColor: const Color(0xFF1FB198),
-            labelColor: const Color(0xFF1FB198),
-            unselectedLabelColor: Colors.black54,
-            tabs: const [
-              Tab(text: 'Personal Details'),
-              Tab(text: 'Business Details'),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [_buildPersonalDetails(), _buildBusinessDetails()],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -240,11 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           right: 4,
           child: GestureDetector(
             onTap: isEditing ? _pickImage : null,
-            child: const CircleAvatar(
-              backgroundColor: Colors.white,
-              radius: 16,
-              child: Icon(Icons.camera_alt, size: 18, color: Color(0xFF1FB198)),
-            ),
+            child: Image.asset("assets/images/profileCamera.png")
           ),
         ),
       ],
@@ -384,13 +404,17 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildGenderSelector() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Gender:'),
-        const SizedBox(width: 16),
-        _buildRadio('Male'),
-        _buildRadio('Female'),
-        _buildRadio('Others'),
+        const Text('Gender'),
+        Row(
+          children: [
+            _buildRadio('Male'),
+            _buildRadio('Female'),
+            _buildRadio('Others'),
+          ]
+        ),
       ],
     );
   }

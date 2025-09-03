@@ -110,70 +110,90 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(86),
-        child: Container(
-          padding: const EdgeInsets.only(top: 40),
-          color: const Color(0xFF1FB198),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              ),
-              const Expanded(
-                child: Center(
-                  child: Text(
-                    "SETTING",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+      body: SafeArea(
+        child: Column(  
+          children: [
+            Builder(
+              builder:
+                  (context) => Container(
+                    color: const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                            Navigator.pop(context);
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+        
+                        // Title (centered)
+                        const Text(
+                          'SETTING',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 48),
-            ],
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-        children: [
-          const Text(
-            "CHANGE PASSWORD",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color.fromRGBO(18, 94, 81, 1)),
-          ),
-          const SizedBox(height: 30),
-          _buildTextField("Old Password", _oldPasswordController, obscureText: true),
-          const SizedBox(height: 20),
-          _buildTextField("New Password", _newPasswordController, obscureText: true),
-          const SizedBox(height: 20),
-          _buildTextField("Re-Enter Password", _reEnterPasswordController, obscureText: true),
-          const SizedBox(height: 30),
-          Center(
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1FB198),
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                elevation: 4,
-              ),
-              onPressed: isLoading ? null : _changePassword,
-              child: isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text(
-                      "SAVE",
-                      style: TextStyle(color: Colors.white),
-                    ),
             ),
-          ),
-          const SizedBox(height: 40),
-          Image.asset("assets/images/passwordIcon.png"),
-        ],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
+                children: [
+                  const Text(
+                    "CHANGE PASSWORD",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color.fromRGBO(18, 94, 81, 1)),
+                  ),
+                  const SizedBox(height: 30),
+                  _buildTextField("Old Password", _oldPasswordController, obscureText: true),
+                  const SizedBox(height: 20),
+                  _buildTextField("New Password", _newPasswordController, obscureText: true),
+                  const SizedBox(height: 20),
+                  _buildTextField("Re-Enter Password", _reEnterPasswordController, obscureText: true),
+                  const SizedBox(height: 30),
+                  Center(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1FB198),
+                        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        elevation: 4,
+                      ),
+                      onPressed: isLoading ? null : _changePassword,
+                      child: isLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text(
+                              "SAVE",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  Image.asset("assets/images/passwordIcon.png"),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

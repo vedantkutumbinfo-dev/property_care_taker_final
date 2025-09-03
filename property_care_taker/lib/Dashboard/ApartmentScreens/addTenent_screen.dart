@@ -50,7 +50,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
             Builder(
               builder:
                   (context) => Container(
-                    color: const Color(0xFF00A187),
+                    color:const Color.fromRGBO(31, 177, 152, 1),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,

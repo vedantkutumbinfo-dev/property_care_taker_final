@@ -106,7 +106,7 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
           children: [
             // Top Bar
             Container(
-              color: const Color(0xFF00A187),
+              color:const Color.fromRGBO(31, 177, 152, 1),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Stack(
                 alignment: Alignment.center,

@@ -80,6 +80,8 @@ flutter:
       - assets/images/qrcode.png
       - assets/images/properties.png
       - assets/images/Tenant.png
+      - assets/images/arrowright.png
+      - assets/images/arrowleft.png
       
 
 

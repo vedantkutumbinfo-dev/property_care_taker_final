@@ -3,8 +3,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
+import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
 //import 'package:property_care_taker/Utils/sharedPreferences.dart';
@@ -68,9 +70,9 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
       return;
     }
 
-    final response = await http.get(
+    final response = await http.post(
       Uri.parse(
-        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch?id=$propertyId',
+        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch-all',
       ),
       headers: {
         'Content-Type': 'application/json',
@@ -90,7 +92,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     'name': e['name']?.toString() ?? '',
     'type': type,
     'units': units.toString(),
-    'propertyId': e['_id']?.toString() ?? '',
+    'propertyId': e['id']?.toString() ?? '',
   };
 }
 
@@ -228,211 +230,255 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     final properties = filteredProperties;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF27B89D),
-        title: const Text(
-          "PROPERTY LIST",
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w700,
-            fontSize: 16,
-            color: Colors.white,
-          ),
-        ),
-        centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black, width: 1),
-                      borderRadius: BorderRadius.circular(6),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Builder(
+              builder:
+                  (context) => Container(
+                    color: const Color(0xFF00A187),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    child: const Row(
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Icon(Icons.search, color: Colors.grey),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: "Search",
-                              border: InputBorder.none,
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          HomeScreen(),
+                                ),
+                              );
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                ElevatedButton(
-                  onPressed: () async {
-                    final newProperty = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AddPropertyScreen(),
-                      ),
-                    );
-                    if (newProperty != null) {
-                      final addedProp = await addPropertyToBackend(newProperty);
-                      if (addedProp != null) {
-                        context.read<PropertyProvider>().addProperty(
-                            addedProp.map((k, v) =>
-                                MapEntry(k, v?.toString() ?? '')));
-                      }
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2D3E50),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6)),
-                  ),
-                  child: const Text(
-                    "+ Property",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 44,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(left: 12),
-              itemCount: tabs.length,
-              itemBuilder: (context, index) {
-                final selected = _selectedTabIndex == index;
-                final count = categoryCounts[tabs[index]] ?? 0;
-
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedTabIndex = index),
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 20),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          "${tabs[index]} ($count)",
+        
+                        // Title (centered)
+                        const Text(
+                          'PROPERTY LIST',
                           style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: selected
-                                ? const Color(0xFF27B89D)
-                                : Colors.grey,
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                           ),
-                        ),  
-                        if (selected)
-                          Container(
-                            margin: const EdgeInsets.only(top: 4),
-                            height: 2,
-                            width: 20,
-                            color: const Color(0xFF27B89D),
-                          ),
+                        ),
                       ],
                     ),
                   ),
-                );
-              },
             ),
-          ),
-          const SizedBox(height: 4),
-          Expanded(
-            child: ListView.builder(
-              itemCount: properties.length,
-              padding: const EdgeInsets.only(bottom: 16),
-              itemBuilder: (context, index) {
-                final item = properties[index];
-                return GestureDetector(
-                  onTap: () {
-                    final type = (item['type'] ?? '').toLowerCase();
-                    if (type == 'apartment') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ApartmentFlatDisplayListScreen(
-                                 propertyId: item['propertyId'] ?? '',
-                                 propertyName: item['name'] ?? '',
+            Container(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 42,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.black, width: 1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.search, color: Colors.grey),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                hintText: "Search",
+                                border: InputBorder.none,
                               ),
-                        ),
-                      );
-                    } else if (type == 'pg') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => PGDetailsScreen(PGData: item),
-                        ),
-                      );
-                    } else if (type == 'house') {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => HouseDetailsScreen(HouseData: item),
-                        ),
-                      );
-                    }
-                  },
-                  child: Container(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          item['name'] ?? 'No Name',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w500),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2D3E50),
-                            borderRadius: BorderRadius.circular(4),
+                            ),
                           ),
-                          child: Text(
-                            "${item['units'] ?? 0} units",
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                );
-              },
+                  const SizedBox(width: 10),
+                  ElevatedButton(
+                    onPressed: () async {
+                      final newProperty = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddPropertyScreen(),
+                        ),
+                      );
+                      if (newProperty != null) {
+                        final addedProp = await addPropertyToBackend(newProperty);
+                        if (addedProp != null) {
+                          context.read<PropertyProvider>().addProperty(
+                              addedProp.map((k, v) =>
+                                  MapEntry(k, v?.toString() ?? '')));
+                        }
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2D3E50),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                    ),
+                    child: const Text(
+                      "+ Property",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )
-        ],
+            SizedBox(
+              height: 44,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: 12),
+                itemCount: tabs.length,
+                itemBuilder: (context, index) {
+                  final selected = _selectedTabIndex == index;
+                  final count = categoryCounts[tabs[index]] ?? 0;
+        
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedTabIndex = index),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "${tabs[index]} ($count)",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: selected
+                                  ? const Color(0xFF27B89D)
+                                  : Colors.grey,
+                            ),
+                          ),  
+                          if (selected)
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              height: 2,
+                              width: 20,
+                              color: const Color(0xFF27B89D),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: ListView.builder(
+                itemCount: properties.length,
+                padding: const EdgeInsets.only(bottom: 16),
+                itemBuilder: (context, index) {
+                  final item = properties[index];
+                  return Column(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          final type = (item['type'] ?? '').toLowerCase();
+                          if (type == 'apartment') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ApartmentFlatDisplayListScreen(
+                                       propertyId: item['propertyId'] ?? '',
+                                       propertyName: item['name'] ?? '',
+                                    ),
+                              ),
+                            );
+                          } else if (type == 'pg') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => PGDetailsScreen(PGData: item),
+                              ),
+                            );
+                          } else if (type == 'house') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => HouseDetailsScreen(HouseData: item),
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          margin:
+                              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            // boxShadow: [
+                            //   BoxShadow(
+                            //     color: Colors.black.withOpacity(0.05),
+                            //     blurRadius: 4,
+                            //     offset: const Offset(0, 2),
+                            //   ),
+                            // ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                item['name'] ?? 'No Name',
+                                style: const TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.w500),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: const Color.fromRGBO(80, 87, 122, 1),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  "${item['units'] ?? 0} units",
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Divider(
+                        thickness: 1,
+                        color: Color.fromRGBO(133, 133, 133, 1),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

@@ -69,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Builder(
               builder:
                   (context) => Container(
-                    color: const Color(0xFF00A187),
+                    color: const Color.fromRGBO(31, 177, 152, 1),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
           ),
           _drawerItem(
-            leading: Image.asset(""),
+            leading: Image.asset("assets/images/profileIconDraw.png"),
             label: 'Profile',
             onPressed: () async {
               final refresh = await Navigator.push(
@@ -206,8 +206,9 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.pushNamed(context, '/tenants'),
           ),
           const SizedBox(height: 8),
+          
           _drawerItem(
-            leading: Image.asset("assets/images/settingsIconDraw.png",width: 1,),
+            leading: Image.asset("assets/images/settingIconDraw.png",),
             label: 'Setting',
             onPressed:
                 () => Navigator.push(

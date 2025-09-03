@@ -209,7 +209,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/tenentDetailsLedger_screen.dart';
-import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
+import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApartmentFlatDisplayListScreen extends StatefulWidget {
@@ -293,7 +293,7 @@ class _ApartmentFlatDisplayListScreenState
     } else {
       log("Request failed with status: ${res.statusCode}");
     }
-  } catch (e, stack) {
+  } catch (e) {
     log("Error fetching flats: $e");
     setState(() => isLoading = false);
   }
@@ -344,7 +344,7 @@ class _ApartmentFlatDisplayListScreenState
                                 MaterialPageRoute(
                                   builder:
                                       (context) =>
-                                          FlatTenentDetailsScreen(),
+                                         PropertyListScreen(),
                                 ),
                               );
                             },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/appartmentInfo_screen.dart';
 import 'package:property_care_taker/Dashboard/houseInfo_screen.dart';
 import 'package:property_care_taker/Dashboard/pgInfo_screen.dart';
+import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 
 class AddPropertyScreen extends StatefulWidget {
   const AddPropertyScreen({super.key});
@@ -28,64 +29,106 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'ADD NEW PROPERTY',
-          style: TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
-        ),
-        backgroundColor: const Color(0xFF1FB198),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.only(left: 30),
+      body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 45),
-            _propertyOption(
-              context: context,
-              label: 'Apartment',
-              isSelected: selectedOption == 'Apartment',
-              isHovered: hoverStates['Apartment'] ?? false,
-              onTap: () => _navigateAndReturn(context, const AppartmentInfoScreen()),
-              onHoverChanged: (isHovering) {
-                setState(() {
-                  hoverStates['Apartment'] = isHovering;
-                  selectedOption = 'Apartment';
-                });
-              },
+            Builder(
+              builder:
+                  (context) => Container(
+                    color:const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Back arrow (aligned left)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          PropertyListScreen(),
+                                ),
+                              );
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+        
+                        // Title (centered)
+                        const Text(
+                          'ADD NEW PROPERTY',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
             ),
-            const SizedBox(height: 16),
-            _propertyOption(
-              context: context,
-              label: 'House',
-              isSelected: selectedOption == 'House',
-              isHovered: hoverStates['House'] ?? false,
-              onTap: () => _navigateAndReturn(context, const HouseInfoScreen()),
-              onHoverChanged: (isHovering) {
-                setState(() {
-                  hoverStates['House'] = isHovering;
-                  selectedOption = 'House';
-                });
-              },
-            ),
-            const SizedBox(height: 16),
-            _propertyOption(
-              context: context,
-              label: 'PG',
-              isSelected: selectedOption == 'PG',
-              isHovered: hoverStates['PG'] ?? false,
-              onTap: () => _navigateAndReturn(context, const PGInfoScreen()),
-              onHoverChanged: (isHovering) {
-                setState(() {
-                  hoverStates['PG'] = isHovering;
-                  selectedOption = 'PG';
-                });
-              },
+            const SizedBox(height: 8),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 30),
+              child: Column(
+                children: [
+                  const SizedBox(height: 45),
+                  _propertyOption(
+                    context: context,
+                    label: 'Apartment',
+                    isSelected: selectedOption == 'Apartment',
+                    isHovered: hoverStates['Apartment'] ?? false,
+                    onTap: () => _navigateAndReturn(context, const AppartmentInfoScreen()),
+                    onHoverChanged: (isHovering) {
+                      setState(() {
+                        hoverStates['Apartment'] = isHovering;
+                        selectedOption = 'Apartment';
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _propertyOption(
+                    context: context,
+                    label: 'House',
+                    isSelected: selectedOption == 'House',
+                    isHovered: hoverStates['House'] ?? false,
+                    onTap: () => _navigateAndReturn(context, const HouseInfoScreen()),
+                    onHoverChanged: (isHovering) {
+                      setState(() {
+                        hoverStates['House'] = isHovering;
+                        selectedOption = 'House';
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _propertyOption(
+                    context: context,
+                    label: 'PG',
+                    isSelected: selectedOption == 'PG',
+                    isHovered: hoverStates['PG'] ?? false,
+                    onTap: () => _navigateAndReturn(context, const PGInfoScreen()),
+                    onHoverChanged: (isHovering) {
+                      setState(() {
+                        hoverStates['PG'] = isHovering;
+                        selectedOption = 'PG';
+                      });
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         ),
