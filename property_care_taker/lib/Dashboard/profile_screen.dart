@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/addBankAcc.dart';
+import 'package:property_care_taker/Dashboard/qrViewScreen.dart';
 import 'dart:convert';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
@@ -329,10 +331,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
           onTap: () {
-            // Navigator.push(
-            //   context,
-            //   MaterialPageRoute(builder: (_) => const QrViewScreen()), // <- create this screen
-            // );
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ShareQrPage()),
+            );
           },
         ),
         //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
@@ -351,10 +353,10 @@ class _ProfileScreenState extends State<ProfileScreen>
               SizedBox(width: 100,),
                GestureDetector(
               onTap: () {
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(builder: (_) => const EditBankAccountScreen()),
-                // );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettlementBankAccountScreen()),
+                );
               },
               child: const Text(
                 'EDIT',

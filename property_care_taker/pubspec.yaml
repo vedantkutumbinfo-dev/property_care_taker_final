@@ -82,6 +82,9 @@ flutter:
       - assets/images/Tenant.png
       - assets/images/arrowright.png
       - assets/images/arrowleft.png
+      - assets/images/qrUpdate.png
+      - assets/images/paytmIcon.png
+      - assets/images/crossIcon.png
       
 
 
