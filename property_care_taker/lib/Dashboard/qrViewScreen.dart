@@ -15,32 +15,6 @@ class _ShareQrPageState extends State<ShareQrPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[200],
-      appBar: AppBar(
-        backgroundColor: const Color.fromRGBO(31, 177, 152, 1),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        centerTitle: true,
-        title: const Text(
-          "SHARE QR",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {},
-            child: const Text(
-              "Upload QR",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-
       body: SafeArea(
         child: Column(
           children: [
@@ -74,7 +48,7 @@ class _ShareQrPageState extends State<ShareQrPage> {
                         const Align(
                           alignment: Alignment.center,
                           child: Text(
-                            'PROFILE',
+                            'SHARE QR',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 16,
@@ -97,7 +71,7 @@ class _ShareQrPageState extends State<ShareQrPage> {
                               });
                             },
                             child: Text(
-                              isEditing ? 'SAVE' : 'EDIT',
+                              isEditing ? '' : 'Upload QR',
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:http/http.dart' as http;
-import 'package:property_care_taker/Dashboard/addBankAcc.dart';
+import 'package:property_care_taker/Dashboard/addBankAcc_screen.dart';
 import 'package:property_care_taker/Dashboard/qrViewScreen.dart';
 import 'dart:convert';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
@@ -20,6 +20,8 @@ class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   File? _image;
+  Map<String, dynamic>? settlementBankAccount;
+
 
   bool isEditing = false;
   String selectedGender = "Male";
@@ -348,27 +350,43 @@ class _ProfileScreenState extends State<ProfileScreen>
             style: TextStyle(fontSize: 14, color: Colors.black87),
           ),
           subtitle: Row(
-            children: [
-              Text("Paytm Payment Bank Ltd ******2975"),
-              SizedBox(width: 100,),
-               GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettlementBankAccountScreen()),
-                );
-              },
-              child: const Text(
-                'EDIT',
-                style: TextStyle(
-                  color: Colors.teal,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            ],
+  children: [
+    Expanded(
+      child: Text(
+        settlementBankAccount != null
+            ? "${settlementBankAccount!['bankName']} "
+              "(****${settlementBankAccount!['accountNumber'].toString().substring(settlementBankAccount!['accountNumber'].length - 4)})"
+            : "No account selected",
+        style: const TextStyle(fontSize: 13),
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+    GestureDetector(
+      onTap: () async {
+        final selectedAccount = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const SettlementBankAccountScreen(),
           ),
+        );
+        if (selectedAccount != null && mounted) {
+          setState(() {
+            settlementBankAccount = selectedAccount;
+          });
+        }
+      },
+      child: const Text(
+        'EDIT',
+        style: TextStyle(
+          color: Colors.teal,
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
+        ),
+      ),
+    ),
+  ],
+),
+
         ),
         //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
         const Divider(),

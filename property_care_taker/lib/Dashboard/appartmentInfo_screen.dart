@@ -400,6 +400,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                             } 
             
                             final propertyId = savedProperty['_id']?.toString() ?? '';
+                            
                             // ---- Navigate to success ----
                             final result = await Navigator.push(
                               context,
