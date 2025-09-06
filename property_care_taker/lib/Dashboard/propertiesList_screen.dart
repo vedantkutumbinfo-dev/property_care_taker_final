@@ -238,45 +238,17 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                   (context) => Container(
                     color: const Color(0xFF00A187),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 146.5,
                       vertical: 12,
                     ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Back arrow (aligned left)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          HomeScreen(),
-                                ),
-                              );
-                            },
-                            child: const Icon(
-                              Icons.arrow_back,
-                              size: 30,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-        
-                        // Title (centered)
-                        const Text(
-                          'PROPERTY LIST',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                    child: const Text(
+                      'PROPERTY LIST',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
             ),
