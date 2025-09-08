@@ -3,13 +3,10 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
-import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
-//import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,7 +57,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
   /// Fetch properties for logged-in user
   Future<void> fetchUserProperties() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    final propertyId = prefs.getString('propertyId');
+    //final propertyId = prefs.getString('propertyId');
 
     String? token = prefs.getString('token');
     log("Token fetched for property fetch: $token");

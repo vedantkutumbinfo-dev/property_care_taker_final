@@ -1,3 +1,4 @@
+// GENERIC FOR NAVBAR TAB TENENTS (DOES NOT INCLUDE THE ALLOTED AND ANALLOTED TABS WHICH IS APPLICABLE FOR DIFF TYPES OF PROPERTIES)
 import 'package:flutter/material.dart';
 
 void main() {
@@ -195,20 +196,6 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                             horizontal: 12,
                           ),
                           color: Colors.grey.shade200,
-                          child: Row(
-                            children: [
-                              const Text(
-                                "Tenant Details",
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const Spacer(),
-                              Icon(Icons.person, color: Colors.grey.shade700),
-                            ],
-                          ),
                         ),
 
                         _buildSectionTitle("Tenant Details"),
@@ -234,6 +221,9 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
 
                         _buildSectionTitle("Document Details"),
                         _buildDetailRow("Aadhar Number", "xxxx xxxx 2545"),
+                        _buildDetailRow("Identity Proof", ""),
+                        _buildDetailRow("Address Proof", ""),
+                        _buildDetailRow("Rent Agreement", ""),
                       ],
                     ),
                   ),

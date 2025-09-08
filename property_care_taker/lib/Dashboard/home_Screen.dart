@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? email;
   String? mobileNumber;
 
-  final List<Widget> _screens = const [
+  final List<Widget> _screens = [
     DashboardScreen(),
     PropertyListScreen(),
     TenantsListScreen(),

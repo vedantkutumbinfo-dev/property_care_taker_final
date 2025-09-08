@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/Demo_Screen.dart';
 import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
-import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
 import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
-import 'package:property_care_taker/Providers/property_provider.dart';
-import 'package:provider/provider.dart';
 
 class TenantsListScreen extends StatefulWidget {
   final Map<String, dynamic>? newProperty;
@@ -17,45 +15,49 @@ class TenantsListScreenState extends State<TenantsListScreen> {
   int _selectedTabIndex = 0;
   final List<String> tabs = ["All", "Apartment", "House", "PG"];
 
+  final List<Map<String, String>> staticProperties = [
+    {
+      "name": "Rajat Shahu",
+      "type": "Apartment",
+      "image": "assets/images/profilePic.png",
+    },
+    {
+      "name": "Shyam",
+      "type": "House",
+      "image": "assets/images/profilePic.png",
+    },
+    {
+      "name": "Er. Arjun",
+      "type": "PG",
+      "image": "assets/images/profilePic.png",
+    },
+    {
+      "name": "Wasudev",
+      "type": "Apartment",
+      "image": "assets/images/profilePic.png",
+    },
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.newProperty != null) {
-      Future.microtask(() {
-        context.read<PropertyProvider>().addProperty(
-          widget.newProperty!.map(
-            (key, value) => MapEntry(key, value.toString()),
-          ),
-        );
-      });
-    }
-  }
-
-  /// Filtered list based on selected tab
+ 
   List<Map<String, String>> get filteredProperties {
-    final all = context.watch<PropertyProvider>().properties;
-    if (_selectedTabIndex == 0) {
-      return all
-          .map((prop) => prop.map((k, v) => MapEntry(k, v.toString())))
-          .toList();
-    }
+    if (_selectedTabIndex == 0) return staticProperties;
     String selectedType = tabs[_selectedTabIndex];
-    return all
+    return staticProperties
         .where((prop) =>
             prop['type']?.toLowerCase() == selectedType.toLowerCase())
-        .map((prop) => prop.map((k, v) => MapEntry(k, v.toString())))
         .toList();
   }
 
-  /// Count for each category
+
   Map<String, int> get categoryCounts {
-    final all = context.watch<PropertyProvider>().properties;
     return {
-      "All": all.length,
-      "Apartment": all.where((e) => e['type']?.toLowerCase() == 'apartment').length,
-      "House": all.where((e) => e['type']?.toLowerCase() == 'house').length,
-      "PG": all.where((e) => e['type']?.toLowerCase() == 'pg').length,
+      "All": staticProperties.length,
+      "Apartment": staticProperties
+          .where((e) => e['type']?.toLowerCase() == 'apartment')
+          .length,
+      "House":
+          staticProperties.where((e) => e['type']?.toLowerCase() == 'house').length,
+      "PG": staticProperties.where((e) => e['type']?.toLowerCase() == 'pg').length,
     };
   }
 
@@ -67,25 +69,22 @@ class TenantsListScreenState extends State<TenantsListScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Builder(
-              builder:
-                  (context) => Container(
-                    color: const Color(0xFF00A187),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 156,
-                      vertical: 12,
-                    ),
-                    child: const Text(
-                      'TENANT LIST',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+            // 🔹 Header
+            Container(
+              color: const Color(0xFF00A187),
+              padding: const EdgeInsets.symmetric(horizontal: 156, vertical: 12),
+              child: const Text(
+                'TENANT LIST',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
             ),
+
+            // 🔹 Search + Add Tenant
             Container(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -117,17 +116,15 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                   const SizedBox(width: 10),
                   ElevatedButton(
                     onPressed: () async {
-                      final newProperty = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AddPropertyScreen(),
-                        ),
-                      );
+                      // Add tenant navigation here
+                      // Navigator.push(context, MaterialPageRoute(
+                      //   builder: (context) => const AddPropertyScreen(),
+                      // ));
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2D3E50),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6)),
                     ),
@@ -143,6 +140,8 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                 ],
               ),
             ),
+
+            // 🔹 Tabs
             SizedBox(
               height: 44,
               child: ListView.builder(
@@ -152,7 +151,7 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                 itemBuilder: (context, index) {
                   final selected = _selectedTabIndex == index;
                   final count = categoryCounts[tabs[index]] ?? 0;
-        
+
                   return GestureDetector(
                     onTap: () => setState(() => _selectedTabIndex = index),
                     child: Padding(
@@ -169,7 +168,7 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                                   ? const Color(0xFF27B89D)
                                   : Colors.grey,
                             ),
-                          ),  
+                          ),
                           if (selected)
                             Container(
                               margin: const EdgeInsets.only(top: 4),
@@ -184,7 +183,10 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                 },
               ),
             ),
+
             const SizedBox(height: 4),
+
+            // 🔹 Tenant List
             Expanded(
               child: ListView.builder(
                 itemCount: properties.length,
@@ -197,66 +199,68 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                         onTap: () {
                           final type = (item['type'] ?? '').toLowerCase();
                           if (type == 'apartment') {
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //     builder: (_) =>
-                            //         ApartmentFlatDisplayListScreen(
-                            //            propertyId: item['propertyId'] ?? '',
-                            //            propertyName: item['name'] ?? '',
-                            //         ),
-                            //   ),
-                            // );
-                          } else if (type == 'pg') {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => PGDetailsScreen(PGData: item),
+                                builder: (_) => TenantDetailsScreen(),
                               ),
+                            );
+                          }else if (type == 'pg') {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => PGDetailsScreen(PGData: item)),
                             );
                           } else if (type == 'house') {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => HouseDetailsScreen(HouseData: item),
-                              ),
+                                  builder: (_) =>
+                                      HouseDetailsScreen(HouseData: item)),
                             );
                           }
                         },
                         child: Container(
-                          margin:
-                              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 5),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
-                            // boxShadow: [
-                            //   BoxShadow(
-                            //     color: Colors.black.withOpacity(0.05),
-                            //     blurRadius: 4,
-                            //     offset: const Offset(0, 2),
-                            //   ),
-                            // ],
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                item['name'] ?? 'No Name',
-                                style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w500),
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 20,
+                                    backgroundImage: AssetImage(
+                                      item['image'] ??
+                                          "assets/images/profilePic.png",
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    item['name'] ?? 'No Name',
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500),
+                                  ),
+                                ],
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(80, 87, 122, 1),
+                                  color:
+                                      const Color.fromRGBO(80, 87, 122, 1),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: Text(
-                                  "${item['units'] ?? 0} units",
-                                  style: const TextStyle(
+                                child: const Text(
+                                  "Booked",
+                                  style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500),

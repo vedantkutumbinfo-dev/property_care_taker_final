@@ -450,7 +450,7 @@ class _ApartmentFlatDisplayListScreenState
                                               print("Tapped on $t");
                                               // Example: navigate to details screen
                                               Navigator.push(context, MaterialPageRoute(
-                                                builder: (context) => TenantDetailsScreen(),
+                                                builder: (context) => ApartmentTenantDetailsScreen(),
                                               ));
                                             },
                                             child: Container(

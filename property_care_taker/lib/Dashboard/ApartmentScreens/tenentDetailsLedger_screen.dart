@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 
-class TenantDetailsScreen extends StatefulWidget {
-  const TenantDetailsScreen({super.key});
+class ApartmentTenantDetailsScreen extends StatefulWidget {
+  const ApartmentTenantDetailsScreen({super.key});
 
   @override
-  State<TenantDetailsScreen> createState() => _TenantDetailsScreenState();
+  State<ApartmentTenantDetailsScreen> createState() => _ApartmentTenantDetailsScreenState();
 }
 
-class _TenantDetailsScreenState extends State<TenantDetailsScreen>
+class _ApartmentTenantDetailsScreenState extends State<ApartmentTenantDetailsScreen>
     with SingleTickerProviderStateMixin {
 
   late TabController _tabController;
+
+  // Track issue status per row (open/close)
+  final Map<int, bool> _issueOpen = {};
+
+  // Example status images
+  final List<String> _statusImages = [
+    "assets/images/unpaidIcon.png",
+    "assets/images/partialIcon.png",
+    "assets/images/paidIcon.png",
+  ];
+
+  // Track selected status per ledger row
+  final Map<int, String> _selectedStatus = {};
+
+   // Track expanded dropdown per row
+  final Map<int, bool> _dropdownOpen = {};
 
   Widget _buildSectionTitle(String title) {
     return Container(
@@ -76,6 +92,19 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+
+    // Initialize all rows with unpaid as default
+    for (int i = 0; i < 6; i++) {
+      _selectedStatus[i] = _statusImages[0]; // unpaid.png
+      _dropdownOpen[i] = false;
+      _issueOpen[i] = true; // true = openIcon, false = closeIcon
+    }
+
+    // Initialize all rows with unpaid as default
+    for (int i = 0; i < 6; i++) {
+      _selectedStatus[i] = _statusImages[0]; // unpaid.png
+      _dropdownOpen[i] = false;
+    }
   }
 
   @override
