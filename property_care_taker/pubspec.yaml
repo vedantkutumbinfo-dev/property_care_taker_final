@@ -85,6 +85,8 @@ flutter:
       - assets/images/qrUpdate.png
       - assets/images/paytmIcon.png
       - assets/images/crossIcon.png
+      - assets/images/ledgerLeftArrow.png
+      - assets/images/ledgerRightArrow.png
       
 
 

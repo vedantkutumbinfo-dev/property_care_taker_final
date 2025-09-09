@@ -1,17 +1,15 @@
-  import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/Tenant/help_screen.dart';
-import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
-
+import 'package:flutter/material.dart';
 class LedgerListScreen extends StatefulWidget {
+  const LedgerListScreen({super.key});
+
   @override
   State<LedgerListScreen> createState() => _LedgerListScreenState();
 }
 
 class _LedgerListScreenState extends State<LedgerListScreen> {
-  int _selectedIndex = 1;
 
   final List<Map<String, String>> ledgerData = [
-    {"month": "March", "due": "20,000", "payment": "20,000", "balance": "20,000"},
+    {"month": "Mar", "due": "20,000", "payment": "20,000", "balance": "20,000"},
     {"month": "Feb", "due": "20,000", "payment": "20,000", "balance": "20,000"},
     {"month": "Jan", "due": "20,000", "payment": "20,000", "balance": "20,000"},
     {"month": "Dec", "due": "20,000", "payment": "20,000", "balance": "20,000"},
@@ -25,24 +23,6 @@ class _LedgerListScreenState extends State<LedgerListScreen> {
     {"month": "April", "due": "20,000", "payment": "20,000", "balance": "20,000"},
   ];
   
-
-  Widget _buildNavItem(String selectedImg, String unselectedImg, int index) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Icon Image (selected or unselected)
-          Image.asset(
-            _selectedIndex == index ? selectedImg : unselectedImg,
-            height: 30,
-          ),
-
-          // Pointer arrow under icon (only when selected)
-          _selectedIndex == index
-              ? const Icon(Icons.arrow_drop_up, color: Colors.black, size: 40)
-              : const SizedBox(height: 24),
-        ],
-      );
-    }
 
   @override
   Widget build(BuildContext context) {
@@ -74,35 +54,55 @@ class _LedgerListScreenState extends State<LedgerListScreen> {
                 ),
               ),
             const SizedBox(height: 10),
-            const Text(
-              "2021-2022",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-                fontFamily: "Raleway",
-                color: Color.fromRGBO(239, 116, 60, 1),
+            Container(
+              height: 21,
+              width: 142,
+              color: Colors.amber,
+              child: const Text(
+                "2021-2022",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: "Raleway",
+                  color: Color.fromRGBO(239, 116, 60, 1),
+                ),
               ),
             ),
             const SizedBox(height: 10),
             Container(
-              color: Colors.teal,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              color: Color.fromRGBO(54, 159, 137, 1),
+              //padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              padding: const EdgeInsets.only(left: 29,right: 29, top: 12, bottom: 14),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                      flex: 2,
-                      child: Text("Month",
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-                  Expanded(
-                      child: Text("Due",
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-                  Expanded(
-                      child: Text("Payment",
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-                  Expanded(
-                      child: Text("Balance",
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                  Text("Month",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: "Poppins",
+                        fontSize: 12)),
+                  //SizedBox(width:48,),
+                  Text("Due",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: "Poppins",
+                        fontSize: 12)),
+                  //SizedBox(width:48,),
+                  Text("Payment",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: "Poppins",
+                        fontSize: 12)),
+                  //SizedBox(width:48,),
+                  Text("Balance",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: "Poppins",
+                        fontSize: 12)),
                 ],
               ),
             ),
@@ -112,16 +112,37 @@ class _LedgerListScreenState extends State<LedgerListScreen> {
                 itemBuilder: (context, index) {
                   final data = ledgerData[index];
                   return Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    padding: const EdgeInsets.only(left:30, right:34, bottom:16, top:16),
                     decoration: const BoxDecoration(
                         border: Border(bottom: BorderSide(color: Colors.grey, width: 0.3))),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(flex: 2, child: Text(data["month"]!, style: const TextStyle(fontFamily: "Poppins"))),
-                        Expanded(child: Text(data["due"]!, style: const TextStyle(fontFamily: "Poppins"))),
-                        Expanded(child: Text(data["payment"]!, style: const TextStyle(fontFamily: "Poppins"))),
-                        Expanded(child: Text(data["balance"]!, style: const TextStyle(fontFamily: "Poppins", fontWeight: FontWeight.bold))),
+                        Text(data["month"]!,
+                        style: const TextStyle(
+                          fontFamily: "Poppins",
+                          color: Color.fromRGBO(31, 177, 152, 1),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          )),
+                        Text(data["due"]!,
+                          style: TextStyle(
+                          color: Color.fromRGBO(133, 133, 133, 1),
+                          fontWeight: FontWeight.w500,
+                          fontFamily: "Poppins",
+                          fontSize: 12)),
+                        Text(data["payment"]!,
+                          style: TextStyle(
+                          color: Color.fromRGBO(133, 133, 133, 1),
+                          fontWeight: FontWeight.w500,
+                          fontFamily: "Poppins",
+                          fontSize: 12)),
+                        Text(data["balance"]!,
+                          style: TextStyle(
+                          color: Color.fromRGBO(0, 0, 0, 1),
+                          fontWeight: FontWeight.w500,
+                          fontFamily: "Poppins",
+                          fontSize: 12)),
                       ],
                     ),
                   );
