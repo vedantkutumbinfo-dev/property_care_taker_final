@@ -23,96 +23,96 @@ class _SignInScreenState extends State<SignInScreen> {
   bool rememberMe = false;
   int selectedTab = 0;
 
-  Future<void> loginUser() async {
-    final String backendUrl = selectedTab == 0
-        ? 'https://pct-backend-production-c6ed.up.railway.app/api/broker/login'
-        : 'https://pct-backend-production-c6ed.up.railway.app/api/tenent/login';
+  // Future<void> loginUser() async {
+  //   final String backendUrl = selectedTab == 0
+  //       ? 'https://pct-backend-production-c6ed.up.railway.app/api/broker/login'
+  //       : 'https://pct-backend-production-c6ed.up.railway.app/api/tenent/login';
 
-    log("Selected tab: ${selectedTab == 0 ? "Broker" : "Tenant"}");
-    log("Backend URL: $backendUrl");
-    log("Sending login request with userName: ${userNameController.text.trim()}");
+  //   log("Selected tab: ${selectedTab == 0 ? "Broker" : "Tenant"}");
+  //   log("Backend URL: $backendUrl");
+  //   log("Sending login request with userName: ${userNameController.text.trim()}");
 
-    try {
-      final response = await http.post(
-        Uri.parse(backendUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'userName': userNameController.text.trim(),
-          'password': passwordController.text.trim(),
-        }),
-      );
+  //   try {
+  //     final response = await http.post(
+  //       Uri.parse(backendUrl),
+  //       headers: {'Content-Type': 'application/json'},
+  //       body: jsonEncode({
+  //         'userName': userNameController.text.trim(),
+  //         'password': passwordController.text.trim(),
+  //       }),
+  //     );
 
-      log("Response status: ${response.statusCode}");
-      log("Response body: ${response.body}");
+  //     log("Response status: ${response.statusCode}");
+  //     log("Response body: ${response.body}");
 
-      final responseData = jsonDecode(response.body);
+  //     final responseData = jsonDecode(response.body);
 
-      if (response.statusCode == 200 && responseData['success'] == true) {
-        log("Login success");
+  //     if (response.statusCode == 200 && responseData['success'] == true) {
+  //       log("Login success");
 
-        final prefs = await SharedPreferences.getInstance();
-        if (selectedTab == 0) {
-          final String token = responseData['token'] ?? '';
-          await prefs.setString('token', token);
-          log("Broker token saved: $token");
-        } else {
-          await prefs.setString('token', '');
-          log("Tenant login - no token, saved empty string");
-        }
+  //       final prefs = await SharedPreferences.getInstance();
+  //       if (selectedTab == 0) {
+  //         final String token = responseData['token'] ?? '';
+  //         await prefs.setString('token', token);
+  //         log("Broker token saved: $token");
+  //       } else {
+  //         await prefs.setString('token', '');
+  //         log("Tenant login - no token, saved empty string");
+  //       }
 
-        if (selectedTab == 0) {
-          final String token = responseData['token'] ?? '';
-          final broker = responseData['data'];
-          log("Broker data received: $broker");
+  //       if (selectedTab == 0) {
+  //         final String token = responseData['token'] ?? '';
+  //         final broker = responseData['data'];
+  //         log("Broker data received: $broker");
 
-          await UserPreferences.saveUserData(
-            id: broker['_id'] ?? '',
-            token: token,
-            name: broker['name'] ?? '',
-            email: broker['email'] ?? '',
-            mobileNumber: broker['mobileNumber'] ?? '',
-          );
-          log("Broker data saved in preferences");
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => HomeScreen()),
-          );
-          log("Navigated to Broker HomeScreen");
-        } else {
-          final tenantData = responseData['data'];
-          final tenantId = tenantData['tenantId'] ?? tenantData['_id'] ?? '';
-          log("Tenant data received: $tenantData");
-          log("Resolved tenantId: $tenantId");
+  //         await UserPreferences.saveUserData(
+  //           id: broker['_id'] ?? '',
+  //           token: token,
+  //           name: broker['name'] ?? '',
+  //           email: broker['email'] ?? '',
+  //           mobileNumber: broker['mobileNumber'] ?? '',
+  //         );
+  //         log("Broker data saved in preferences");
+  //         Navigator.pushReplacement(
+  //           context,
+  //           MaterialPageRoute(builder: (_) => HomeScreen()),
+  //         );
+  //         log("Navigated to Broker HomeScreen");
+  //       } else {
+  //         final tenantData = responseData['data'];
+  //         final tenantId = tenantData['tenantId'] ?? tenantData['_id'] ?? '';
+  //         log("Tenant data received: $tenantData");
+  //         log("Resolved tenantId: $tenantId");
 
-          await UserPreferences.saveUserData(
-            id: tenantId,
-            token: '',
-            name: userNameController.text.trim(),
-            email: '',
-            mobileNumber: '',
-          );
-          log("Tenant data saved in preferences");
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => TenantHomePageScreen(tenantId: tenantId),
-            ),
-          );
-          log("Navigated to Tenant HomePageScreen");
-        }
-      } else {
-        log("Login failed: ${responseData['message']}");
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(responseData['message'] ?? 'Login failed')),
-        );
-      }
-    } catch (e) {
-      log("Exception during login: $e");
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Something went wrong.')));
-    }
-  }
+  //         await UserPreferences.saveUserData(
+  //           id: tenantId,
+  //           token: '',
+  //           name: userNameController.text.trim(),
+  //           email: '',
+  //           mobileNumber: '',
+  //         );
+  //         log("Tenant data saved in preferences");
+  //         Navigator.pushReplacement(
+  //           context,
+  //           MaterialPageRoute(
+  //             builder: (_) => TenantHomePageScreen(tenantId: tenantId),
+  //           ),
+  //         );
+  //         log("Navigated to Tenant HomePageScreen");
+  //       }
+  //     } else {
+  //       log("Login failed: ${responseData['message']}");
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text(responseData['message'] ?? 'Login failed')),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     log("Exception during login: $e");
+  //     ScaffoldMessenger.of(
+  //       context,
+  //     ).showSnackBar(SnackBar(content: Text('Something went wrong.')));
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -340,7 +340,15 @@ class _SignInScreenState extends State<SignInScreen> {
 
                                 // Login Button
                                 ElevatedButton(
-                                  onPressed: loginUser,
+                                  onPressed: () => 
+                                  Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const TenantHomePageScreen(tenantId: '',),
+                                          ),
+                                        ),
+                                  //loginUser,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF1FB198),
                                     padding: const EdgeInsets.only(

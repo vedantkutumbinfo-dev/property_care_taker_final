@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/Tenant/help_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/ledger_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/profile_screen.dart';
+import 'package:property_care_taker/Dashboard/Tenant/setting_screen.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,7 +10,7 @@ class TenantHomePageScreen extends StatefulWidget {
   final String tenantId;
 
   const TenantHomePageScreen({Key? key, required this.tenantId})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<TenantHomePageScreen> createState() => _TenantHomePageScreenState();
@@ -40,16 +41,22 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
   void _onItemTapped(int index) {
     switch (index) {
       case 0:
-        Navigator.push(context,
-            MaterialPageRoute(builder: (_) => TenantHomePageScreen(tenantId: '')));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => TenantHomePageScreen(tenantId: '')),
+        );
         break;
       case 1:
         Navigator.push(
-            context, MaterialPageRoute(builder: (_) => TenantLedgerScreen()));
+          context,
+          MaterialPageRoute(builder: (_) => TenantLedgerScreen()),
+        );
         break;
       case 2:
         Navigator.push(
-            context, MaterialPageRoute(builder: (_) => TenantHelpScreen()));
+          context,
+          MaterialPageRoute(builder: (_) => TenantHelpScreen()),
+        );
         break;
     }
   }
@@ -162,11 +169,17 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                   const SizedBox(width: 8),
                   const Icon(Icons.visibility, color: Colors.blue, size: 18),
                   const SizedBox(width: 8),
-                  const Icon(Icons.file_download_outlined,
-                      color: Colors.green, size: 18),
+                  const Icon(
+                    Icons.file_download_outlined,
+                    color: Colors.green,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.file_upload_outlined,
-                      color: Colors.red, size: 18),
+                  const Icon(
+                    Icons.file_upload_outlined,
+                    color: Colors.red,
+                    size: 18,
+                  ),
                 ],
               ],
             ),
@@ -218,8 +231,9 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                         padding: EdgeInsets.only(left: 9, top: 25),
                         child: CircleAvatar(
                           radius: 30,
-                          backgroundImage:
-                              AssetImage('assets/images/profilePic.png'),
+                          backgroundImage: AssetImage(
+                            'assets/images/profilePic.png',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 41),
@@ -240,58 +254,98 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: const EdgeInsets.only(
+                right: 50.0, // 👈 keep right padding
+                left: 0.0, // 👈 remove left padding so it touches screen
+              ),
               child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF00A187),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  ), //  // 👈 equal circular edges
                 ),
                 child: ListTile(
-                  leading:
-                      Image.asset('assets/images/profileIcon.png', height: 24),
-                  title: const Text('Profile',
-                      style: TextStyle(color: Colors.white)),
+                  leading: Image.asset(
+                    'assets/images/profileIcon.png',
+                    height: 24,
+                  ),
+                  title: const Text(
+                    'Profile',
+                    style: TextStyle(color: Colors.white),
+                  ),
                   onTap: () {
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => TenantProfileScreen()));
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TenantProfileScreen(),
+                      ),
+                    );
                   },
                 ),
               ),
             ),
+
             ListTile(
-              leading: Image.asset('assets/images/notificationIcon.png',
-                  height: 24),
+              leading: Image.asset(
+                'assets/images/notificationIconDraw.png',
+                height: 24,
+              ),
               title: const Text('Notification'),
               onTap: () {},
             ),
             ListTile(
               leading: Image.asset('assets/images/ledger.png', height: 24),
               title: const Text('Ledger'),
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => TenantLedgerScreen()),
+                );
+              },
             ),
             const Divider(color: Colors.black, thickness: 0.5),
-            const ListTile(
-              leading: Icon(Icons.settings),
-              title: Text('Setting'),
+            ListTile(
+              leading: SizedBox(
+                width: 30, // give a fixed width
+                height: 30,
+                child: Image.asset("assets/images/settingIconDraw.png"),
+              ),
+              title: const Text("Setting"),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SettingScreenTenant(),
+                  ),
+                );
+              },
             ),
-            const ListTile(
-              leading: Icon(Icons.help_outline),
-              title: Text('Help & Support'),
+
+            ListTile(
+              leading: const Icon(Icons.help_outline),
+              title: const Text('Help & Support'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => TenantHelpScreen()),
+                );
+              },
             ),
             ListTile(
-              leading: Image.asset('assets/images/logOutIcon.png', height: 24),
-              title: const Text('Logout'),
+              leading: SizedBox(
+                width: 30,
+                height: 30,
+                child: Image.asset("assets/images/logOutIconDraw.png"),
+              ),
+              title: const Text("Logout"),
               onTap: () async {
-                // Clear user session info
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.clear();
-
-                // Navigate to login screen and remove all previous routes
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => SignInScreen()),
-                  (route) => false,
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SignInScreen()),
                 );
               },
             ),
@@ -306,56 +360,67 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
           children: [
             // ---------- Custom Top Bar ----------
             Builder(
-              builder: (context) => Container(
-                color: const Color(0xFF00A187),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        Scaffold.of(context).openDrawer();
-                      },
-                      child:
-                          const Icon(Icons.menu, size: 30, color: Colors.white),
+              builder:
+                  (context) => Container(
+                    color: const Color(0xFF00A187),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    const Spacer(),
-                    const Text(
-                      'INFORMATION',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Spacer(),
-                    Stack(
-                      alignment: Alignment.center,
+                    child: Row(
                       children: [
-                        const Icon(Icons.notifications_none_rounded,
-                            size: 35, color: Colors.white),
-                        Positioned(
-                          right: 4,
-                          top: 4,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: const BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              '14',
-                              style: TextStyle(
-                                  fontSize: 10, color: Colors.white),
-                            ),
+                        GestureDetector(
+                          onTap: () {
+                            Scaffold.of(context).openDrawer();
+                          },
+                          child: const Icon(
+                            Icons.menu,
+                            size: 30,
+                            color: Colors.white,
                           ),
+                        ),
+                        const Spacer(),
+                        const Text(
+                          'INFORMATION',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const Spacer(),
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const Icon(
+                              Icons.notifications_none_rounded,
+                              size: 35,
+                              color: Colors.white,
+                            ),
+                            Positioned(
+                              right: 4,
+                              top: 4,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Text(
+                                  '14',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
             ),
 
             // ---------- Scrollable Content ----------
@@ -385,27 +450,41 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                     _sectionTitle("Other Details"),
                     const SizedBox(height: 10),
                     _infoRow(
-                        "Monthly Rent", "Rs. ${tenantData['monthlyRent']}"),
+                      "Monthly Rent",
+                      "Rs. ${tenantData['monthlyRent']}",
+                    ),
                     _infoRow("Joining Date", tenantData['joiningDate'] ?? ''),
                     _infoRow("Leaving Date", tenantData['leavingDate'] ?? '-'),
-                    _infoRow("Rent Payment Date",
-                        tenantData['rentPaymentDate'] ?? ''),
-                    _infoRow("Security Deposit",
-                        "Rs. ${tenantData['securityDeposit']}"),
+                    _infoRow(
+                      "Rent Payment Date",
+                      tenantData['rentPaymentDate'] ?? '',
+                    ),
+                    _infoRow(
+                      "Security Deposit",
+                      "Rs. ${tenantData['securityDeposit']}",
+                    ),
                     const SizedBox(height: 10),
                     _sectionTitle("Document Details"),
                     const SizedBox(height: 10),
                     _documentRow(
-                        "Aadhar Number", tenantData['aadharNumber'] ?? ''),
-                    _documentRow("Identity Proof",
-                        tenantData['identityProof'] ?? '',
-                        hasIcons: true),
-                    _documentRow("Address Proof",
-                        tenantData['addressProof'] ?? '',
-                        hasIcons: true),
-                    _documentRow("Rent Agreement",
-                        tenantData['rentAgreement'] ?? '',
-                        hasIcons: true),
+                      "Aadhar Number",
+                      tenantData['aadharNumber'] ?? '',
+                    ),
+                    _documentRow(
+                      "Identity Proof",
+                      tenantData['identityProof'] ?? '',
+                      hasIcons: true,
+                    ),
+                    _documentRow(
+                      "Address Proof",
+                      tenantData['addressProof'] ?? '',
+                      hasIcons: true,
+                    ),
+                    _documentRow(
+                      "Rent Agreement",
+                      tenantData['rentAgreement'] ?? '',
+                      hasIcons: true,
+                    ),
                   ],
                 ),
               ),
@@ -424,21 +503,26 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
             GestureDetector(
               onTap: () => _onItemTapped(0),
               child: _buildNavItem(
-                  'assets/images/informationIconDark.png',
-                  'assets/images/informationIcon.png',
-                  0),
+                'assets/images/informationIconDark.png',
+                'assets/images/informationIcon.png',
+                0,
+              ),
             ),
             GestureDetector(
               onTap: () => _onItemTapped(1),
-              child: _buildNavItem('assets/images/ledgerIconDark.png',
-                  'assets/images/ledgerIcon.png', 1),
+              child: _buildNavItem(
+                'assets/images/ledgerIconDark.png',
+                'assets/images/ledgerIcon.png',
+                1,
+              ),
             ),
             GestureDetector(
               onTap: () => _onItemTapped(2),
               child: _buildNavItem(
-                  'assets/images/helpIconDark.png',
-                  'assets/images/helpIcon.png',
-                  2),
+                'assets/images/helpIconDark.png',
+                'assets/images/helpIcon.png',
+                2,
+              ),
             ),
           ],
         ),
