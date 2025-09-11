@@ -44,14 +44,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          HomeScreen(),
-                                ),
-                              );
+                               Navigator.pop(context);
                             },
                             child: const Icon(
                               Icons.arrow_back,

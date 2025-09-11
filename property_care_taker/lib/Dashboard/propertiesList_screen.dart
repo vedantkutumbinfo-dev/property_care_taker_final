@@ -233,9 +233,11 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
             Builder(
               builder:
                   (context) => Container(
-                    color: const Color(0xFF00A187),
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    color:const Color.fromRGBO(31, 177, 152, 1),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 146.5,
+                      horizontal: 16,
                       vertical: 12,
                     ),
                     child: const Text(

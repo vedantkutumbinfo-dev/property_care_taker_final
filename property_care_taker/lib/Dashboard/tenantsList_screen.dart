@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/Demo_Screen.dart';
-import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
-import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
+// import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
+// import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
 
 class TenantsListScreen extends StatefulWidget {
   final Map<String, dynamic>? newProperty;
@@ -70,18 +70,26 @@ class TenantsListScreenState extends State<TenantsListScreen> {
         child: Column(
           children: [
             // 🔹 Header
-            Container(
-              color: const Color(0xFF00A187),
-              padding: const EdgeInsets.symmetric(horizontal: 156, vertical: 12),
-              child: const Text(
-                'TENANT LIST',
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
+            Builder(
+              builder:
+                  (context) => Container(
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    color:const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: const Text(
+                      'TENANT LIST',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
             ),
 
             // 🔹 Search + Add Tenant
@@ -209,14 +217,14 @@ class TenantsListScreenState extends State<TenantsListScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => PGDetailsScreen(PGData: item)),
+                                  builder: (_) => TenantDetailsScreen(),),
                             );
                           } else if (type == 'house') {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
                                   builder: (_) =>
-                                      HouseDetailsScreen(HouseData: item)),
+                                      TenantDetailsScreen(),),
                             );
                           }
                         },

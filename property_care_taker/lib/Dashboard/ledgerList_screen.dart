@@ -30,42 +30,56 @@ class _LedgerListScreenState extends State<LedgerListScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-                color: Color.fromRGBO(31, 177, 152, 1),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.arrow_back, color: Colors.white),
+             Builder(
+              builder:
+                  (context) => Container(
+                    alignment: Alignment.center,
+                    width: double.infinity,
+                    color:const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    const Spacer(),
-                    const Text(
-                      "LEDGER",
+                    child: const Text(
+                      'LEDGER',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Poppins',
                         fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
-                    const Spacer(),
-                  ],
-                ),
-              ),
+                  ),
+            ),
             const SizedBox(height: 10),
-            Container(
-              height: 21,
-              width: 142,
-              color: Colors.amber,
-              child: const Text(
-                "2021-2022",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: "Raleway",
-                  color: Color.fromRGBO(239, 116, 60, 1),
-                ),
+            SizedBox(              
+              // height: 21,
+              // width: 151,
+              // color: Colors.amber,
+              child: Row(
+                mainAxisAlignment :MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Image.asset("assets/images/ledgerLeftArrow.png",
+                  height: 30,
+                  width: 30,),
+                  const SizedBox(width: 10),
+                  const Text(
+                    "2021-2022",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: "Raleway",
+                      color: Color.fromRGBO(239, 116, 60, 1),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Image.asset("assets/images/ledgerRightArrow.png",
+                  height: 30,
+                  width: 30,),
+                ],
               ),
             ),
             const SizedBox(height: 10),
