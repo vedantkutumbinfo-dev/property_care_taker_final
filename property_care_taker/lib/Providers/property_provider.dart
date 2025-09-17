@@ -49,7 +49,7 @@ class PropertyProvider with ChangeNotifier {
     throw Exception("Property ID cannot be empty");
   }
   
-  final response = await http.get(Uri.parse("https://pct-backend-production-c6ed.up.railway.app/api/properties/fetch?id=$propertyId"),
+  final response = await http.get(Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/property/fetch?id=$id"),
   headers: {
       'Content-Type': 'application/json',
       //'Authorization': 'Bearer $token',
@@ -60,7 +60,12 @@ class PropertyProvider with ChangeNotifier {
     log("Response body: ${response.body}");
 
   if (response.statusCode == 200) {
-    return jsonDecode(response.body);
+    final body = jsonDecode(response.body);
+    if (body['success'] == true && body['data'] != null) {
+      return body['data']; 
+    } else {
+      throw Exception("Property not found");
+    }
   } else {
     throw Exception("Failed to load property");
   }

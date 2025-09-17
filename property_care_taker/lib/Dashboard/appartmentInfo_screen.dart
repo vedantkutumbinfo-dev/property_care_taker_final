@@ -27,6 +27,8 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController ownerAddressController = TextEditingController();
 
+  bool _isSaving = false;
+
   @override
   void dispose() {
     buildingNameController.dispose();
@@ -46,64 +48,16 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
   Future<void> addPropertyIdToPrefs(String propertyId) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> propertyIds = prefs.getStringList('propertyIds') ?? [];
-
     if (!propertyIds.contains(propertyId)) {
       propertyIds.add(propertyId);
       await prefs.setStringList('propertyIds', propertyIds);
     }
   }
 
-  bool _isSaving = false;
-  bool flatAdded = false;
-
-  Future<bool> addFlatToBackend(String propertyId, String flatNumber) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token');
-
-    if (token == null || token.isEmpty) {
-      log("[addFlatToBackend] No token found");
-      return false;
-    }
-
-    final url = Uri.parse(
-      'https://pct-backend-production-c6ed.up.railway.app/api/appartment/add-flat',
-    );
-
-    try {
-      final bodyData = {"propertyId": propertyId, "flatNumber": flatNumber};
-
-      log("[addFlatToBackend] Sending data: $bodyData");
-
-      final response = await http.put(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer $token",
-          "x-access-token": token,
-        },
-        body: jsonEncode(bodyData),
-      );
-
-      log("[addFlatToBackend] Status: ${response.statusCode}");
-      log("[addFlatToBackend] Body: ${response.body}");
-
-      if (response.statusCode == 200) {
-        final jsonResponse = jsonDecode(response.body);
-        return jsonResponse["success"] == true;
-      }
-    } catch (e) {
-      log("[addFlatToBackend] Error: $e");
-    }
-
-    return false;
-  }
-
   /// Save property to backend and return saved property object (or null)
   Future<Map<String, dynamic>?> savePropertyToBackend(
-    Map<String, dynamic> propertyData,
-  ) async {
+      Map<String, dynamic> propertyData) async {
     final prefs = await SharedPreferences.getInstance();
-
     final token = prefs.getString('token');
 
     if (token == null || token.isEmpty) {
@@ -112,7 +66,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     }
 
     final url = Uri.parse(
-      'https://pct-backend-production-c6ed.up.railway.app/api/property/add',
+      'https://pct-backend-production-3ff6.up.railway.app/api/property/add',
     );
 
     try {
@@ -155,8 +109,8 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
       log("Token not found on AppartmentInfoScreen");
       if (mounted) {
         ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text("Please login again")));
+                context)
+            .showSnackBar(const SnackBar(content: Text("Please login again")));
         Navigator.pop(context);
       }
     } else {
@@ -172,143 +126,118 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
         child: Column(
           children: [
             Builder(
-              builder:
-                  (context) => Container(
-                    color:const Color.fromRGBO(31, 177, 152, 1),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Back arrow (aligned left)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          AddPropertyScreen(),
-                                ),
-                              );
-                            },
-                            child: const Icon(
-                              Icons.arrow_back,
-                              size: 30,
-                              color: Colors.white,
+              builder: (context) => Container(
+                color: const Color.fromRGBO(31, 177, 152, 1),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => AddPropertyScreen(),
                             ),
-                          ),
+                          );
+                        },
+                        child: const Icon(
+                          Icons.arrow_back,
+                          size: 30,
+                          color: Colors.white,
                         ),
-        
-                        // Title (centered)
-                        const Text(
-                          'APARTMENT',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const Text(
+                      'APARTMENT',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            Container(
-              padding: const EdgeInsets.all(30),
+            Expanded(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.all(30),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SectionHeader(title: 'FLAT DETAILS'),
                     const SizedBox(height: 10),
                     CustomTextField(
-                      label: 'Building Name',
-                      controller: buildingNameController,
-                    ),
+                        label: 'Building Name',
+                        controller: buildingNameController),
                     const SizedBox(height: 17),
                     Row(
                       children: [
                         Expanded(
                           child: CustomTextField(
-                            label: 'Wing',
-                            controller: wingController,
-                          ),
+                              label: 'Wing', controller: wingController),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: CustomTextField(
-                            label: 'Type of Flat',
-                            controller: typeController,
-                          ),
+                              label: 'Type of Flat', controller: typeController),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: CustomTextField(
-                            label: 'Flat Number',
-                            controller: flatNumberController,
-                          ),
+                              label: 'Flat Number',
+                              controller: flatNumberController),
                         ),
                       ],
                     ),
                     const SizedBox(height: 17),
                     CustomTextField(
-                      label: 'Address Line 1',
-                      controller: address1Controller,
-                    ),
+                        label: 'Address Line 1',
+                        controller: address1Controller),
                     const SizedBox(height: 17),
                     CustomTextField(
-                      label: 'Address Line 2',
-                      controller: address2Controller,
-                    ),
+                        label: 'Address Line 2',
+                        controller: address2Controller),
                     const SizedBox(height: 25),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 5),
-                      child: SectionHeader(title: 'OWNER DETAILS'),
-                    ),
+                    const SectionHeader(title: 'OWNER DETAILS'),
                     const SizedBox(height: 10),
                     CustomTextField(
-                      label: 'Owner Name',
-                      controller: ownerNameController,
-                    ),
+                        label: 'Owner Name', controller: ownerNameController),
                     const SizedBox(height: 17),
                     Row(
                       children: [
                         Expanded(
                           child: CustomTextField(
-                            label: 'Mobile Number',
-                            controller: mobileController,
-                          ),
+                              label: 'Mobile Number',
+                              controller: mobileController),
                         ),
                         const SizedBox(width: 60),
                         Expanded(
                           child: CustomTextField(
-                            label: 'Alternate Number',
-                            controller: alternateController,
-                          ),
+                              label: 'Alternate Number',
+                              controller: alternateController),
                         ),
                       ],
                     ),
                     const SizedBox(height: 17),
-                    CustomTextField(label: 'Email Id', controller: emailController),
+                    CustomTextField(
+                        label: 'Email Id', controller: emailController),
                     const SizedBox(height: 17),
                     CustomTextField(
-                      label: 'Address',
-                      controller: ownerAddressController,
-                    ),
+                        label: 'Owner Address',
+                        controller: ownerAddressController),
                     const SizedBox(height: 50),
                     Center(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2F3E5C),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 40,
-                            vertical: 12,
-                          ),
+                              horizontal: 40, vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -316,135 +245,130 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                         ),
                         onPressed: () async {
                           setState(() => _isSaving = true);
-            
+
                           final brokerId = await UserPreferences.getUserId();
-            
                           if (brokerId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text(
-                                  "User not logged in, please login again",
-                                ),
-                              ),
+                                  content: Text(
+                                      "User not logged in, please login again")),
                             );
                             setState(() => _isSaving = false);
                             return;
                           }
-            
+
+                          // ✅ Build correct JSON structure
                           Map<String, dynamic> appartmentData = {
-                            //'id': brokerId,
-                            'id' : null,
-                            'name': buildingNameController.text,
-                            'propertyType': 'Appartment',
-                            'propertyAddress1': address1Controller.text,
-                            'propertyAddress2': address2Controller.text,
-                            'ownerName': ownerNameController.text,
-                            'email': emailController.text,
-                            'mobileNumber': mobileController.text,
-                            'altMoNo': alternateController.text,
-                            'ownerAddress': ownerAddressController.text,
-                            'details': [
+                            "name": buildingNameController.text,
+                            "propertyType": "Appartment",
+                            "propertyAddress1": address1Controller.text,
+                            "propertyAddress2": address2Controller.text,
+                            "details": [
                               {
-                                'wing': wingController.text,
-                                'flatNumber': flatNumberController.text,
-                                'flatType': typeController.text,
-                              },
-                            ],
+                                "wing": wingController.text,
+                                "flats": [
+                                  {
+                                    "flatType": typeController.text,
+                                    "flatNumber": int.tryParse(
+                                            flatNumberController.text) ??
+                                        0,
+                                    "ownerName": ownerNameController.text,
+                                    "email": emailController.text,
+                                    "mobileNumber": mobileController.text,
+                                    "altMoNo": alternateController.text,
+                                    "ownerAddress":
+                                        ownerAddressController.text,
+                                  }
+                                ]
+                              }
+                            ]
                           };
-            
-                          final savedProperty = await savePropertyToBackend(appartmentData);
-            
+
+                          final savedProperty =
+                              await savePropertyToBackend(appartmentData);
+
                           setState(() => _isSaving = false);
-            
+
                           if (savedProperty != null) {
                             final prefs = await SharedPreferences.getInstance();
-                            prefs.setString('propertyId', savedProperty['_id']);
-            
+                            prefs.setString(
+                                'propertyId', savedProperty['_id']);
                             await addPropertyIdToPrefs(savedProperty['_id']);
-                            if (flatAdded) {
-                              log("[SAVE] Flat added successfully to backend");
-                            } else {
-                              log("[SAVE] Failed to add flat separately");
-                            }
-            
-                            // ---- Normalize backend response to match UI ----
+
+                            // Normalize for Success Screen
                             final normalizedData = <String, String>{
                               'id': savedProperty['_id']?.toString() ?? '',
                               'name': savedProperty['name']?.toString() ?? '',
                               'address':
                                   '${savedProperty['propertyAddress1'] ?? ''} ${savedProperty['propertyAddress2'] ?? ''}',
-                              'ownerName':
-                                  savedProperty['ownerName']?.toString() ?? '',
-                              'email': savedProperty['email']?.toString() ?? '',
-                              'mobile':
-                                  savedProperty['mobileNumber']?.toString() ?? '',
-                              'alternateMobile':
-                                  savedProperty['altMoNo']?.toString() ?? '',
-                              'ownerAddress':
-                                  savedProperty['ownerAddress']?.toString() ?? '',
-                              'wing': '',
-                              'flatNumber': '',
-                              'flatType': '',
                             };
-            
+
                             if (savedProperty['details'] != null &&
                                 savedProperty['details'] is List &&
                                 savedProperty['details'].isNotEmpty) {
                               final detail = savedProperty['details'][0];
-                              normalizedData['wing'] =
-                                  detail['wing']?.toString() ?? '';
-                              normalizedData['flatNumber'] =
-                                  detail['flatNumber']?.toString() ?? '';
-                              normalizedData['flatType'] =
-                                  detail['flatType']?.toString() ?? '';
-                            } 
-            
-                            final propertyId = savedProperty['_id']?.toString() ?? '';
-                            
-                            // ---- Navigate to success ----
+                              if (detail['flats'] != null &&
+                                  detail['flats'].isNotEmpty) {
+                                final flat = detail['flats'][0];
+                                normalizedData.addAll({
+                                  'wing': detail['wing']?.toString() ?? '',
+                                  'flatNumber':
+                                      flat['flatNumber']?.toString() ?? '',
+                                  'flatType': flat['flatType']?.toString() ?? '',
+                                  'ownerName':
+                                      flat['ownerName']?.toString() ?? '',
+                                  'email': flat['email']?.toString() ?? '',
+                                  'mobile': flat['mobileNumber']?.toString() ?? '',
+                                  'alternateMobile':
+                                      flat['altMoNo']?.toString() ?? '',
+                                  'ownerAddress':
+                                      flat['ownerAddress']?.toString() ?? '',
+                                });
+                              }
+                            }
+
+                            final propertyId =
+                                savedProperty['_id']?.toString() ?? '';
+
                             final result = await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder:
-                                    (context) => AppartmentSuccessScreen(
-                                      appartmentData: normalizedData,
-                                      propertyId: propertyId,
-                                    ),
+                                builder: (context) => AppartmentSuccessScreen(
+                                  appartmentData: normalizedData,
+                                  propertyId: propertyId,
+                                ),
                               ),
                             );
-            
+
                             if (result != null) {
                               Navigator.pop(context, normalizedData);
                             }
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Failed to save property"),
-                              ),
+                                  content: Text("Failed to save property")),
                             );
                           }
                         },
-            
-                        child:
-                            _isSaving
-                                ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                                : const Text(
-                                  'SAVE',
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 1,
-                                    fontSize: 14,
-                                    color: Colors.white,
-                                  ),
+                        child: _isSaving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
                                 ),
+                              )
+                            : const Text(
+                                'SAVE',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 1,
+                                  fontSize: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
                       ),
                     ),
                   ],

@@ -65,7 +65,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
     }
 
     final url =
-        Uri.parse('https://pct-backend-production-c6ed.up.railway.app/api/property/add');
+        Uri.parse('https://pct-backend-production-3ff6.up.railway.app/api/property/add');
 
     try {
       log("Sending house data: $houseData");

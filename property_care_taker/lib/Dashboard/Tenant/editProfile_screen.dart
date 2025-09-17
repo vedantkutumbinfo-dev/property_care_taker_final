@@ -85,7 +85,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       var request = http.MultipartRequest(
         'PUT',
         Uri.parse(
-          "https://pct-backend-production-c6ed.up.railway.app/api/tenent/edit-profile",
+          "https://pct-backend-production-3ff6.up.railway.app/api/tenent/edit-profile",
         ),
       );
 

@@ -260,7 +260,7 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
               ),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00A187),
+                  color: const Color.fromRGBO(31, 177, 152, 1),
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(20),
                     bottomRight: Radius.circular(20),

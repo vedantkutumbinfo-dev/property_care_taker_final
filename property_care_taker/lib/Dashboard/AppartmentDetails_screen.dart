@@ -51,13 +51,26 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
       };
 
       if (property['details'] != null &&
-          property['details'] is List &&
-          property['details'].isNotEmpty) {
-        final detail = property['details'][0];
-        normalizedData['wing'] = detail['wing']?.toString() ?? '';
-        normalizedData['flatNumber'] = detail['flatNumber']?.toString() ?? '';
-        normalizedData['flatType'] = detail['flatType']?.toString() ?? '';
-      }
+    property['details'] is List &&
+    property['details'].isNotEmpty) {
+  final detail = property['details'][0];
+
+  normalizedData['wing'] = detail['wing']?.toString() ?? '';
+
+  if (detail['flats'] != null &&
+      detail['flats'] is List &&
+      detail['flats'].isNotEmpty) {
+    final flat = detail['flats'][0];
+    normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
+    normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
+    normalizedData['ownerName'] = flat['ownerName']?.toString() ?? '';
+    normalizedData['email'] = flat['email']?.toString() ?? '';
+    normalizedData['mobile'] = flat['mobileNumber']?.toString() ?? '';
+    normalizedData['alternateMobile'] = flat['altMoNo']?.toString() ?? '';
+    normalizedData['ownerAddress'] = flat['ownerAddress']?.toString() ?? '';
+  }
+}
+
 
       setState(() {
         propertyDetails = normalizedData;
@@ -170,8 +183,8 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
                           ),
 
                           // Title (centered)
-                          const Text(
-                            'ADD TENANT',
+                          Text(
+                            propertyDetails?['name'] ?? 'Property',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 16,

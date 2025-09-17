@@ -29,9 +29,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
 
   final String brokerURL =
-      'https://pct-backend-production-c6ed.up.railway.app/api/broker/register';
+      'https://pct-backend-production-3ff6.up.railway.app/api/broker/register';
   final String tenantURL =
-      'https://pct-backend-production-c6ed.up.railway.app/api/tenent/register';
+      'https://pct-backend-production-3ff6.up.railway.app/api/tenent/register';
 
   Future<void> registerUser() async {
     // For Broker: check password match

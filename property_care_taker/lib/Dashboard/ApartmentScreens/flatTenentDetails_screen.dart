@@ -168,7 +168,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
               child: Image.asset(
                 'assets/images/addProperty.png',
                 height: 262,
-                width: 470,
+                width: 570,
                 fit: BoxFit.cover,
               ),
             ),

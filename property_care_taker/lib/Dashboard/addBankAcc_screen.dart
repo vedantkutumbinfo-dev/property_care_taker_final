@@ -21,7 +21,7 @@ class _SettlementBankAccountScreenState
   bool isLoading = true;
 
   final String fetchUrl =
-      "https://pct-backend-production-c6ed.up.railway.app/api/bank/fetch-all";
+      "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-all";
 
   @override
   void initState() {
@@ -344,7 +344,7 @@ class _SettlementBankAccountScreenState
                                                   }
 
                                                   final deleteUrl =
-                                                      "https://pct-backend-production-c6ed.up.railway.app/api/bank/remove-bank?id=$bankId";
+                                                      "https://pct-backend-production-3ff6.up.railway.app/api/bank/remove-bank?id=$bankId";
 
                                                   try {
                                                     final response =
