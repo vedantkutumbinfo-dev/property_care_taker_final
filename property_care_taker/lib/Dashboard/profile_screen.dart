@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
-import 'package:property_care_taker/Dashboard/addBankAcc_screen.dart';
+import 'package:property_care_taker/Dashboard/fetchAcc_screen.dart';
 import 'package:property_care_taker/Dashboard/qrViewScreen.dart';
 import 'dart:convert';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
@@ -134,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (response.statusCode == 200) {
       await UserPreferences.saveUserData(
       token: token,
-      id: brokerId ?? "",
+      userId: brokerId ?? "",
       name: nameController.text,
       email: emailController.text,
       mobileNumber: mobileController.text,

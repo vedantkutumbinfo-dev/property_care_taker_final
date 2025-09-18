@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:property_care_taker/Dashboard/bankDetailsForm_screen.dart';
+import 'package:property_care_taker/Dashboard/addBankForm.dart';
 import 'package:property_care_taker/Dashboard/bankDetails_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,8 +20,8 @@ class _SettlementBankAccountScreenState
   List<Map<String, dynamic>> accounts = []; // fetched accounts list
   bool isLoading = true;
 
-  final String fetchUrl =
-      "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-all";
+  // final String fetchUrl =
+  //     "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-all";
 
   @override
   void initState() {
@@ -30,64 +30,72 @@ class _SettlementBankAccountScreenState
   }
 
   Future<void> fetchBankAccounts() async {
-    final prefs = await SharedPreferences.getInstance();
+  final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
+    final userId = prefs.getString('userId'); // saved userId
 
-    if (token == null) {
-      log("No token found");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text("Authentication token missing. Please login again.")),
-      );
-      setState(() => isLoading = false);
-      return;
-    }
+    log("Token: $token");
+    log("UserId: $userId");
 
-    try {
-      log("Fetching bank accounts from $fetchUrl");
+    if (token == null || userId == null) {
+      log("Missing token or userId");
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Authentication missing. Please login again.")),
+    );
+    setState(() => isLoading = false);
+    return;
+  }
 
-      final response = await http.post(
-        Uri.parse(fetchUrl),
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer $token",
-          "x-access-token": token,
-        },
-      );
+  final String fetchUrl =
+      "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-all";
 
-      log("Status Code: ${response.statusCode}");
-      log("Body: ${response.body}");
+  try {
+    log("Fetching bank accounts for userId: $userId");
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+    final response = await http.post(
+      Uri.parse(fetchUrl),
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+        "x-access-token": token,
+      },
+      body: jsonEncode({"userId": userId}), // pass userId in body
+    );
 
-        if (data["success"] == true && data["data"] != null) {
-          setState(() {
-            accounts = List<Map<String, dynamic>>.from(data["data"]);
-            isLoading = false;
-          });
-          log("Accounts fetched: ${accounts.length}");
-        } else {
-          setState(() => isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(data["message"] ?? "Failed to fetch banks")),
-          );
-        }
+    log("Status Code: ${response.statusCode}");
+    log("Body: ${response.body}");
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+
+      if (data["success"] == true && data["data"] != null) {
+        setState(() {
+          accounts = List<Map<String, dynamic>>.from(data["data"]);
+          isLoading = false;
+        });
+        log("Accounts fetched: ${accounts.length}");
       } else {
         setState(() => isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: ${response.body}")),
+          SnackBar(content: Text(data["message"] ?? "Failed to fetch banks")),
         );
       }
-    } catch (e) {
-      log("Exception while fetching banks: $e");
+    } else {
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Exception: $e")),
+        SnackBar(content: Text("Error: ${response.body}")),
       );
     }
+  } catch (e) {
+    log("Exception while fetching banks: $e");
+    setState(() => isLoading = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Exception: $e")),
+    );
   }
+}
+
+
 
   @override
   Widget build(BuildContext context) {

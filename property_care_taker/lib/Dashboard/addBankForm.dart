@@ -47,24 +47,27 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
   Future<void> saveBankDetails() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
+    final userId = prefs.getString('userId');
 
-    if (token == null) {
-      log("No token found");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Authentication token missing. Please login again.")),
-      );
-      return;
-    }
+    if (token == null || userId == null) {
+    log("No token or userId found");
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Authentication missing. Please login again.")),
+    );
+    return;
+  }
 
     if (accountNumberController.text != reAccountNumberController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Account numbers do not match")),
-      );
-      return;
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Account numbers do not match")),
+    );
+    return;
+  }
+
 
     try {
       final requestBody = {
+        "userId": userId,
         "bankName": bankNameController.text,
         "accountHolderName": holderNameController.text,
         "accountNumber": accountNumberController.text,
@@ -73,6 +76,7 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
         "city": cityController.text,
       };
 
+      
       // Select API depending on Add vs Edit
       final url = bankId == null
           ? "https://pct-backend-production-3ff6.up.railway.app/api/bank/add-bank"

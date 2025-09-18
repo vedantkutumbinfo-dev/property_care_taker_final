@@ -26,17 +26,15 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
   Future<Map<String, dynamic>?> addPropertyToBackend(
     Map<String, dynamic> propertyData,
   ) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
     if (token == null || token.isEmpty) {
       log("No token found");
       return null;
     }
 
     final response = await http.post(
-      Uri.parse(
-        'https://pct-backend-production-3ff6.up.railway.app/api/property/add',
-      ),
+      Uri.parse('https://pct-backend-production-3ff6.up.railway.app/api/property/add'),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
@@ -55,132 +53,61 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     }
   }
 
-  /// Fetch properties for logged-in user
+  /// Fetch properties for logged-in broker
   Future<void> fetchUserProperties() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    //final propertyId = prefs.getString('propertyId');
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+    final userId = prefs.getString('userId');
 
-    String? token = prefs.getString('token');
-    log("Token fetched for property fetch: $token");
-
-    if (token == null || token.isEmpty) {
-      log("No token found in SharedPreferences while fetching properties");
+    if (token == null || userId == null) {
+      log("Missing token or brokerId");
       return;
     }
 
-    final response = await http.post(
-      Uri.parse(
-        'https://pct-backend-production-3ff6.up.railway.app/api/property/fetch-all',
-      ),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-        'x-access-token': token,
-      },
-    );
+    try {
+      final response = await http.post(
+        Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/property/fetch-all"),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+          "x-access-token": token,
+        },
+        body: jsonEncode({
+          "isAll": false,
+          "userId": userId,
+        }),
+      );
 
-    Map<String, String> _mapProperty(Map e) {
-      final propertyType = (e['propertyType'] ?? '').toString();
-      final type =
-          propertyType.toLowerCase() == 'appartment'
-              ? 'Apartment'
-              : propertyType;
-      final units = (e['details'] is List) ? (e['details'] as List).length : 0;
+      log("Status Code: ${response.statusCode}");
+      log("Body: ${response.body}");
 
-      return {
-        'name': e['name']?.toString() ?? '',
-        'type': type,
-        'units': units.toString(),
-        // use '_id' if your API returns that
-        'propertyId': e['_id']?.toString() ?? e['id']?.toString() ?? '',
-      };
-    }
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data["success"] == true && data["data"] != null) {
+          final List<dynamic> rawList = data["data"];
 
-    if (response.statusCode == 200) {
-      final body = jsonDecode(response.body);
-      log("Fetched properties successfully: $body");
+          final properties = rawList.map<Map<String, dynamic>>((e) {
+            return {
+              'id': e['id'] ?? '',
+              'name': e['name'] ?? '',
+              'type': e['propertyType'] ?? '',
+              'units': e['count'] ?? 0,
+              'userId': e['userId'] ?? '',
+            };
+          }).toList();
 
-      if (body['success'] == true && body['data'] != null) {
-        final data = body['data'];
-        final List<Map<String, String>> mappedList = [];
-
-        if (data is List) {
-          // When API returns a list
-          for (var e in data) {
-            mappedList.add(_mapProperty(e));
-          }
-        } else if (data is Map) {
-          // When API returns a single object
-          mappedList.add(_mapProperty(data));
+          context.read<PropertyProvider>().setProperties(properties);
+          log("Fetched ${properties.length} properties for broker $userId");
+        } else {
+          log("Failed: ${data["message"]}");
         }
-
-        context.read<PropertyProvider>().setProperties(mappedList);
+      } else {
+        log("Error: ${response.body}");
       }
-    } else {
-      log("Error fetching properties: ${response.body}");
+    } catch (e) {
+      log("Exception fetching properties: $e");
     }
   }
-  /*
-  Future<void> fetchUserProperties() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? token = prefs.getString('token');
-  String? brokerId = prefs.getString('id'); // logged-in broker's id
-
-  if (token == null || token.isEmpty || brokerId == null) {
-    log("Missing token or brokerId while fetching properties");
-    return;
-  }
-
-  try {
-    final response = await http.post(
-      Uri.parse(
-        'https://pct-backend-production-c6ed.up.railway.app/api/property/fetch-all',
-      ),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-        'x-access-token': token,
-      },
-    );
-
-    if (response.statusCode == 200) {
-      final body = jsonDecode(response.body);
-      log("Fetched properties successfully: $body");
-
-      if (body['success'] == true && body['data'] != null) {
-        final List<dynamic> allProperties = body['data'];
-
-        //  Filter only properties of this broker
-        final brokerProperties = allProperties.where((e) {
-          return e['brokerId']?.toString() == brokerId;
-        }).toList();
-
-        // Map to your required format
-        final mappedList = brokerProperties.map<Map<String, String>>((e) {  
-          final propertyType = (e['propertyType'] ?? '').toString();
-          final type = propertyType.toLowerCase() == 'appartment'
-              ? 'Apartment'
-              : propertyType;
-          final units = (e['details'] is List) ? (e['details'] as List).length : 0;
-
-          return {
-            'name': e['name']?.toString() ?? '',
-            'type': type,
-            'units': units.toString(),
-            'propertyId': e['id']?.toString() ?? '',
-          };
-        }).toList();
-
-        context.read<PropertyProvider>().setProperties(mappedList);
-      }
-    } else {
-      log("Error fetching properties: ${response.body}");
-    }
-  } catch (err) {
-    log("Exception fetching properties: $err");
-  }
-}
-*/
 
   @override
   void initState() {
@@ -188,30 +115,18 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     fetchUserProperties();
     if (widget.newProperty != null) {
       Future.microtask(() {
-        context.read<PropertyProvider>().addProperty(
-          widget.newProperty!.map(
-            (key, value) => MapEntry(key, value.toString()),
-          ),
-        );
+        context.read<PropertyProvider>().addProperty(widget.newProperty!);
       });
     }
   }
 
   /// Filtered list based on selected tab
-  List<Map<String, String>> get filteredProperties {
+  List<Map<String, dynamic>> get filteredProperties {
     final all = context.watch<PropertyProvider>().properties;
-    if (_selectedTabIndex == 0) {
-      return all
-          .map((prop) => prop.map((k, v) => MapEntry(k, v.toString())))
-          .toList();
-    }
-    String selectedType = tabs[_selectedTabIndex];
-    return all
-        .where(
-          (prop) => prop['type']?.toLowerCase() == selectedType.toLowerCase(),
-        )
-        .map((prop) => prop.map((k, v) => MapEntry(k, v.toString())))
-        .toList();
+    if (_selectedTabIndex == 0) return all;
+
+    final selectedType = tabs[_selectedTabIndex];
+    return all.where((prop) => prop['type']?.toString().toLowerCase() == selectedType.toLowerCase()).toList();
   }
 
   /// Count for each category
@@ -219,10 +134,9 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     final all = context.watch<PropertyProvider>().properties;
     return {
       "All": all.length,
-      "Apartment":
-          all.where((e) => e['type']?.toLowerCase() == 'apartment').length,
-      "House": all.where((e) => e['type']?.toLowerCase() == 'house').length,
-      "PG": all.where((e) => e['type']?.toLowerCase() == 'pg').length,
+      "Apartment": all.where((e) => e['type']?.toString().toLowerCase() == 'apartment').length,
+      "House": all.where((e) => e['type']?.toString().toLowerCase() == 'house').length,
+      "PG": all.where((e) => e['type']?.toString().toLowerCase() == 'pg').length,
     };
   }
 
@@ -234,38 +148,30 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            /// Bottom decorative image
             Align(
               alignment: Alignment.bottomCenter,
               child: Image.asset(
                 'assets/images/addProperty.png',
                 height: 262,
                 width: 430,
-                //fit: BoxFit.cover,
               ),
             ),
             Column(
               children: [
-                Builder(
-                  builder:
-                      (context) => Container(
-                        alignment: Alignment.center,
-                        width: double.infinity,
-                        color: const Color.fromRGBO(31, 177, 152, 1),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: const Text(
-                          'PROPERTY LIST',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                Container(
+                  alignment: Alignment.center,
+                  width: double.infinity,
+                  color: const Color.fromRGBO(31, 177, 152, 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: const Text(
+                    'PROPERTY LIST',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -305,24 +211,15 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                             ),
                           );
                           if (newProperty != null) {
-                            final addedProp = await addPropertyToBackend(
-                              newProperty,
-                            );
+                            final addedProp = await addPropertyToBackend(newProperty);
                             if (addedProp != null) {
-                              context.read<PropertyProvider>().addProperty(
-                                addedProp.map(
-                                  (k, v) => MapEntry(k, v?.toString() ?? ''),
-                                ),
-                              );
+                              context.read<PropertyProvider>().addProperty(addedProp);
                             }
                           }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2D3E50),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                           ),
@@ -361,10 +258,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  color:
-                                      selected
-                                          ? const Color(0xFF27B89D)
-                                          : Colors.grey,
+                                  color: selected ? const Color(0xFF27B89D) : Colors.grey,
                                 ),
                               ),
                               if (selected)
@@ -392,69 +286,42 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              final type = (item['type'] ?? '').toLowerCase();
-                              log(
-                                'Tapped property item: '
-                                'name=${item['name']}, '
-                                'type=${item['type']}, '
-                                'propertyId=${item['propertyId']}',
-                              );
+                              final type = (item['type'] ?? '').toString().toLowerCase();
+                              log('Tapped property item: name=${item['name']}, type=${item['type']}, id=${item['id']}');
 
                               if (type == 'apartment') {
-                                Navigator.of(
-                                  context,
-                                  rootNavigator: false,
-                                ).push(
+                                Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder:
-                                        (_) => ApartmentFlatDisplayListScreen(
-                                          propertyId: item['propertyId'] ?? '',
-                                          propertyName: item['name'] ?? '',
-                                        ),
+                                    builder: (_) => ApartmentFlatDisplayListScreen(
+                                      propertyId: item['id'] ?? '',
+                                      propertyName: item['name'] ?? '',
+                                    ),
                                   ),
                                 );
                               } else if (type == 'pg') {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder:
-                                        (_) => PGDetailsScreen(PGData: item),
+                                    builder: (_) => PGDetailsScreen(PGData: item),
                                   ),
                                 );
                               } else if (type == 'house') {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder:
-                                        (_) =>
-                                            HouseDetailsScreen(HouseData: item),
+                                    builder: (_) => HouseDetailsScreen(HouseData: item),
                                   ),
                                 );
                               }
                             },
                             child: Container(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 5,
-                              ),
+                              margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                               decoration: BoxDecoration(
-                                //color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
-                                // boxShadow: [
-                                //   BoxShadow(
-                                //     color: Colors.black.withOpacity(0.05),
-                                //     blurRadius: 4,
-                                //     offset: const Offset(0, 2),
-                                //   ),
-                                // ],
                               ),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     item['name'] ?? 'No Name',
@@ -464,17 +331,9 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                                     ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                     decoration: BoxDecoration(
-                                      color: const Color.fromRGBO(
-                                        80,
-                                        87,
-                                        122,
-                                        1,
-                                      ),
+                                      color: const Color.fromRGBO(80, 87, 122, 1),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(

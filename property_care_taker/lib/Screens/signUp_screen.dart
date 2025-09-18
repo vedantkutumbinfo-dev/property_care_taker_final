@@ -82,13 +82,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
       final responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['success'] == true) {
-        final String id = responseData['data']['_id'];
+        final String userId = responseData['data']['_id'];
         final name = responseData['data']['name'] ?? '';
         final email = responseData['data']['email'] ?? '';
         final mobile = responseData['data']['mobileNumber'] ?? '';
 
         await UserPreferences.saveUserData(
-          id: id,
+          userId: userId,
           token: '',
           name: name,
           email: email,

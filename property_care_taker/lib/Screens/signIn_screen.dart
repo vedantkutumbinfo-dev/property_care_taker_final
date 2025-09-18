@@ -67,7 +67,7 @@ class _SignInScreenState extends State<SignInScreen> {
           log("Broker data received: $broker");
 
           await UserPreferences.saveUserData(
-            id: broker['_id'] ?? '',
+            userId: broker['_id'] ?? '',
             token: token,
             name: broker['name'] ?? '',
             email: broker['email'] ?? '',
@@ -86,7 +86,7 @@ class _SignInScreenState extends State<SignInScreen> {
           log("Resolved tenantId: $tenantId");
 
           await UserPreferences.saveUserData(
-            id: tenantId,
+            userId: tenantId,
             token: '',
             name: userNameController.text.trim(),
             email: '',

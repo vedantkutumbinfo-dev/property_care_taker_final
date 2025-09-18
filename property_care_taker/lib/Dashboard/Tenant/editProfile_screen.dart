@@ -130,7 +130,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         // 🔹 Update SharedPreferences with new data
         await UserPreferences.saveUserData(
           token: (await UserPreferences.getToken()) ?? '',
-          id: tenantId!,
+          userId: tenantId!,
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           mobileNumber: _mobileController.text.trim(),

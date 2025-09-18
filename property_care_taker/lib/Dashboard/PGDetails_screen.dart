@@ -4,7 +4,7 @@ import 'package:property_care_taker/Providers/property_provider.dart';
 import 'package:provider/provider.dart';
 
 class PGDetailsScreen extends StatelessWidget {
-  final Map<String, String> PGData;
+  final Map<String, dynamic> PGData;
 
   const PGDetailsScreen({super.key, required this.PGData});
 
