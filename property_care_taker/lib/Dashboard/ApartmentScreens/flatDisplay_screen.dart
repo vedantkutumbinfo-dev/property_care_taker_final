@@ -230,13 +230,13 @@ class _ApartmentFlatDisplayListScreenState
                                   color: Colors.white,
                                   child: ListTile(
                                     onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              FlatTenentDetailsScreen(),
-                                        ),
-                                      );
+                                      // Navigator.push(
+                                      //   context,
+                                      //   MaterialPageRoute(
+                                      //     builder: (context) =>
+                                      //         FlatTenentDetailsScreen(),
+                                      //   ),
+                                      // );
                                     },
                                     title: Text(
                                       flat,
@@ -252,13 +252,13 @@ class _ApartmentFlatDisplayListScreenState
                                               return GestureDetector(
                                                 onTap: () {
                                                   log("Tapped on $t");
-                                                  Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (context) =>
-                                                          ApartmentTenantDetailsScreen(),
-                                                    ),
-                                                  );
+                                                  // Navigator.push(
+                                                  //   context,
+                                                  //   MaterialPageRoute(
+                                                  //     builder: (context) =>
+                                                  //         ApartmentTenantDetailsScreen(),
+                                                  //   ),
+                                                  // );
                                                 },
                                                 child: Container(
                                                   padding: const EdgeInsets

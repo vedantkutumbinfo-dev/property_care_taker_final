@@ -21,7 +21,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   File? _image;
   Map<String, dynamic>? settlementBankAccount;
 
-
   bool isEditing = false;
   String selectedGender = "Male";
 
@@ -63,44 +62,46 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _pickImage() async {
-  try {
-    final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
+    try {
+      final pickedFile = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+      );
 
-    if (pickedFile != null) {
-      setState(() {
-        _image = File(pickedFile.path);
-      });
+      if (pickedFile != null) {
+        setState(() {
+          _image = File(pickedFile.path);
+        });
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
     }
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to pick image: $e')),
-    );
   }
-}
 
   Future<void> _updateProfile() async {
-    
-    const url = 'https://pct-backend-production-3ff6.up.railway.app/api/broker/edit-profile';
+    const url =
+        'https://pct-backend-production-3ff6.up.railway.app/api/broker/edit-profile';
     final userData = await UserPreferences.getUserData();
     var token = userData['token'];
     final brokerId = userData['id'];
 
     log("Token: $token");
 
-    
     if (token == null || token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No token found. Please login again')),
       );
       return;
     }
-    log(jsonEncode({
-      "id": brokerId,
-      "name": nameController.text,
-      "mobileNumber": mobileController.text,
-      "altMobile": altMobileController.text,
-      "email": emailController.text,
-      "address1": address1Controller.text,
+    log(
+      jsonEncode({
+        "id": brokerId,
+        "name": nameController.text,
+        "mobileNumber": mobileController.text,
+        "altMobile": altMobileController.text,
+        "email": emailController.text,
+        "address1": address1Controller.text,
         "address2": address2Controller.text,
         "gender": selectedGender,
       }),
@@ -130,23 +131,22 @@ class _ProfileScreenState extends State<ProfileScreen>
     log("Response status: ${response.statusCode}");
     log("Response body: ${response.body}");
 
-
     if (response.statusCode == 200) {
       await UserPreferences.saveUserData(
-      token: token,
-      userId: brokerId ?? "",
-      name: nameController.text,
-      email: emailController.text,
-      mobileNumber: mobileController.text,
-    );
+        token: token,
+        userId: brokerId ?? "",
+        name: nameController.text,
+        email: emailController.text,
+        mobileNumber: mobileController.text,
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile updated successfully')),
       );
       Navigator.pop(context, true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to update profile')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to update profile')));
     }
   }
 
@@ -257,16 +257,17 @@ class _ProfileScreenState extends State<ProfileScreen>
         CircleAvatar(
           radius: 60,
           backgroundColor: Colors.grey[300],
-          backgroundImage: _image != null
-              ? FileImage(_image!) as ImageProvider
-              : const AssetImage('assets/images/profilePicDemo.png'),
+          backgroundImage:
+              _image != null
+                  ? FileImage(_image!) as ImageProvider
+                  : const AssetImage('assets/images/profilePicDemo.png'),
         ),
         Positioned(
           top: 4,
           right: 4,
           child: GestureDetector(
             onTap: isEditing ? _pickImage : null,
-            child: Image.asset("assets/images/profileCamera.png")
+            child: Image.asset("assets/images/profileCamera.png"),
           ),
         ),
       ],
@@ -297,106 +298,109 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Widget _buildBusinessDetails() {
-  return SingleChildScrollView(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      children: [
-        // 1. Business Name
-        _buildEditableField('Name', businessNameController),
-      
-        
-        // 2. Name (tenant sees when they make payment)
-        _buildEditableField('Name', nameController),
-        const SizedBox(height: 4,),
-        Padding(
-          padding: const EdgeInsets.only(right: 79),
-          child: const Text('Your Tenant see this when they make Payment'),
-        ),
-        const SizedBox(height: 8),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          // 1. Business Name
+          _buildEditableField('Name', businessNameController),
 
-        // 3. View QR (navigates further)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text(
-            'View QR',
-            style: TextStyle(
-              color: Colors.black87,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+          // 2. Name (tenant sees when they make payment)
+          _buildEditableField('Name', nameController),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(right: 79),
+            child: const Text('Your Tenant see this when they make Payment'),
+          ),
+          const SizedBox(height: 8),
+
+          // 3. View QR (navigates further)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text(
+              'View QR',
+              style: TextStyle(
+                color: Colors.black87,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: const Text(
+              'View, download or share your All In One payment QR',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            trailing: const Icon(
+              Icons.arrow_forward_ios,
+              size: 16,
+              color: Colors.black54,
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ShareQrPage()),
+              );
+            },
+          ),
+          //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
+          const Divider(),
+
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Settlement Bank Account',
+              style: TextStyle(fontSize: 14, color: Colors.black87),
+            ),
+            subtitle: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    settlementBankAccount != null
+                        ? "${settlementBankAccount!['bankName']} "
+                            "(****${settlementBankAccount!['accountNumber'].toString().substring(settlementBankAccount!['accountNumber'].length - 4)})"
+                        : "No account selected",
+                    style: const TextStyle(fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () async {
+                    final selectedAccount = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SettlementBankAccountScreen(),
+                      ),
+                    );
+                    if (selectedAccount != null && mounted) {
+                      setState(() {
+                        settlementBankAccount = selectedAccount;
+                      });
+                    }
+                  },
+                  child: const Text(
+                    'EDIT',
+                    style: TextStyle(
+                      color: Colors.teal,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          subtitle: const Text(
-            'View, download or share your All In One payment QR',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black54),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ShareQrPage()),
-            );
-          },
-        ),
-        //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
-        const Divider(),
+          //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
+          const Divider(),
 
-
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Settlement Bank Account',
-            style: TextStyle(fontSize: 14, color: Colors.black87),
+          // 5. Office Address
+          _buildEditableField(
+            'Office Address (Optional)',
+            officeAddressController,
           ),
-          subtitle: Row(
-  children: [
-    Expanded(
-      child: Text(
-        settlementBankAccount != null
-            ? "${settlementBankAccount!['bankName']} "
-              "(****${settlementBankAccount!['accountNumber'].toString().substring(settlementBankAccount!['accountNumber'].length - 4)})"
-            : "No account selected",
-        style: const TextStyle(fontSize: 13),
-        overflow: TextOverflow.ellipsis,
+          const SizedBox(height: 8),
+        ],
       ),
-    ),
-    GestureDetector(
-      onTap: () async {
-        final selectedAccount = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const SettlementBankAccountScreen(),
-          ),
-        );
-        if (selectedAccount != null && mounted) {
-          setState(() {
-            settlementBankAccount = selectedAccount;
-          });
-        }
-      },
-      child: const Text(
-        'EDIT',
-        style: TextStyle(
-          color: Colors.teal,
-          fontWeight: FontWeight.bold,
-          fontSize: 14,
-        ),
-      ),
-    ),
-  ],
-),
-
-        ),
-        //const Divider(color: Color.fromRGBO(31, 177, 152, 1),),
-        const Divider(),
-
-        // 5. Office Address
-        _buildEditableField('Office Address (Optional)', officeAddressController),
-        const SizedBox(height: 8),
-      ],
-    ),
-  );
-}
-
+    );
+  }
 
   Widget _buildEditableField(String label, TextEditingController controller) {
     return Column(
@@ -431,7 +435,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             _buildRadio('Male'),
             _buildRadio('Female'),
             _buildRadio('Others'),
-          ]
+          ],
         ),
       ],
     );
@@ -443,13 +447,14 @@ class _ProfileScreenState extends State<ProfileScreen>
         Radio<String>(
           value: label,
           groupValue: selectedGender,
-          onChanged: isEditing
-              ? (val) {
-                  setState(() {
-                    selectedGender = val!;
-                  });
-                }
-              : null,
+          onChanged:
+              isEditing
+                  ? (val) {
+                    setState(() {
+                      selectedGender = val!;
+                    });
+                  }
+                  : null,
         ),
         Text(label),
       ],

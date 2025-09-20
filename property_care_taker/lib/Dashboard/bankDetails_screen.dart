@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/addBankForm.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class BankDetailsScreen extends StatefulWidget {
@@ -96,12 +97,12 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // Back arrow (aligned left)
+                        // In the header back arrow
                         Align(
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.pop(context);
+                              Navigator.pop(context, false); // return false when user just goes back
                             },
                             child: const Icon(
                               Icons.arrow_back,
@@ -152,88 +153,112 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
                                     const Text(
                                       "Payments",
                                       style: TextStyle(
-                                          fontSize: 18, fontWeight: FontWeight.bold),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        log("Change button tapped -> Navigating to edit form with data: $bankData");
-                                        Navigator.pushNamed(
-                                          context,
-                                          "/editBank",
-                                          arguments: bankData,
-                                        ).then((_) {
-                                          log("Returned from edit screen -> refreshing bank details");
-                                          fetchBankDetails();
-                                        });
-                                      },
-                                      child: const Text("Change"),
-                                    ),
-                                  ],
+                                          fontSize: 18,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                const SizedBox(height: 8),
-            
-                                /// Bank Logo + Bank Name
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/paytmIcon.png",
-                                      height: 24,
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  log(
+                                    "Change button tapped -> Navigating to edit form with data: $bankData",
+                                  );
+                                  final updated = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => BankDetailsFormScreen(bankData:bankData),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        "${bankData!["bankName"] ?? "Unknown Bank"}",
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                  );
+
+                                  if (updated == true) {
+                                    log(
+                                      "Returned from edit screen -> refreshing bank details",
+                                    );
+                                    fetchBankDetails(); // refresh after edit
+                                  }
+                                },
+                                child: const Text("Change"),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+
+                          /// Bank Logo + Bank Name
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/images/paytmIcon.png",
+                                height: 24,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  "${bankData!["bankName"] ?? "Unknown Bank"}",
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          /// Bank details
+                          buildBankDetail(
+                            "Bank Name",
+                            bankData!["bankName"] ?? "",
+                          ),
+                          buildBankDetail(
+                            "Account Holder Name",
+                            bankData!["accountHolderName"] ?? "",
+                          ),
+                          buildBankDetail(
+                            "Account Number",
+                            bankData!["accountNumber"] ?? "",
+                          ),
+                          buildBankDetail(
+                            "IFSC Code",
+                            bankData!["ifscCode"] ?? "",
+                          ),
+                          buildBankDetail("Branch", bankData!["branch"] ?? ""),
+                          buildBankDetail("City", bankData!["city"] ?? ""),
+
+                          const SizedBox(height: 16),
+
+                          /// Settlement Info
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.account_balance_wallet,
+                                size: 28,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: const [
+                                    Text(
+                                      "Payment Settlement",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      "Instant Settlement - Payments settle instantly into your bank account",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.black54,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
-            
-                                /// Bank details
-                                buildBankDetail("Bank Name", bankData!["bankName"] ?? ""),
-                                buildBankDetail("Account Holder Name",
-                                    bankData!["accountHolderName"] ?? "",
-                                    bold: true),
-                                buildBankDetail("Account Number",
-                                    bankData!["accountNumber"] ?? ""),
-                                buildBankDetail(
-                                    "IFSC Code", bankData!["ifscCode"] ?? ""),
-                                buildBankDetail("Branch", bankData!["branch"] ?? ""),
-                                buildBankDetail("City", bankData!["city"] ?? ""),
-            
-                                const SizedBox(height: 16),
-            
-                                /// Settlement Info
-                                Row(
-                                  children: [
-                                    const Icon(Icons.account_balance_wallet,
-                                        size: 28, color: Colors.grey),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: const [
-                                          Text(
-                                            "Payment Settlement",
-                                            style: TextStyle(
-                                                fontWeight: FontWeight.bold),
-                                          ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            "Instant Settlement - Payments settle instantly\nto your bank account",
-                                            style: TextStyle(
-                                                fontSize: 12, color: Colors.black54),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
             
                                 const Center(
                                   child: Text(

@@ -59,7 +59,9 @@ class _SettlementBankAccountScreenState
         "Authorization": "Bearer $token",
         "x-access-token": token,
       },
-      body: jsonEncode({"userId": userId}), // pass userId in body
+      body: jsonEncode({
+        "userId": userId,
+        }), // pass userId in body
     );
 
     log("Status Code: ${response.statusCode}");
@@ -368,7 +370,7 @@ class _SettlementBankAccountScreenState
                                                       },
                                                     );
 
-                                                    log("🗑 DELETE $deleteUrl");
+                                                    log("DELETE $deleteUrl");
                                                     log("Response Code: ${response.statusCode}");
                                                     log("Response Body: ${response.body}");
 

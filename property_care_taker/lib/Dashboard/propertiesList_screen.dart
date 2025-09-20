@@ -20,7 +20,7 @@ class PropertyListScreen extends StatefulWidget {
 
 class _PropertyListScreenState extends State<PropertyListScreen> {
   int _selectedTabIndex = 0;
-  final List<String> tabs = ["All", "Apartment", "House", "PG"];
+  final List<String> tabs = ["All", "Appartment", "House", "PG"];
 
   /// Add property to backend
   Future<Map<String, dynamic>?> addPropertyToBackend(
@@ -134,7 +134,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     final all = context.watch<PropertyProvider>().properties;
     return {
       "All": all.length,
-      "Apartment": all.where((e) => e['type']?.toString().toLowerCase() == 'apartment').length,
+      "Appartment": all.where((e) => e['type']?.toString().toLowerCase() == 'appartment').length,
       "House": all.where((e) => e['type']?.toString().toLowerCase() == 'house').length,
       "PG": all.where((e) => e['type']?.toString().toLowerCase() == 'pg').length,
     };
@@ -289,7 +289,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                               final type = (item['type'] ?? '').toString().toLowerCase();
                               log('Tapped property item: name=${item['name']}, type=${item['type']}, id=${item['id']}');
 
-                              if (type == 'apartment') {
+                              if (type == 'appartment') {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => ApartmentFlatDisplayListScreen(

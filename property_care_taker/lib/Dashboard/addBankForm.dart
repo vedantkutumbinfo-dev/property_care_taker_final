@@ -18,8 +18,7 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
   final TextEditingController bankNameController = TextEditingController();
   final TextEditingController holderNameController = TextEditingController();
   final TextEditingController accountNumberController = TextEditingController();
-  final TextEditingController reAccountNumberController =
-      TextEditingController();
+  final TextEditingController reAccountNumberController = TextEditingController();
   final TextEditingController ifscController = TextEditingController();
   final TextEditingController branchController = TextEditingController();
   final TextEditingController cityController = TextEditingController();
@@ -89,7 +88,17 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
       log("API: $url");
       log("Request: $requestBody");
 
-      final response = await http.post(
+      final response = bankId == null
+    ? await http.post( // Add bank → POST
+        Uri.parse(url),
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+          "x-access-token": token,
+        },
+        body: jsonEncode(requestBody),
+      )
+    : await http.put( // Edit bank → PUT
         Uri.parse(url),
         headers: {
           "Content-Type": "application/json",
@@ -98,6 +107,7 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
         },
         body: jsonEncode(requestBody),
       );
+
 
       log("Response: ${response.statusCode} | ${response.body}");
 
@@ -205,11 +215,8 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
 
                       _buildTextField("Bank Name", bankNameController),
                       _buildTextField("Account Holder Name", holderNameController),
-                      _buildTextField("Account Number", accountNumberController,
-                          keyboardType: TextInputType.number),
-                      _buildTextField("Re-Enter Account Number",
-                          reAccountNumberController,
-                          keyboardType: TextInputType.number),
+                      _buildTextField("Account Number", accountNumberController, keyboardType: TextInputType.number),
+                      _buildTextField("Re-Enter Account Number", reAccountNumberController, keyboardType: TextInputType.number),
                       _buildTextField("IFSC Code", ifscController),
                       _buildTextField("Branch", branchController),
                       _buildTextField("City", cityController),
@@ -227,7 +234,7 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
                                 borderRadius: BorderRadius.circular(30)),
                           ),
                           child: Text(
-                            bankId == null ? "Save" : "Update",
+                            bankId == null ? "Save" : "Save",
                             style: const TextStyle(
                                 fontSize: 16, color: Colors.white),
                           ),
