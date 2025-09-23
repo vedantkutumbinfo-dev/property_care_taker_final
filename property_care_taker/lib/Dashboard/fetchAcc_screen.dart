@@ -435,7 +435,7 @@ class _SettlementBankAccountScreenState
                                               left: 55,
                                             ),
                                             child: Text(
-                                              "Account Holder Name: ${account["accountHolderName"]}",
+                                              "Account Holder Name: ${account["accholderName"]}",
                                               style: const TextStyle(
                                                 fontSize: 12,
                                                 color: Colors.black87,

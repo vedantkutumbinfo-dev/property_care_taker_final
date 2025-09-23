@@ -3,7 +3,9 @@ import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.
 import 'package:property_care_taker/Dashboard/ApartmentScreens/tenentSuccess_screen.dart';
 
 class TenantDocumentsScreen extends StatefulWidget {
-  const TenantDocumentsScreen({super.key});
+  final String tenantId;
+  final String tenantName;
+  const TenantDocumentsScreen({super.key, required this.tenantId, required this.tenantName});
 
   @override
   State<TenantDocumentsScreen> createState() => _TenantDocumentsScreenState();
@@ -118,7 +120,7 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => AddTenantScreen(),
+                            builder: (context) => AddTenantScreen(propertyId: '', flatData: {},),
                           ),
                         );
                       },
@@ -129,8 +131,8 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
                       ),
                     ),
                   ),
-                  const Text(
-                    'TENENT NAME!!!',
+                  Text(
+                    "Documents for ${widget.tenantName}",
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,

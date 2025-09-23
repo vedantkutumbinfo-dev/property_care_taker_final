@@ -76,7 +76,7 @@ class TenentSuccessScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                  (context) => FlatTenentDetailsScreen(),
+                                  (context) => FlatTenentDetailsScreen(flatData: {}, propertyId: '',),
                                   ),
                                   );
                     },

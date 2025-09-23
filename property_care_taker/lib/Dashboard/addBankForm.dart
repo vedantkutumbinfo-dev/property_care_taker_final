@@ -34,10 +34,10 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
       final data = widget.bankData!;
       bankId = data["_id"]; // MongoDB _id assumed
       bankNameController.text = data["bankName"] ?? "";
-      holderNameController.text = data["accountHolderName"] ?? "";
+      holderNameController.text = data["accholderName"] ?? "";
       accountNumberController.text = data["accountNumber"] ?? "";
       reAccountNumberController.text = data["accountNumber"] ?? "";
-      ifscController.text = data["ifscCode"] ?? "";
+      ifscController.text = data["ifsc"] ?? "";
       branchController.text = data["branch"] ?? "";
       cityController.text = data["city"] ?? "";
     }
@@ -68,9 +68,9 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
       final requestBody = {
         "userId": userId,
         "bankName": bankNameController.text,
-        "accountHolderName": holderNameController.text,
+        "accholderName": holderNameController.text,
         "accountNumber": accountNumberController.text,
-        "ifscCode": ifscController.text,
+        "ifsc": ifscController.text,
         "branch": branchController.text,
         "city": cityController.text,
       };

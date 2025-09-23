@@ -184,7 +184,7 @@ class _PGTenentDetailsScreenState extends State<PGTenentDetailsScreen>
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                  (context) => AddTenantScreen(),
+                                  (context) => AddTenantScreen(propertyId: '', flatData: {},),
                                   ),
                                   );
                                  },

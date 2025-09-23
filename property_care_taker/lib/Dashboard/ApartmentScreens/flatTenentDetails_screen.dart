@@ -1,13 +1,17 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
+//import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
 import 'package:property_care_taker/Dashboard/dashboard.dart';
 import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
 
 class FlatTenentDetailsScreen extends StatefulWidget {
-  const FlatTenentDetailsScreen({super.key});
+  final String propertyId;
+  final Map<String, dynamic> flatData;
+  const FlatTenentDetailsScreen({super.key, required this.flatData, required this.propertyId});
 
   @override
   State<FlatTenentDetailsScreen> createState() =>
@@ -23,6 +27,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    log("Received flatData in details screen: ${widget.flatData}");
   }
 
   void _onTabTapped(int index) {
@@ -107,7 +112,8 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
     );
   }
 
-  Widget buildDetailRow(String label, String? value) {
+  Widget buildDetailRow(String label, String? key) {
+    final value = widget.flatData[key]?.toString() ?? '';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 4.0),
       child: Row(
@@ -142,7 +148,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
           Expanded(
             flex: 5,
             child: Text(
-              value ?? '',
+              value,
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
@@ -162,17 +168,6 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
       body: SafeArea(
         child: Stack(
           children: [
-            /// Bottom decorative image
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Image.asset(
-                'assets/images/addProperty.png',
-                height: 262,
-                width: 570,
-                fit: BoxFit.cover,
-              ),
-            ),
-
             /// Foreground content
             Column(
               children: [
@@ -193,14 +188,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                               alignment: Alignment.centerLeft,
                               child: GestureDetector(
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              ApartmentFlatDisplayListScreen(propertyId: '', propertyName: '',),
-                                    ),
-                                  );
+                                  Navigator.pop(context);
                                 },
                                 child: const Icon(
                                   Icons.arrow_back,
@@ -211,8 +199,8 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                             ),
 
                             // Title (centered)
-                            const Text(
-                              'VRINDAVAN',
+                            Text(
+                              widget.flatData['name'] ?? '',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
@@ -247,109 +235,337 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                     controller: _tabController,
                     children: [
                       // Apartment Details Tab
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.only(bottom: 130),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-
-                          children: [
-                            const SizedBox(height: 20),
-                            Center(
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF2F3E5C),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 40,
-                                    vertical: 12,
+                      Stack(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                          
+                            children: [
+                              
+                              const SizedBox(height: 13),
+                              Center(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF2F3E5C),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 40,
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    elevation: 4,
                                   ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  elevation: 4,
-                                ),
-                                onPressed: () {
-                                  Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                  (context) => AddTenantScreen(),
-                                  ),
-                                  );
-                                 },
-                                child: const Text(
-                                  "ADD TENENT",
-                                  style: TextStyle(
-                                    fontFamily: "Poppins",
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Container(
-                              width: 430,
-                              color: Color.fromRGBO(31, 177, 152, 1),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 30),
-                                child: const Text(
-                                  "Flat Details",
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 16,
-                                    color: Colors.white,
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => AddTenantScreen( flatData:widget.flatData, propertyId: widget.propertyId,),  // pass the flat data
+                                      ),
+                                    );
+                                  },
+                                  child: const Text(
+                                    "ADD TENENT",
+                                    style: TextStyle(
+                                      fontFamily: "Poppins",
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 20),
-
-                            buildDetailRow("Name", 'name'),
-                            buildDetailRow("Wing", 'wing'),
-                            buildDetailRow("Type of Flat", 'flatType'),
-                            buildDetailRow("Flat Number", 'flatNumber'),
-                            buildDetailRow("Address", 'address'),
-
-                            const SizedBox(height: 20),
-
-                            Container(
-                              width: 430,
-                              color: Color.fromRGBO(31, 177, 152, 1),
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 30),
-                                child: const Text(
-                                  "Owner Details",
-                                  style: TextStyle(
-                                    fontFamily: 'Poppins',
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 16,
-                                    color: Colors.white,
+                              const SizedBox(height: 13),
+                              Container(
+                                width: 430,
+                                color: Color.fromRGBO(31, 177, 152, 1),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 30),
+                                  child: const Text(
+                                    "Flat Details",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-
-                            buildDetailRow("Name", 'ownerName'),
-                            buildDetailRow("Mobile Number", 'mobile'),
-                            buildDetailRow(
-                              "Alternate Number",
-                              'alternateMobile',
-                            ),
-                            buildDetailRow("Email Id", 'email'),
-                            buildDetailRow("Address", 'ownerAddress'),
-
-                            const SizedBox(height: 30),
-                          ],
-                        ),
+                              const SizedBox(height: 14),
+                          
+                              buildDetailRow("Name", 'name'),
+                              buildDetailRow("Wing", 'wing'),
+                              buildDetailRow("Type of Flat", 'flatType'),
+                              buildDetailRow("Flat Number", 'flatNumber'),
+                              buildDetailRow("Address", 'address'),
+                          
+                              const SizedBox(height: 14),
+                          
+                              Container(
+                                width: 430,
+                                color: Color.fromRGBO(31, 177, 152, 1),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 30),
+                                  child: const Text(
+                                    "Owner Details",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          
+                              buildDetailRow("Name", 'ownerName'),
+                              buildDetailRow("Mobile Number", 'mobile'),
+                              buildDetailRow("Alternate Number", 'alternateMobile',),
+                              buildDetailRow("Email Id", 'email'),
+                              buildDetailRow("Address", 'ownerAddress'),
+                          
+                              /// Bottom decorative image
+                              Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Image.asset(
+                                  'assets/images/addProperty.png',
+                                  height: 252,
+                                  width: 570,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
 
                       // Tenant History Tab
-                      const Center(child: Text("Tenant History Data")),
+                      Column(
+                        children: [
+                          const Center(child: Text("Tenant History Data")),
+                          SizedBox(height: 400,),
+                          /// Bottom decorative image
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Image.asset(
+                              'assets/images/addProperty.png',
+                              height: 262,
+                              width: 570,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ],
+                      ),
 
-                      // Ledger Tab
-                      const Center(child: Text("Ledger Data")),
+                      // --------- Tab 3: Ledger ---------
+                      SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 15),
+                            Center(
+                              child: Text(
+                                "2021-2022",
+                                style: TextStyle(
+                                  fontFamily: 'Raleway',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color.fromRGBO(239, 116, 60, 1),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            // Table header
+                            Container(
+                              color: Color.fromRGBO(54, 159, 137, 1),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 8,
+                              ),
+                              child: Row(
+                                children: const [
+                                  SizedBox(width: 20),
+                                  Text(
+                                    "Month",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(width: 55),
+                                  Text(
+                                    "Due",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(width: 80),
+                                  Text(
+                                    "Payment",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  SizedBox(width: 45),
+                                  Text(
+                                    "Balance",
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Ledger rows
+                            ...[
+                              {
+                                "month": "March",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Feb",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Jan",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Dec",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Nov",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Oct",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Sept",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "Aug",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "July",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "June",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "May",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                              {
+                                "month": "April",
+                                "due": "20,000",
+                                "payment": "20,000",
+                                "balance": "20,000",
+                              },
+                            ].map((row) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                  horizontal: 30,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      row["month"]!,
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color.fromRGBO(31, 177, 152, 1),
+                                      ),
+                                    ),
+                                    Text(
+                                      row["due"]!,
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color.fromRGBO(133, 133, 133, 1),
+                                      ),
+                                    ),
+
+                                    Text(
+                                      row["payment"]!,
+                                      style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color.fromRGBO(133, 133, 133, 1),
+                                      ),
+                                    ),
+                                    Text(
+                                      row["balance"]!,
+                                      style: const TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w400,
+                                        color: Color.fromRGBO(0, 0, 0, 1),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -127,7 +127,7 @@ class _ApartmentTenantDetailsScreenState extends State<ApartmentTenantDetailsScr
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => FlatTenentDetailsScreen()),
+                              builder: (context) => FlatTenentDetailsScreen(flatData: {}, propertyId: '',)),
                         );
                       },
                       child: const Icon(

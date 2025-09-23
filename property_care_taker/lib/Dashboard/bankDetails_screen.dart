@@ -205,22 +205,10 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
                           const SizedBox(height: 16),
 
                           /// Bank details
-                          buildBankDetail(
-                            "Bank Name",
-                            bankData!["bankName"] ?? "",
-                          ),
-                          buildBankDetail(
-                            "Account Holder Name",
-                            bankData!["accountHolderName"] ?? "",
-                          ),
-                          buildBankDetail(
-                            "Account Number",
-                            bankData!["accountNumber"] ?? "",
-                          ),
-                          buildBankDetail(
-                            "IFSC Code",
-                            bankData!["ifscCode"] ?? "",
-                          ),
+                          buildBankDetail("Bank Name", bankData!["bankName"] ?? ""),
+                          buildBankDetail("Account Holder Name", bankData!["accholderName"] ?? ""),
+                          buildBankDetail("Account Number", bankData!["accountNumber"] ?? ""),
+                          buildBankDetail("IFSC Code", bankData!["ifsc"] ?? ""),
                           buildBankDetail("Branch", bankData!["branch"] ?? ""),
                           buildBankDetail("City", bankData!["city"] ?? ""),
 

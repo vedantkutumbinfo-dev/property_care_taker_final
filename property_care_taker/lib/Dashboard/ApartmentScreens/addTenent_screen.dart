@@ -1,9 +1,19 @@
+import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent2_screen.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 
 class AddTenantScreen extends StatefulWidget {
-  const AddTenantScreen({super.key});
+  final String propertyId; // <-- Link tenant with property
+  final Map<String, dynamic> flatData;
+
+  const AddTenantScreen({
+    super.key,
+    required this.propertyId,
+    required this.flatData,
+  });
 
   @override
   State<AddTenantScreen> createState() => _AddTenantScreenState();
@@ -22,26 +32,95 @@ class AddTenantScreen extends StatefulWidget {
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w400,
                 fontSize: 14,
-                color: Color.fromRGBO(119, 119, 119, 1)),
+                color: Color.fromRGBO(119, 119, 119, 1),
+              ),
             ),
           ),
-          SizedBox(width: 25,),
+          const SizedBox(width: 25),
           Expanded(child: Text(value)),
         ],
       ),
     );
   }
-
 }
 
 class _AddTenantScreenState extends State<AddTenantScreen> {
+  final TextEditingController ownerNameController = TextEditingController();
+  final TextEditingController mobileController = TextEditingController();
+  final TextEditingController alternateController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController ownerAddressController = TextEditingController();
+
+  Future<void> _saveTenant() async {
+    final url = Uri.parse(
+      "https://pct-backend-production-3ff6.up.railway.app/api/tenent/register",
+    ); // <-- replace with your API endpoint
+
+    final payload = {
+      "propertyId": widget.propertyId, // <-- link tenant with property
+      "name": ownerNameController.text,
+      "mobileNumber": mobileController.text,
+      "alternateNumber": alternateController.text,
+      "email": emailController.text,
+      "address": ownerAddressController.text,
+      "flatId": widget.flatData["_id"] ?? "", // if available
+    };
+
+    try {
+      log("📤 Sending tenant add request: $payload");
+
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(payload),
+      );
+
+      log("Response status: ${response.statusCode}");
+      log("Response body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data["success"] == true) {
+          log("Tenant linked successfully to property ${widget.propertyId}");
+          //final tenantData = data["data"];
+          final tenantId = data["data"]["_id"];
+          final tenantName = data["data"]["name"];
+
+          log("✅ Tenant linked successfully with ID: $tenantId");
+
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TenantDocumentsScreen(
+        tenantId: tenantId,
+        tenantName: tenantName,
+      ),
+    ),
+  );
+        } else {
+          log("API Error: ${data["message"]}");
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text("Error: ${data["message"]}")));
+        }
+      } else {
+        log("Server error: ${response.body}");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Server error: ${response.statusCode}")),
+        );
+      }
+    } catch (e, st) {
+      log(" Exception while saving tenant: $e", stackTrace: st);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error occurred: $e")));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final TextEditingController ownerNameController = TextEditingController();
-    final TextEditingController mobileController = TextEditingController();
-    final TextEditingController alternateController = TextEditingController();
-    final TextEditingController emailController = TextEditingController();
-    final TextEditingController ownerAddressController = TextEditingController();
+    log(" Received flatData in AddTenantScreen: ${widget.flatData}");
+    log(" Received propertyId in AddTenantScreen: ${widget.propertyId}");
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -50,7 +129,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
             Builder(
               builder:
                   (context) => Container(
-                    color:const Color.fromRGBO(31, 177, 152, 1),
+                    color: const Color.fromRGBO(31, 177, 152, 1),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
@@ -67,8 +146,10 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                      (context) =>
-                                          FlatTenentDetailsScreen(),
+                                      (context) => FlatTenentDetailsScreen(
+                                        flatData: widget.flatData,
+                                        propertyId: '',
+                                      ),
                                 ),
                               );
                             },
@@ -79,7 +160,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                             ),
                           ),
                         ),
-        
+
                         // Title (centered)
                         const Text(
                           'ADD TENANT',
@@ -95,13 +176,10 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                   ),
             ),
             const SizedBox(height: 8),
-        
+
             /// Tab Indicator (Only one active tab: House)
             Container(
-              decoration: const BoxDecoration(
-                border: Border(
-                ),
-              ),
+              decoration: const BoxDecoration(),
               child: Row(
                 children: [
                   Expanded(
@@ -119,8 +197,8 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                           children: [
                             const Divider(thickness: 1.5),
                             Container(
-                              width: 45, // Width of the green patch
-                              height: 2, // Height of the green patch
+                              width: 45,
+                              height: 2,
                               color: Color.fromRGBO(31, 177, 152, 1),
                             ),
                           ],
@@ -147,12 +225,27 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  AddTenantScreen._buildDetailRow("Name", "The Dream House"),
-                  AddTenantScreen._buildDetailRow("Wing", "A"),
-                  AddTenantScreen._buildDetailRow("Flat Number", "F 103"),
-                  AddTenantScreen._buildDetailRow("Type of Flat", "3 BHK"),
-                  AddTenantScreen._buildDetailRow("Address","Kamptee , Nagpur",),
-                  ],
+                  AddTenantScreen._buildDetailRow(
+                    "Property Name",
+                    widget.flatData["propertyName"] ?? "N/A",
+                  ),
+                  AddTenantScreen._buildDetailRow(
+                    "Wing",
+                    widget.flatData["wing"]?.toString() ?? "N/A",
+                  ),
+                  AddTenantScreen._buildDetailRow(
+                    "Flat Number",
+                    widget.flatData["flatNumber"]?.toString() ?? "N/A",
+                  ),
+                  AddTenantScreen._buildDetailRow(
+                    "Type of Flat",
+                    widget.flatData["flatType"] ?? "N/A",
+                  ),
+                  AddTenantScreen._buildDetailRow(
+                    "Address",
+                    "${widget.flatData["propertyAddress1"] ?? ""}, ${widget.flatData["propertyAddress2"] ?? ""}",
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 40),
@@ -170,30 +263,34 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
             ),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.only(left: 26,right: 26),
+              padding: const EdgeInsets.only(left: 26, right: 26),
               child: Column(
                 children: [
                   CustomTextField(
-                label: 'Owner Name',
-                controller: ownerNameController,
-              ),
+                    label: 'Tenant Name',
+                    controller: ownerNameController,
+                  ),
                   Row(
                     children: [
-                      Expanded(child: CustomTextField(
-                      label: 'Mobile Number',
-                      controller: mobileController,
-                    ),),
+                      Expanded(
+                        child: CustomTextField(
+                          label: 'Mobile Number',
+                          controller: mobileController,
+                        ),
+                      ),
                       const SizedBox(width: 8),
-                      Expanded(child:CustomTextField(
-                      label: 'Alternate Number',
-                      controller: alternateController,
-                    ),),
+                      Expanded(
+                        child: CustomTextField(
+                          label: 'Alternate Number',
+                          controller: alternateController,
+                        ),
+                      ),
                     ],
                   ),
                   CustomTextField(
                     label: 'Email Id',
                     controller: emailController,
-                    ),
+                  ),
                   CustomTextField(
                     label: 'Address',
                     controller: ownerAddressController,
@@ -202,7 +299,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                 ],
               ),
             ),
-        
+
             /// Save & Next Button
             Center(
               child: ElevatedButton(
@@ -216,13 +313,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                onPressed: () {
-                  // Handle save logic here
-                  Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => TenantDocumentsScreen()),
-                  );
-                },
+                onPressed: _saveTenant,
                 child: const Text(
                   "SAVE & NEXT",
                   style: TextStyle(color: Colors.white),
@@ -239,7 +330,11 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
 class CustomTextField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
-  const CustomTextField({super.key, required this.label, required this.controller});
+  const CustomTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+  });
 
   @override
   Widget build(BuildContext context) {
