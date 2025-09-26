@@ -44,9 +44,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OTPScreen(
-              mobileNumber: mobile, 
-            ),
+            builder: (context) => OTPScreen(mobileNumber: mobile,),
           ),
         );
       } else {

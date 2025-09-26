@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/Tenant/forgotPassword_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
 import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Screens/forgetPassword.dart';
@@ -16,22 +17,57 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
+enum UserType { tenant, broker }
+
 class _SignInScreenState extends State<SignInScreen> {
   final userNameController = TextEditingController();
   final passwordController = TextEditingController();
 
   bool rememberMe = false;
-  int selectedTab = 0;
+  UserType selectedUserType = UserType.broker; // default to Broker
 
+  // Dynamic URLs for forgot-password flow
+  String getForgotPasswordUrl() {
+    final url =
+        selectedUserType == UserType.tenant
+            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/forgot-password'
+            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/forgot-password';
+    log("ForgotPassword URL: $url");
+    return url;
+  }
+
+  String getVerifyOtpUrl() {
+    final url =
+        selectedUserType == UserType.tenant
+            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/verify-otp'
+            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/verify-otp';
+    log("VerifyOtp URL: $url");
+    return url;
+  }
+
+  String getChangePasswordUrl() {
+    final url =
+        selectedUserType == UserType.tenant
+            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/change-password'
+            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/change-password';
+    log("ChangePassword URL: $url");
+    return url;
+  }
+
+  // Login function
   Future<void> loginUser() async {
-    final String backendUrl = selectedTab == 0
-    
-        ? 'https://pct-backend-production-3ff6.up.railway.app/api/broker/login'
-        : 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/login';
+    final String backendUrl =
+        selectedUserType == UserType.broker
+            ? 'https://pct-backend-production-3ff6.up.railway.app/api/broker/login'
+            : 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/login';
 
-    log("Selected tab: ${selectedTab == 0 ? "Broker" : "Tenant"}");
+    log(
+      "Selected tab: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
+    );
     log("Backend URL: $backendUrl");
-    log("Sending login request with userName: ${userNameController.text.trim()}");
+    log(
+      "Sending login request with userName: ${userNameController.text.trim()}",
+    );
 
     try {
       final response = await http.post(
@@ -52,20 +88,12 @@ class _SignInScreenState extends State<SignInScreen> {
         log("Login success");
 
         final prefs = await SharedPreferences.getInstance();
-        if (selectedTab == 0) {
+        if (selectedUserType == UserType.broker) {
           final String token = responseData['token'] ?? '';
           await prefs.setString('token', token);
           log("Broker token saved: $token");
-        } else {
-          await prefs.setString('token', '');
-          log("Tenant login - no token, saved empty string");
-        }
 
-        if (selectedTab == 0) {
-          final String token = responseData['token'] ?? '';
           final broker = responseData['data'];
-          log("Broker data received: $broker");
-
           await UserPreferences.saveUserData(
             userId: broker['_id'] ?? '',
             token: token,
@@ -74,12 +102,14 @@ class _SignInScreenState extends State<SignInScreen> {
             mobileNumber: broker['mobileNumber'] ?? '',
           );
           log("Broker data saved in preferences");
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => HomeScreen()),
           );
           log("Navigated to Broker HomeScreen");
         } else {
+          await prefs.setString('token', '');
           final tenantData = responseData['data'];
           final tenantId = tenantData['tenantId'] ?? tenantData['_id'] ?? '';
           log("Tenant data received: $tenantData");
@@ -93,6 +123,7 @@ class _SignInScreenState extends State<SignInScreen> {
             mobileNumber: '',
           );
           log("Tenant data saved in preferences");
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -115,6 +146,34 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  // Forgot Password
+  void handleForgotPassword(String emailOrMobile) async {
+    final url = getForgotPasswordUrl();
+    log(
+      "Initiating Forgot Password flow for ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
+    );
+
+    try {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'emailOrMobile': emailOrMobile}),
+      );
+
+      log("Forgot Password response status: ${response.statusCode}");
+      log("Forgot Password response body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        log("OTP sent successfully");
+        // Navigate to OTP screen here if needed
+      } else {
+        log("Forgot Password failed");
+      }
+    } catch (e) {
+      log("Exception in Forgot Password: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -122,7 +181,6 @@ class _SignInScreenState extends State<SignInScreen> {
       body: SingleChildScrollView(
         child: Stack(
           children: [
-            // Ellipse 1
             Positioned(
               top: -70,
               left: 0,
@@ -135,7 +193,6 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               ),
             ),
-            // Ellipse 2
             Positioned(
               top: 0,
               left: -100,
@@ -153,8 +210,6 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 50),
-
-                    // Logo + Title
                     Padding(
                       padding: const EdgeInsets.only(left: 98, right: 98),
                       child: SizedBox(
@@ -180,10 +235,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 13),
-
-                    // Card Container
                     Padding(
                       padding: const EdgeInsets.only(left: 30, right: 30),
                       child: SizedBox(
@@ -207,13 +259,17 @@ class _SignInScreenState extends State<SignInScreen> {
                                 GestureDetector(
                                   onTap: () {
                                     setState(() {
-                                      selectedTab =
-                                          selectedTab == 0 ? 1 : 0;
+                                      selectedUserType =
+                                          selectedUserType == UserType.broker
+                                              ? UserType.tenant
+                                              : UserType.broker;
                                     });
-                                    log("Switched tab to: ${selectedTab == 0 ? "Broker" : "Tenant"}");
+                                    log(
+                                      "Switched tab to: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
+                                    );
                                   },
                                   child: Image.asset(
-                                    selectedTab == 0
+                                    selectedUserType == UserType.broker
                                         ? 'assets/images/broker.png'
                                         : 'assets/images/tenent.png',
                                     width: 500,
@@ -221,9 +277,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     fit: BoxFit.contain,
                                   ),
                                 ),
-
                                 const SizedBox(height: 7),
-
                                 const Padding(
                                   padding: EdgeInsets.only(top: 90),
                                   child: Text(
@@ -236,10 +290,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ),
                                 ),
-
                                 const SizedBox(height: 10),
-
-                                // Username
                                 Padding(
                                   padding: const EdgeInsets.only(
                                     left: 45,
@@ -262,10 +313,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ),
                                 ),
-
                                 const SizedBox(height: 20),
-
-                                // Password
                                 Padding(
                                   padding: const EdgeInsets.only(
                                     left: 45,
@@ -285,10 +333,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ),
                                 ),
-
                                 const SizedBox(height: 7),
-
-                                // Remember me & Forgot password
                                 Row(
                                   children: [
                                     Padding(
@@ -306,7 +351,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                               });
                                               log("Remember me: $rememberMe");
                                             },
-                                            activeColor: const Color(0xFF1FB198),
+                                            activeColor: const Color(
+                                              0xFF1FB198,
+                                            ),
                                           ),
                                           const Text(
                                             "Remember me",
@@ -317,14 +364,32 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                     TextButton(
                                       onPressed: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const ForgotPasswordScreen(),
-                                          ),
-                                        );
-                                        log("Navigated to ForgotPasswordScreen");
+                                        if (selectedUserType ==
+                                            UserType.broker) {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (context) =>
+                                                      const ForgotPasswordScreen(), // Broker forgot password screen
+                                            ),
+                                          );
+                                          log(
+                                            "Navigated to Broker ForgotPasswordScreen",
+                                          );
+                                        } else {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (context) =>
+                                                      const tenentForgotPasswordScreen(), // Tenant forgot password screen
+                                            ),
+                                          );
+                                          log(
+                                            "Navigated to Tenant ForgotPasswordScreen",
+                                          );
+                                        }
                                       },
                                       child: const Text(
                                         "Forget password?",
@@ -336,20 +401,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ],
                                 ),
-
                                 const SizedBox(height: 10),
-
-                                // Login Button
                                 ElevatedButton(
-                                  onPressed: () => 
-                                  // Navigator.push(
-                                  //         context,
-                                  //         MaterialPageRoute(
-                                  //           builder: (context) =>
-                                  //               const TenantHomePageScreen(tenantId: '',),
-                                  //         ),
-                                  //       ),
-                                  loginUser (),
+                                  onPressed: loginUser,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF1FB198),
                                     padding: const EdgeInsets.only(
@@ -373,10 +427,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   ),
                                 ),
-
                                 const SizedBox(height: 12),
-
-                                // Sign up redirect
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -386,8 +437,9 @@ class _SignInScreenState extends State<SignInScreen> {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) =>
-                                                const SignUpScreen(),
+                                            builder:
+                                                (context) =>
+                                                    const SignUpScreen(),
                                           ),
                                         );
                                         log("Navigated to SignUpScreen");
@@ -398,8 +450,12 @@ class _SignInScreenState extends State<SignInScreen> {
                                           color: Color.fromRGBO(0, 0, 0, 1),
                                           fontWeight: FontWeight.bold,
                                           decoration: TextDecoration.underline,
-                                          decorationColor:
-                                              Color.fromRGBO(0, 0, 0, 1),
+                                          decorationColor: Color.fromRGBO(
+                                            0,
+                                            0,
+                                            0,
+                                            1,
+                                          ),
                                           decorationThickness: 1.00,
                                         ),
                                       ),

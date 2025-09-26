@@ -4,13 +4,14 @@ import 'package:property_care_taker/Dashboard/Tenant/ledger_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/profile_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/setting_screen.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 
 class TenantHomePageScreen extends StatefulWidget {
   final String tenantId;
 
-  const TenantHomePageScreen({Key? key, required this.tenantId})
-    : super(key: key);
+  TenantHomePageScreen({super.key, required this.tenantId});
 
   @override
   State<TenantHomePageScreen> createState() => _TenantHomePageScreenState();
@@ -19,24 +20,29 @@ class TenantHomePageScreen extends StatefulWidget {
 class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
   int _selectedIndex = 0;
   bool isLoading = false;
+  String? tenantName;
+  String? tenantEmail;
+  String? tenantMobile;
+  
+  @override
+  void initState() {
+  super.initState();
+  _loadTenantData();
+}
 
-  dynamic tenantData = {
-    'tenantName': 'Rajat Shahu',
-    'apartmentName': 'Sunrise Apartments',
-    'wing': 'A',
-    'flatNumber': '101',
-    'typeOfFlat': '2BHK',
-    'address': '123, Main Street, Pune',
-    'monthlyRent': '15000',
-    'joiningDate': '2024-08-01',
-    'leavingDate': '-',
-    'rentPaymentDate': '5th of every month',
-    'securityDeposit': '30000',
-    'aadharNumber': '1234-5678-9101',
-    'identityProof': 'Aadhar Card',
-    'addressProof': 'Electricity Bill',
-    'rentAgreement': 'Agreement123',
-  };
+Future<void> _loadTenantData() async {
+  final user = await UserPreferences.getUserData();
+  final data = await UserPreferences.getTenantData();
+
+  setState(() {
+    tenantName = user['name'];
+    tenantEmail = user['email'];
+    tenantMobile = user['mobileNumber'];
+    tenantData = data;
+  });
+}
+
+  Map<String, dynamic>? tenantData;
 
   void _onItemTapped(int index) {
     switch (index) {
@@ -237,11 +243,11 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                         ),
                       ),
                       const SizedBox(width: 41),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 25),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 25),
                         child: Text(
-                          "Rajat Shahu",
-                          style: TextStyle(
+                          tenantName ?? tenantData?['tenantName'] ?? "Tenant",
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             color: Color.fromRGBO(18, 94, 81, 1),
@@ -255,8 +261,8 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(
-                right: 50.0, // 👈 keep right padding
-                left: 0.0, // 👈 remove left padding so it touches screen
+                right: 50.0, // keep right padding
+                left: 0.0, // remove left padding so it touches screen
               ),
               child: Container(
                 decoration: BoxDecoration(
@@ -264,7 +270,7 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(20),
                     bottomRight: Radius.circular(20),
-                  ), //  // 👈 equal circular edges
+                  ), // equal circular edges
                 ),
                 child: ListTile(
                   leading: Image.asset(
@@ -430,7 +436,7 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                   children: [
                     const SizedBox(height: 12),
                     Text(
-                      tenantData['tenantName'] ?? 'No Name',
+                      tenantName ?? "Tenant",
                       style: const TextStyle(
                         fontFamily: "Poppins",
                         fontWeight: FontWeight.w600,
@@ -441,50 +447,31 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
                     const SizedBox(height: 12),
                     _sectionTitle("Flat Details"),
                     const SizedBox(height: 10),
-                    _infoRow("Name", tenantData['apartmentName'] ?? ''),
-                    _infoRow("Wing", tenantData['wing'] ?? ''),
-                    _infoRow("Flat Number", tenantData['flatNumber'] ?? ''),
-                    _infoRow("Type of Flat", tenantData['typeOfFlat'] ?? ''),
-                    _infoRow("Address", tenantData['address'] ?? ''),
+                    _infoRow("Name", tenantData?['apartmentName'] ?? ''),
+                    _infoRow("Wing", tenantData?['wing'] ?? ''),
+                    _infoRow("Flat Number", tenantData?['flatNumber'] ?? ''),
+                    _infoRow("Type of Flat", tenantData?['typeOfFlat'] ?? ''),
+                    _infoRow("Address", tenantData?['address'] ?? ''),
+
                     const SizedBox(height: 10),
                     _sectionTitle("Other Details"),
                     const SizedBox(height: 10),
                     _infoRow(
                       "Monthly Rent",
-                      "Rs. ${tenantData['monthlyRent']}",
+                      "Rs. ${tenantData?['monthlyRent'] ?? ''}",
                     ),
-                    _infoRow("Joining Date", tenantData['joiningDate'] ?? ''),
-                    _infoRow("Leaving Date", tenantData['leavingDate'] ?? '-'),
-                    _infoRow(
-                      "Rent Payment Date",
-                      tenantData['rentPaymentDate'] ?? '',
-                    ),
-                    _infoRow(
-                      "Security Deposit",
-                      "Rs. ${tenantData['securityDeposit']}",
-                    ),
+                    _infoRow("Joining Date", tenantData?['joiningDate'] ?? ''),
+                    _infoRow("Leaving Date", tenantData?['leavingDate'] ?? '-'),
+                    _infoRow("Rent Payment Date", tenantData?['rentPaymentDate'] ?? '',),
+                    _infoRow("Security Deposit", "Rs. ${tenantData?['securityDeposit'] ?? ''}",),
+
                     const SizedBox(height: 10),
                     _sectionTitle("Document Details"),
                     const SizedBox(height: 10),
-                    _documentRow(
-                      "Aadhar Number",
-                      tenantData['aadharNumber'] ?? '',
-                    ),
-                    _documentRow(
-                      "Identity Proof",
-                      tenantData['identityProof'] ?? '',
-                      hasIcons: true,
-                    ),
-                    _documentRow(
-                      "Address Proof",
-                      tenantData['addressProof'] ?? '',
-                      hasIcons: true,
-                    ),
-                    _documentRow(
-                      "Rent Agreement",
-                      tenantData['rentAgreement'] ?? '',
-                      hasIcons: true,
-                    ),
+                    _documentRow("Aadhar Number", tenantData?['aadharNumber'] ?? '',),
+                    _documentRow("Identity Proof", tenantData?['identityProof'] ?? '', hasIcons: true,),
+                    _documentRow("Address Proof", tenantData?['addressProof'] ?? '', hasIcons: true,),
+                    _documentRow("Rent Agreement", tenantData?['rentAgreement'] ?? '', hasIcons: true,),
                   ],
                 ),
               ),

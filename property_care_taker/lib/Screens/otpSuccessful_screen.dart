@@ -83,7 +83,7 @@ class OTPSuccessScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => SetPasswordScreen(),
+                          builder: (context) => SetPasswordScreen(userName: mobileNumber,),
                         ),
                       );
                     },

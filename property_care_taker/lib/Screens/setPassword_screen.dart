@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Screens/setPasswordSuccessfuly_scren.dart';
 
 class SetPasswordScreen extends StatefulWidget {
-  const SetPasswordScreen({super.key});
+  final String userName; // pass email or mobile from previous step
+
+  const SetPasswordScreen({super.key, required this.userName});
 
   @override
   State<SetPasswordScreen> createState() => _SetPasswordScreenState();
@@ -10,7 +16,72 @@ class SetPasswordScreen extends StatefulWidget {
 class _SetPasswordScreenState extends State<SetPasswordScreen> {
   final TextEditingController _newPasswordController = TextEditingController();
   final TextEditingController _confirmPasswordController = TextEditingController();
+
   bool _isLoading = false;
+
+  Future<void> _changePassword() async {
+    String newPassword = _newPasswordController.text.trim();
+    String confirmPassword = _confirmPasswordController.text.trim();
+
+    if (newPassword.isEmpty || confirmPassword.isEmpty) {
+      log("Password fields cannot be empty");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill all fields")),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final url = Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/broker/change-password");
+      log(" Sending request to: $url");
+
+      final body = {
+        "userName": widget.userName,
+        "newPassword": newPassword,
+        "confirmPassword": confirmPassword,
+      };
+      log(" Request Body: $body");
+
+      final response = await http.put(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
+      );
+
+      log(" Response Status: ${response.statusCode}");
+      log(" Response Body: ${response.body}");
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && data["success"] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(data["message"] ?? "Password changed successfully"),
+          ),
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const PasswordSuccessScreen(),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data["message"] ?? "Something went wrong")),
+        );
+      }
+    } catch (e, s) {
+      log(" Error: $e");
+      log(" Stacktrace: $s");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Error while changing password")),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +218,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
                           ),
                           const SizedBox(height: 55),
                           ElevatedButton(
-                            onPressed: _isLoading ? null : () {},
+                            onPressed: _isLoading ? null : _changePassword,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1FB198),
                               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),

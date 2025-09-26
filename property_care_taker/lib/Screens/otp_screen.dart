@@ -47,8 +47,7 @@ class _OTPInputState extends State<OTPScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) =>
-              OTPSuccessScreen(mobileNumber: widget.mobileNumber,),
+          builder: (context) => OTPSuccessScreen(mobileNumber: widget.mobileNumber,),
         ),
       );
     } else {
