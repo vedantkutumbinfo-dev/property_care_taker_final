@@ -2,23 +2,23 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/HouseScreens/houseSuccessful_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
-import 'package:property_care_taker/Dashboard/appSuccessful_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class AppartmentInfoScreen extends StatefulWidget {
-  const AppartmentInfoScreen({super.key});
+class HouseInfoScreen extends StatefulWidget {
+  const HouseInfoScreen({super.key});
 
   @override
-  State<AppartmentInfoScreen> createState() => _AppartmentInfoScreenState();
+  State<HouseInfoScreen> createState() => _HouseInfoScreenState();
 }
 
-class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
+class _HouseInfoScreenState extends State<HouseInfoScreen> {
   final TextEditingController buildingNameController = TextEditingController();
   final TextEditingController wingController = TextEditingController();
   final TextEditingController typeController = TextEditingController();
-  final TextEditingController flatNumberController = TextEditingController();
+  final TextEditingController houseController = TextEditingController();
   final TextEditingController address1Controller = TextEditingController();
   final TextEditingController address2Controller = TextEditingController();
   final TextEditingController ownerNameController = TextEditingController();
@@ -34,7 +34,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     buildingNameController.dispose();
     wingController.dispose();
     typeController.dispose();
-    flatNumberController.dispose();
+    houseController.dispose();
     address1Controller.dispose();
     address2Controller.dispose();
     ownerNameController.dispose();
@@ -48,29 +48,33 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
   Future<void> addPropertyIdToPrefs(String propertyId) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> propertyIds = prefs.getStringList('propertyIds') ?? [];
+
     if (!propertyIds.contains(propertyId)) {
       propertyIds.add(propertyId);
       await prefs.setStringList('propertyIds', propertyIds);
+      log("Property ID saved locally: $propertyId");
     }
   }
 
-  /// Save property to backend and return saved property object (or null)
-  Future<Map<String, dynamic>?> savePropertyToBackend(
-      Map<String, dynamic> propertyData) async {
+  Future<Map<String, dynamic>?> saveHouseToBackend(
+    Map<String, dynamic> houseData,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
 
     if (token == null || token.isEmpty) {
-      log("No token found in SharedPreferences");
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Please login again")));
       return null;
     }
 
     final url = Uri.parse(
-      'https://pct-backend-production-3ff6.up.railway.app/api/property/add',
+      'https://pct-backend-production-3ff6.up.railway.app/api/house/add',
     );
 
     try {
-      log("Sending property data to backend: $propertyData");
+      log("Sending house data: $houseData");
       final response = await http.post(
         url,
         headers: {
@@ -78,7 +82,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
           'Authorization': 'Bearer $token',
           'x-access-token': token,
         },
-        body: jsonEncode(propertyData),
+        body: jsonEncode(houseData),
       );
 
       log("Response status: ${response.statusCode}");
@@ -88,14 +92,19 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
         final responseBody = jsonDecode(response.body);
         return responseBody['data'];
       } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Failed: ${response.statusCode}")),
+        );
         return null;
       }
     } catch (e) {
-      log("Error saving property: $e");
+      log("Error saving house: $e");
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error: $e")));
       return null;
     }
   }
-
   @override
   void initState() {
     super.initState();
@@ -106,10 +115,9 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
     if (token == null || token.isEmpty) {
-      log("Token not found on AppartmentInfoScreen");
+      log("Token not found on houseInfoScreen");
       if (mounted) {
-        ScaffoldMessenger.of(
-                context)
+        ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text("Please login again")));
         Navigator.pop(context);
       }
@@ -124,45 +132,49 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Builder(
-              builder: (context) => Container(
-                color: const Color.fromRGBO(31, 177, 152, 1),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => AddPropertyScreen(),
+              builder:
+                  (context) => Container(
+                    color: const Color.fromRGBO(31, 177, 152, 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => AddPropertyScreen(),
+                                ),
+                              );
+                            },
+                            child: const Icon(
+                              Icons.arrow_back,
+                              size: 30,
+                              color: Colors.white,
                             ),
-                          );
-                        },
-                        child: const Icon(
-                          Icons.arrow_back,
-                          size: 30,
-                          color: Colors.white,
+                          ),
                         ),
-                      ),
+                        const Text(
+                          'HOUSE',
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
-                    const Text(
-                      'APARTMENT',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -170,74 +182,94 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SectionHeader(title: 'FLAT DETAILS'),
+                    const SectionHeader(title: 'HOUSE DETAILS'),
                     const SizedBox(height: 10),
                     CustomTextField(
-                        label: 'Building Name',
-                        controller: buildingNameController),
+                      label: 'House Name',
+                      controller: buildingNameController,
+                    ),
                     const SizedBox(height: 17),
                     Row(
                       children: [
                         Expanded(
                           child: CustomTextField(
-                              label: 'Wing', controller: wingController),
+                            label: 'Wing',
+                            controller: wingController,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: CustomTextField(
-                              label: 'Type of Flat', controller: typeController),
+                            label: 'Type of Flat',
+                            controller: typeController,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: CustomTextField(
-                              label: 'Flat Number',
-                              controller: flatNumberController),
+                            label: 'House Number',
+                            controller: houseController,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 17),
                     CustomTextField(
-                        label: 'Address Line 1',
-                        controller: address1Controller),
+                      label: 'Address Line 1',
+                      controller: address1Controller,
+                    ),
                     const SizedBox(height: 17),
                     CustomTextField(
-                        label: 'Address Line 2',
-                        controller: address2Controller),
+                      label: 'Address Line 2',
+                      controller: address2Controller,
+                    ),
                     const SizedBox(height: 25),
-                    const SectionHeader(title: 'OWNER DETAILS'),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 5),
+                      child: SectionHeader(title: 'OWNER DETAILS'),
+                    ),
                     const SizedBox(height: 10),
                     CustomTextField(
-                        label: 'Owner Name', controller: ownerNameController),
+                      label: 'Owner Name',
+                      controller: ownerNameController,
+                    ),
                     const SizedBox(height: 17),
                     Row(
                       children: [
                         Expanded(
                           child: CustomTextField(
-                              label: 'Mobile Number',
-                              controller: mobileController),
+                            label: 'Mobile Number',
+                            controller: mobileController,
+                          ),
                         ),
                         const SizedBox(width: 60),
                         Expanded(
                           child: CustomTextField(
-                              label: 'Alternate Number',
-                              controller: alternateController),
+                            label: 'Alternate Number',
+                            controller: alternateController,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 17),
                     CustomTextField(
-                        label: 'Email Id', controller: emailController),
+                      label: 'Email Id',
+                      controller: emailController,
+                    ),
                     const SizedBox(height: 17),
                     CustomTextField(
-                        label: 'Owner Address',
-                        controller: ownerAddressController),
+                      label: 'Address',
+                      controller: ownerAddressController,
+                    ),
                     const SizedBox(height: 50),
                     Center(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2F3E5C),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 40, vertical: 12),
+                            horizontal: 40,
+                            vertical: 12,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -248,52 +280,49 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
 
                           final brokerId = await UserPreferences.getUserId();
                           if (brokerId == null) {
+                            log("User ID not found in SharedPreferences");
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content: Text(
-                                      "User not logged in, please login again")),
+                                content: Text(
+                                  "User not logged in, please login again",
+                                ),
+                              ),
                             );
                             setState(() => _isSaving = false);
                             return;
                           }
-
-                          // ✅ Build correct JSON structure
-                          Map<String, dynamic> appartmentData = {
-                            "name": buildingNameController.text,
-                            "propertyType": "Appartment",
-                            "propertyAddress1": address1Controller.text,
-                            "propertyAddress2": address2Controller.text,
-                            "details": [
+                          Map<String, dynamic> houseData = {
+                            'name': buildingNameController.text,
+                            'propertyType': 'House',
+                            'houseAddress1': address1Controller.text,
+                            'houseAddress2': address2Controller.text,
+                            "brokerId": brokerId,
+                            'ownerName': ownerNameController.text,
+                            'email': emailController.text,
+                            'mobileNumber': mobileController.text,
+                            'altMoNo': alternateController.text,
+                            'ownerAddress': ownerAddressController.text,
+                            'details': [
                               {
-                                "wing": wingController.text,
-                                "flats": [
-                                  {
-                                    "flatType": typeController.text,
-                                    "flatNumber": int.tryParse(
-                                            flatNumberController.text) ??
-                                        0,
-                                    "ownerName": ownerNameController.text,
-                                    "email": emailController.text,
-                                    "mobileNumber": mobileController.text,
-                                    "altMoNo": alternateController.text,
-                                    "ownerAddress":
-                                        ownerAddressController.text,
-                                  }
-                                ]
-                              }
-                            ]
+                                'wing': wingController.text,
+                                'flatNumber': houseController.text,
+                                'flatType': typeController.text,
+                              },
+                            ],
                           };
 
-                          final savedProperty =
-                              await savePropertyToBackend(appartmentData);
-
-                          setState(() => _isSaving = false);
+                          final savedProperty = await saveHouseToBackend(
+                            houseData,
+                          );
 
                           if (savedProperty != null) {
                             final prefs = await SharedPreferences.getInstance();
-                            prefs.setString(
-                                'propertyId', savedProperty['_id']);
+                            prefs.setString('propertyId', savedProperty['_id']);
                             await addPropertyIdToPrefs(savedProperty['_id']);
+
+                            log(
+                              "Property saved with ID: ${savedProperty['_id']}",
+                            );
 
                             // Normalize for Success Screen
                             final normalizedData = <String, String>{
@@ -314,11 +343,13 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                                   'wing': detail['wing']?.toString() ?? '',
                                   'flatNumber':
                                       flat['flatNumber']?.toString() ?? '',
-                                  'flatType': flat['flatType']?.toString() ?? '',
+                                  'flatType':
+                                      flat['flatType']?.toString() ?? '',
                                   'ownerName':
                                       flat['ownerName']?.toString() ?? '',
                                   'email': flat['email']?.toString() ?? '',
-                                  'mobile': flat['mobileNumber']?.toString() ?? '',
+                                  'mobile':
+                                      flat['mobileNumber']?.toString() ?? '',
                                   'alternateMobile':
                                       flat['altMoNo']?.toString() ?? '',
                                   'ownerAddress':
@@ -333,42 +364,45 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
                             final result = await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => AppartmentSuccessScreen(
-                                  appartmentData: normalizedData,
-                                  propertyId: propertyId,
-                                ),
+                                builder:
+                                    (context) => HouseSuccessScreen(
+                                      houseData: normalizedData,
+                                      propertyId: propertyId,
+                                    ),
                               ),
                             );
 
-                            if (result != null) {
+                            if (result != null)
                               Navigator.pop(context, normalizedData);
-                            }
                           } else {
+                            log("Failed to save property");
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                  content: Text("Failed to save property")),
+                                content: Text("Failed to save property"),
+                              ),
                             );
                           }
                         },
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
+                        child:
+                            _isSaving
+                                ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : const Text(
+                                  'SAVE',
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 1,
+                                    fontSize: 14,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              )
-                            : const Text(
-                                'SAVE',
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 1,
-                                  fontSize: 14,
-                                  color: Colors.white,
-                                ),
-                              ),
                       ),
                     ),
                   ],
@@ -384,6 +418,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
 
 class SectionHeader extends StatelessWidget {
   final String title;
+
   const SectionHeader({super.key, required this.title});
 
   @override
@@ -403,6 +438,7 @@ class SectionHeader extends StatelessWidget {
 class CustomTextField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
+
   const CustomTextField({
     super.key,
     required this.label,

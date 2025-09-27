@@ -1,9 +1,10 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
-import 'package:property_care_taker/Providers/property_provider.dart';
-import 'package:provider/provider.dart';
+
 
 class AppartmentDetailsScreen extends StatefulWidget {
   final String propertyId;
@@ -25,12 +26,45 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
     super.initState();
     fetchProperty();
   }
+  /// Fetch property by ID
+  Future<Map<String, dynamic>> fetchPropertyById(String id, String token) async {
+    log("Fetching property details for ID: $id");
+    log("Token being used: $token");
+
+    if (id.isEmpty) {
+      throw Exception("Property ID cannot be empty");
+    }
+
+    final response = await http.get(
+      Uri.parse(
+        "https://pct-backend-production-3ff6.up.railway.app/api/property/fetch?id=$id",
+      ),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-access-token': token,
+      },
+    );
+
+    log("Response status: ${response.statusCode}");
+    log("Response body: ${response.body}");
+
+    if (response.statusCode == 200) {
+      final body = jsonDecode(response.body);
+      if (body['success'] == true && body['data'] != null) {
+        return body['data'];
+      } else {
+        throw Exception("Property not found");
+      }
+    } else {
+      throw Exception("Failed to load property");
+    }
+  }
 
   // IN THIS METHOD 'fetchPropertyById' METHOD IS ADDED   
   Future<void> fetchProperty() async {
   try {
     log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
-    final property = await context.read<PropertyProvider>().fetchPropertyById(widget.propertyId, widget.token);
+    final property = await fetchPropertyById(widget.propertyId, widget.token);
 
     log("Raw property response: $property");
 

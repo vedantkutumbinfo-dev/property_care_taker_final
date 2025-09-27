@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/HouseScreens/houseDetails_Screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
-class PGSuccessScreen extends StatelessWidget {
-
-  final Map<String, String> propertyData;
-  const PGSuccessScreen({super.key,required this.propertyData});
+class HouseSuccessScreen extends StatelessWidget {
+  final Map<String, String> houseData;
+  final String propertyId;
+  
+  const HouseSuccessScreen({super.key, required this.houseData, required this.propertyId});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,7 @@ class PGSuccessScreen extends StatelessWidget {
           
                 // Title Text
                 const Text(
-                  'PG Added!',
+                  'House Added!',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 18,
@@ -87,12 +89,28 @@ class PGSuccessScreen extends StatelessWidget {
                   width: 120,
                   height: 41,
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async{
+                      // Retrieve token from SharedPreferences
+                      final token = await UserPreferences.getToken();
+
+                      if (token == null || token.isEmpty) {
+                        // Handle missing token
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              "Token not found. Please login again.",
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                     Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                  (context) => PGDetailsScreen(PGData: propertyData),
+                                  (context) => HouseDetailsScreen(
+                                    propertyId: houseData['id']!,
+                                    token: token,)
                                   ),
                                   );
                     },

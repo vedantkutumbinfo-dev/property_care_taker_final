@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/AppartmentDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/AppartmentDetails_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class AppartmentSuccessScreen extends StatelessWidget {

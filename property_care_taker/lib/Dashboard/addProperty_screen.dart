@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/appartmentInfo_screen.dart';
-import 'package:property_care_taker/Dashboard/houseInfo_screen.dart';
-import 'package:property_care_taker/Dashboard/pgInfo_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/appartmentInfo_screen.dart';
+import 'package:property_care_taker/Dashboard/HouseScreens/houseInfo_screen.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/pgInfo_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 
 class AddPropertyScreen extends StatefulWidget {

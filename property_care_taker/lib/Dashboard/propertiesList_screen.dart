@@ -3,9 +3,9 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
-import 'package:property_care_taker/Dashboard/PGDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/HouseScreens/houseDetails_Screen.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/PGDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
-import 'package:property_care_taker/Dashboard/houseDetails_Screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -299,19 +299,23 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                                   ),
                                 );
                               } else if (type == 'pg') {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => PGDetailsScreen(PGData: item),
-                                  ),
-                                );
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (_) => PGDetailsScreen(
+                                //       PGData: item
+                                //       ),
+                                //   ),
+                                // );
                               } else if (type == 'house') {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => HouseDetailsScreen(HouseData: item),
-                                  ),
-                                );
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (_) => HouseDetailsScreen(
+                                //       propertyId: item['id'] ?? '',
+                                //       propertyName: item['name'] ?? '', token: '',),
+                                //   ),
+                                // );
                               }
                             },
                             child: Container(
