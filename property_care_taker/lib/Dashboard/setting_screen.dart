@@ -18,7 +18,7 @@ class _SettingScreenState extends State<SettingScreen> {
   final TextEditingController _reEnterPasswordController = TextEditingController();
 
   final String changePasswordUrl =
-      "https://pct-backend-production-3ff6.up.railway.app/api/broker/change-password";
+      "https://pct-backend-production-e752.up.railway.app/api/broker/change-password";
 
   bool isLoading = false;
 

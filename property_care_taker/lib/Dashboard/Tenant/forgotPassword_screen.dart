@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/otp_screen.dart';
-import 'package:property_care_taker/Screens/otp_screen.dart';
 
 class tenentForgotPasswordScreen extends StatefulWidget {
   const tenentForgotPasswordScreen({super.key});
@@ -24,7 +23,7 @@ class _tenentForgotPasswordScreenState extends State<tenentForgotPasswordScreen>
       return;
     }
 
-    final Uri url = Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/tenent/forgot-password");
+    final Uri url = Uri.parse("https://pct-backend-production-e752.up.railway.app/api/tenent/forgot-password");
 
 
     try {

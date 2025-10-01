@@ -81,7 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Future<void> _updateProfile() async {
     const url =
-        'https://pct-backend-production-3ff6.up.railway.app/api/broker/edit-profile';
+        'https://pct-backend-production-e752.up.railway.app/api/broker/edit-profile';
     final userData = await UserPreferences.getUserData();
     var token = userData['token'];
     final brokerId = userData['id'];

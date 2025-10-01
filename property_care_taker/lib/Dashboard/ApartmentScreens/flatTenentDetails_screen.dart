@@ -28,6 +28,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     log("Received flatData in details screen: ${widget.flatData}");
+    log("Received propertyId in details screen: ${widget.propertyId}");
   }
 
   void _onTabTapped(int index) {
@@ -261,7 +262,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                                       context,
                                       MaterialPageRoute(
                                         builder:
-                                            (context) => AddTenantScreen( flatData:widget.flatData, propertyId: widget.propertyId,),  // pass the flat data
+                                            (context) => AddTenantScreen( flatData:widget.flatData, propertyId: widget.propertyId, ),  // pass the flat data
                                       ),
                                     );
                                   },

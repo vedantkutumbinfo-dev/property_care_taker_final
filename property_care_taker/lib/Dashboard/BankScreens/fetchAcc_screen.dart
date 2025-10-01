@@ -47,7 +47,7 @@ class _SettlementBankAccountScreenState
   }
 
   final String fetchUrl =
-      "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-all";
+      "https://pct-backend-production-e752.up.railway.app/api/bank/fetch-all";
 
   try {
     log("Fetching bank accounts for userId: $userId");

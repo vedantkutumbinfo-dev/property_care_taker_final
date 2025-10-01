@@ -35,7 +35,7 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
 
     final response = await http.get(
       Uri.parse(
-        "https://pct-backend-production-3ff6.up.railway.app/api/pg/fetch?id=$id",
+        "https://pct-backend-production-e752.up.railway.app/api/pg/fetch?id=$id",
       ),
       headers: {
         'Content-Type': 'application/json',

@@ -3,8 +3,6 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
-import 'package:property_care_taker/Dashboard/HouseScreens/houseDetails_Screen.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +32,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     }
 
     final response = await http.post(
-      Uri.parse('https://pct-backend-production-3ff6.up.railway.app/api/property/add'),
+      Uri.parse('https://pct-backend-production-e752.up.railway.app/api/property/add'),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
@@ -66,7 +64,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/property/fetch-all"),
+        Uri.parse("https://pct-backend-production-e752.up.railway.app/api/property/fetch-all"),
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer $token",

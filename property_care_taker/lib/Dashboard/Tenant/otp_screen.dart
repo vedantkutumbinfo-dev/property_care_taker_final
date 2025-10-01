@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/otpSuccess_screen.dart';
-import 'package:property_care_taker/Screens/otpSuccessful_screen.dart';
 //import 'package:property_care_taker/Screens/setPassword_screen.dart';
 
 class tenentOTPScreen extends StatefulWidget {

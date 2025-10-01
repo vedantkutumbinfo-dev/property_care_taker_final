@@ -40,7 +40,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
 
     final response = await http.get(
       Uri.parse(
-        "https://pct-backend-production-3ff6.up.railway.app/api/house/fetch?id=$id",
+        "https://pct-backend-production-e752.up.railway.app/api/house/fetch?id=$id",
       ),
       headers: {
         'Content-Type': 'application/json',

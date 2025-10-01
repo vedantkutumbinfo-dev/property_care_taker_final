@@ -73,10 +73,8 @@ class PropertyProvider with ChangeNotifier {
 }
 }
 */
-import 'dart:convert';
-import 'dart:developer';
+
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 class PropertyProvider with ChangeNotifier {
   List<Map<String, dynamic>> _properties = [];

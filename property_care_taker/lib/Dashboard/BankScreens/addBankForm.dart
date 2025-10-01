@@ -78,8 +78,8 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
       
       // Select API depending on Add vs Edit
       final url = bankId == null
-          ? "https://pct-backend-production-3ff6.up.railway.app/api/bank/add-bank"
-          : "https://pct-backend-production-3ff6.up.railway.app/api/bank/edit-bank";
+          ? "https://pct-backend-production-e752.up.railway.app/api/bank/add-bank"
+          : "https://pct-backend-production-e752.up.railway.app/api/bank/edit-bank";
 
       if (bankId != null) {
         requestBody["id"] = bankId!; // Add id for edit

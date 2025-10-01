@@ -60,7 +60,7 @@ class _ApartmentFlatDisplayListScreenState
 
       final res = await http.get(
         Uri.parse(
-          'https://pct-backend-production-3ff6.up.railway.app/api/property/fetch?id=${widget.propertyId}',
+          'https://pct-backend-production-e752.up.railway.app/api/property/fetch?id=${widget.propertyId}',
         ),
         headers: {
           'Content-Type': 'application/json',
@@ -102,7 +102,7 @@ class _ApartmentFlatDisplayListScreenState
             "flatNumber": f['flatNumber']?.toString() ?? '',
             "flatType": f['flatType']?.toString() ?? '',
             "status": f['status']?.toString() ?? '',
-
+            "flatId": f['_id']?.toString() ?? '',
             "name": body['data']['name'] ?? '',
             "address": "${body['data']['propertyAddress1'] ?? ''}, ${body['data']['propertyAddress2'] ?? ''}",
 
@@ -254,7 +254,7 @@ class _ApartmentFlatDisplayListScreenState
                                       MaterialPageRoute(
                                         builder:
                                             (context) =>
-                                                FlatTenentDetailsScreen(flatData: flat, propertyId: '',),
+                                                FlatTenentDetailsScreen(flatData: flat, propertyId: widget.propertyId,),
                                       ),
                                     );
                                   },

@@ -30,8 +30,8 @@ class _SignInScreenState extends State<SignInScreen> {
   String getForgotPasswordUrl() {
     final url =
         selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/forgot-password'
-            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/forgot-password';
+            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/forgot-password'
+            : 'https://pct-backend-production-e752.up.railway.app/api/broker/forgot-password';
     log("ForgotPassword URL: $url");
     return url;
   }
@@ -39,8 +39,8 @@ class _SignInScreenState extends State<SignInScreen> {
   String getVerifyOtpUrl() {
     final url =
         selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/verify-otp'
-            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/verify-otp';
+            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/verify-otp'
+            : 'https://pct-backend-production-e752.up.railway.app/api/broker/verify-otp';
     log("VerifyOtp URL: $url");
     return url;
   }
@@ -48,8 +48,8 @@ class _SignInScreenState extends State<SignInScreen> {
   String getChangePasswordUrl() {
     final url =
         selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/change-password'
-            : 'https://pct-backend-production-3ff6.up.railway.app/api/broker/change-password';
+            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/change-password'
+            : 'https://pct-backend-production-e752.up.railway.app/api/broker/change-password';
     log("ChangePassword URL: $url");
     return url;
   }
@@ -58,8 +58,8 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> loginUser() async {
     final String backendUrl =
         selectedUserType == UserType.broker
-            ? 'https://pct-backend-production-3ff6.up.railway.app/api/broker/login'
-            : 'https://pct-backend-production-3ff6.up.railway.app/api/tenent/login';
+            ? 'https://pct-backend-production-e752.up.railway.app/api/broker/login'
+            : 'https://pct-backend-production-e752.up.railway.app/api/tenent/login';
 
     log(
       "Selected tab: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
@@ -109,20 +109,23 @@ class _SignInScreenState extends State<SignInScreen> {
           );
           log("Navigated to Broker HomeScreen");
         } else {
-          await prefs.setString('token', '');
-          final tenantData = responseData['data'];
-          final tenantId = tenantData['tenantId'] ?? tenantData['_id'] ?? '';
-          log("Tenant data received: $tenantData");
+          final String token = responseData['token'] ?? ''; // tenant token
+          await prefs.setString('token', token);
+
+          final tenantId = responseData['tenentId'] ?? '';
+
+          log("Tenant profile response: ${response.body}"); 
+          final tenant = responseData['data'] ?? {};
           log("Resolved tenantId: $tenantId");
 
+          // Save tenantId + token, leave others empty for now
           await UserPreferences.saveUserData(
-            userId: tenantId,
-            token: '',
-            name: userNameController.text.trim(),
-            email: '',
-            mobileNumber: '',
+            token: token,
+            userId: tenantId, // store tenantId
+            name: "", // backend didn’t return
+            email: "", // backend didn’t return
+            mobileNumber: "", // backend didn’t return
           );
-          log("Tenant data saved in preferences");
 
           Navigator.pushReplacement(
             context,
@@ -130,7 +133,6 @@ class _SignInScreenState extends State<SignInScreen> {
               builder: (_) => TenantHomePageScreen(tenantId: tenantId),
             ),
           );
-          log("Navigated to Tenant HomePageScreen");
         }
       } else {
         log("Login failed: ${responseData['message']}");

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/home_Screen.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});

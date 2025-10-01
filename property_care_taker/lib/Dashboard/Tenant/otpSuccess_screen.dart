@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/Tenant/setPassword_screen.dart';
-import 'package:property_care_taker/Screens/setPassword_screen.dart';
 
 class tenentOTPSuccessScreen extends StatefulWidget {
   final String mobileNumber;

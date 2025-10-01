@@ -34,7 +34,7 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final url = Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/broker/change-password");
+      final url = Uri.parse("https://pct-backend-production-e752.up.railway.app/api/broker/change-password");
       log(" Sending request to: $url");
 
       final body = {

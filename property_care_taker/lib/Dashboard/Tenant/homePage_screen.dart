@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/help_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/ledger_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/profile_screen.dart';
@@ -31,16 +35,52 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
 }
 
 Future<void> _loadTenantData() async {
-  final user = await UserPreferences.getUserData();
-  final data = await UserPreferences.getTenantData();
+  setState(() => isLoading = true);
+  final token = await UserPreferences.getToken();
 
-  setState(() {
-    tenantName = user['name'];
-    tenantEmail = user['email'];
-    tenantMobile = user['mobileNumber'];
-    tenantData = data;
-  });
+  try {
+    final tenantDataFromApi = await fetchTenantProfile(widget.tenantId, token ?? '');
+    setState(() {
+      tenantData = tenantDataFromApi;
+      tenantName = tenantDataFromApi['name'];
+      tenantEmail = tenantDataFromApi['email'];
+      tenantMobile = tenantDataFromApi['mobileNumber'];
+    });
+  } catch (e) {
+    log("Error fetching tenant profile: $e");
+  } finally {
+    setState(() => isLoading = false);
+  }
 }
+
+Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) async {
+  final response = await http.get(
+    Uri.parse("https://pct-backend-production-e752.up.railway.app/api/tenent/profile?id=$tenantId"),
+    headers: {
+      "Content-Type": "application/json",
+      'x-access-token': token,
+    },
+  );
+
+  log("Tenant profile raw response: ${response.body}"); // only log body
+
+  final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+  if (response.statusCode == 200 && responseData['success'] == true) {
+    final tenant = responseData['data'] ?? {};
+    await UserPreferences.saveUserData(
+      userId: tenant['_id'] ?? tenantId,
+      token: token,
+      name: tenant['name'] ?? '',
+      email: tenant['email'] ?? '',
+      mobileNumber: tenant['mobileNumber'] ?? '',
+    );
+    return tenant;
+  } else {
+    throw Exception(responseData['message'] ?? 'Failed to fetch tenant profile');
+  }
+}
+
 
   Map<String, dynamic>? tenantData;
 
@@ -216,11 +256,11 @@ Future<void> _loadTenantData() async {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (tenantData == null) {
-      return const Scaffold(
-        body: Center(child: Text("Failed to load tenant data")),
-      );
-    }
+    // if (tenantData == null) {
+    //   return const Scaffold(
+    //     body: Center(child: Text("Failed to load tenant data")),
+    //   );
+    // }
 
     return Scaffold(
       drawer: Drawer(

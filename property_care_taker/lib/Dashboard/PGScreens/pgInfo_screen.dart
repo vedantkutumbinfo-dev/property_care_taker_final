@@ -71,7 +71,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
     }
 
     final url = Uri.parse(
-      'https://pct-backend-production-3ff6.up.railway.app/api/pg/add',
+      'https://pct-backend-production-e752.up.railway.app/api/pg/add',
     );
 
     try {

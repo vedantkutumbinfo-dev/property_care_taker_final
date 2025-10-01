@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent2_screen.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AddTenantScreen extends StatefulWidget {
   final String propertyId; // <-- Link tenant with property
@@ -52,70 +54,79 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
   final TextEditingController ownerAddressController = TextEditingController();
 
   Future<void> _saveTenant() async {
+  try {
+    // Get broker token from SharedPreferences
+    final token = await UserPreferences.getToken();
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Broker not logged in.")),
+      );
+      return;
+    }
+
     final url = Uri.parse(
-      "https://pct-backend-production-3ff6.up.railway.app/api/tenent/register",
-    ); // <-- replace with your API endpoint
+      "https://pct-backend-production-e752.up.railway.app/api/broker/add-tenent",
+    );
 
     final payload = {
-      "propertyId": widget.propertyId, // <-- link tenant with property
+      "propertyId": widget.propertyId,
       "name": ownerNameController.text,
       "mobileNumber": mobileController.text,
       "alternateNumber": alternateController.text,
       "email": emailController.text,
       "address": ownerAddressController.text,
-      "flatId": widget.flatData["_id"] ?? "", // if available
+      "flatId": widget.flatData["flatId"] ?? "",
     };
 
-    try {
-      log("📤 Sending tenant add request: $payload");
+    log("Sending tenant add request with broker token: $payload");
 
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(payload),
-      );
+    final response = await http.post(
+      url,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer $token",
+        "x-access-token": token,
+      },
+      body: jsonEncode(payload),
+    );
 
-      log("Response status: ${response.statusCode}");
-      log("Response body: ${response.body}");
+    log("Response status: ${response.statusCode}");
+    log("Response body: ${response.body}");
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data["success"] == true) {
-          log("Tenant linked successfully to property ${widget.propertyId}");
-          //final tenantData = data["data"];
-          final tenantId = data["data"]["_id"];
-          final tenantName = data["data"]["name"];
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data["success"] == true) {
+        final tenantId = data["data"]["_id"];
+        final tenantName = data["data"]["name"];
+        log("Tenant linked successfully with ID: $tenantId");
 
-          log("✅ Tenant linked successfully with ID: $tenantId");
-
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(
-      builder: (_) => TenantDocumentsScreen(
-        tenantId: tenantId,
-        tenantName: tenantName,
-      ),
-    ),
-  );
-        } else {
-          log("API Error: ${data["message"]}");
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text("Error: ${data["message"]}")));
-        }
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TenantDocumentsScreen(
+              tenantId: tenantId,
+              tenantName: tenantName, propertyId: widget.propertyId,
+            ),
+          ),
+        );
       } else {
-        log("Server error: ${response.body}");
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Server error: ${response.statusCode}")),
+          SnackBar(content: Text("Error: ${data["message"]}")),
         );
       }
-    } catch (e, st) {
-      log(" Exception while saving tenant: $e", stackTrace: st);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error occurred: $e")));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Server error: ${response.statusCode}")),
+      );
     }
+  } catch (e, st) {
+    log("Exception while saving tenant: $e", stackTrace: st);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Error occurred: $e")),
+    );
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

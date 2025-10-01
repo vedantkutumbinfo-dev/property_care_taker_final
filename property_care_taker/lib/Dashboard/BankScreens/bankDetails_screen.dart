@@ -39,7 +39,7 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
       }
 
       final url =
-          "https://pct-backend-production-3ff6.up.railway.app/api/bank/fetch-bank-id?id=${widget.bankId}";
+          "https://pct-backend-production-e752.up.railway.app/api/bank/fetch-bank-id?id=${widget.bankId}";
 
       log("Sending GET request to: $url");
       log("Request Headers: {Authorization: Bearer $token}");
