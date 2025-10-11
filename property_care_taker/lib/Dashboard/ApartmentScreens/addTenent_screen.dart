@@ -8,7 +8,8 @@ import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AddTenantScreen extends StatefulWidget {
-  final String propertyId; // <-- Link tenant with property
+  final String propertyId;
+
   final Map<String, dynamic> flatData;
 
   const AddTenantScreen({
@@ -54,79 +55,86 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
   final TextEditingController ownerAddressController = TextEditingController();
 
   Future<void> _saveTenant() async {
-  try {
-    // Get broker token from SharedPreferences
-    final token = await UserPreferences.getToken();
-    if (token == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Broker not logged in.")),
-      );
-      return;
-    }
-
-    final url = Uri.parse(
-      "https://pct-backend-production-e752.up.railway.app/api/broker/add-tenent",
-    );
-
-    final payload = {
-      "propertyId": widget.propertyId,
-      "name": ownerNameController.text,
-      "mobileNumber": mobileController.text,
-      "alternateNumber": alternateController.text,
-      "email": emailController.text,
-      "address": ownerAddressController.text,
-      "flatId": widget.flatData["flatId"] ?? "",
-    };
-
-    log("Sending tenant add request with broker token: $payload");
-
-    final response = await http.post(
-      url,
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer $token",
-        "x-access-token": token,
-      },
-      body: jsonEncode(payload),
-    );
-
-    log("Response status: ${response.statusCode}");
-    log("Response body: ${response.body}");
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data["success"] == true) {
-        final tenantId = data["data"]["_id"];
-        final tenantName = data["data"]["name"];
-        log("Tenant linked successfully with ID: $tenantId");
-
-        Navigator.pushReplacement(
+    try {
+      // Get broker token from SharedPreferences
+      final token = await UserPreferences.getToken();
+      if (token == null) {
+        ScaffoldMessenger.of(
           context,
-          MaterialPageRoute(
-            builder: (_) => TenantDocumentsScreen(
-              tenantId: tenantId,
-              tenantName: tenantName, propertyId: widget.propertyId,
+        ).showSnackBar(const SnackBar(content: Text("Broker not logged in.")));
+        return;
+      }
+
+      final url = Uri.parse(
+        "https://pct-backend-production-e752.up.railway.app/api/broker/add-tenent",
+      );
+
+      final payload = {
+        "propertyId": widget.propertyId,
+        "name": ownerNameController.text,
+        "mobileNumber": mobileController.text,
+        "altMobileNumber": alternateController.text,
+        "email": emailController.text,
+        "address": ownerAddressController.text,
+        "flatId": widget.flatData["flatId"] ?? "",
+      };
+
+      log("Sending tenant add request with broker token: $payload");
+
+      final response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer $token",
+          "x-access-token": token,
+        },
+        body: jsonEncode(payload),
+      );
+
+      log("Response status: ${response.statusCode}");
+      log("Response body: ${response.body}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(response.body);
+        if (data["success"] == true) {
+          final tenantId = data["data"]["_id"];
+          final tenantName = data["data"]["name"];
+
+          // 🔹 Save for later use
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('tenantId', tenantId);
+
+          log("Tenant linked successfully with ID: $tenantId");
+
+          // 🔹 Navigate with the same ID
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => TenantDocumentsScreen(
+                    tenantId: tenantId,
+                    tenantName: tenantName,
+                    propertyId: widget.propertyId,
+                  ),
             ),
-          ),
-        );
+          );
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text("Error: ${data["message"]}")));
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Error: ${data["message"]}")),
+          SnackBar(content: Text("Server error: ${response.statusCode}")),
         );
       }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Server error: ${response.statusCode}")),
-      );
+    } catch (e, st) {
+      log("Exception while saving tenant: $e", stackTrace: st);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error occurred: $e")));
     }
-  } catch (e, st) {
-    log("Exception while saving tenant: $e", stackTrace: st);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Error occurred: $e")),
-    );
   }
-}
-
 
   @override
   Widget build(BuildContext context) {

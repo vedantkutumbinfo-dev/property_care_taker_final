@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:property_care_taker/Dashboard/Tenant/help&suppot_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/ledger_screen.dart';
 
@@ -210,7 +211,15 @@ class _TenantHelpScreenState extends State<TenantHelpScreen> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => HelpSupportScreen(),
+                        ),
+                      );
+                  },
                   child: const Text(
                     "+ Complaint",
                     style: TextStyle(

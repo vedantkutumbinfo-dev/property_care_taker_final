@@ -1,21 +1,25 @@
+import 'dart:convert';
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.dart';
-//import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
+import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/dashboard.dart';
 import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
+import 'package:property_care_taker/Utils/sharedPreferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TenentFinalScreen extends StatefulWidget {
+  final String tenantId;
   final String propertyId;
-  final Map<String, dynamic> flatData;
-  const TenentFinalScreen({super.key, required this.flatData, required this.propertyId});
+  
+  const TenentFinalScreen({
+    super.key, 
+    required this.tenantId,
+    required this.propertyId});
 
   @override
-  State<TenentFinalScreen> createState() =>
-      _TenentFinalScreen();
+  State<TenentFinalScreen> createState() => _TenentFinalScreen();
 }
 
 class _TenentFinalScreen extends State<TenentFinalScreen>
@@ -23,12 +27,122 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
   late TabController _tabController;
   int _currentIndex = 0;
 
+  Map<String, dynamic> tenantData = {};
+  Map<String, dynamic> flatData = {};
+  bool isLoading = true;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 1, vsync: this);
-    log("Received flatData in details screen: ${widget.flatData}");
-    log("Received propertyId in details screen: ${widget.propertyId}");
+    fetchTenantAndFlatData();
+  }
+
+  Future<void> fetchTenantAndFlatData() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token') ?? "";
+
+      if (token.isEmpty) {
+        log("No token found in SharedPreferences");
+        setState(() => isLoading = false);
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse(
+          "https://pct-backend-production-e752.up.railway.app/api/broker/fetch-broker-tenent-property?tenentId=${widget.tenantId}",
+        ),
+        headers: {
+          "Content-Type": "application/json",
+          "x-access-token": token,
+        },
+      );
+
+      log("API Response: ${response.body}");
+
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && responseData['success'] == true) {
+        final data = responseData['data'];
+        final tenant = data['tenant'] ?? {};
+        final propertyList = data['properties'] ?? [];
+
+        Map<String, dynamic> selectedFlat = {};
+
+        for (var property in propertyList) {
+  if (property['_id'] == widget.propertyId) {
+    for (var detail in property['details'] ?? []) {
+      for (var flat in detail['flats'] ?? []) {
+        selectedFlat = {
+          ...flat,
+          'wing': detail['wing'],
+          'propertyName': property['name'],
+          'propertyAddress1': property['propertyAddress1'],
+          'propertyAddress2': property['propertyAddress2'],
+        };
+        break; // take first flat only
+      }
+      if (selectedFlat.isNotEmpty) break;
+    }
+    if (selectedFlat.isNotEmpty) break;
+  }
+}
+
+
+        setState(() {
+          tenantData = tenant;
+          flatData = selectedFlat;
+          isLoading = false;
+        });
+
+        // Save minimal tenant data to shared prefs if needed
+        await UserPreferences.saveUserData(
+          userId: tenant['_id'] ?? widget.tenantId,
+          name: tenant['name'] ?? '',
+          email: tenant['email'] ?? '',
+          mobileNumber: tenant['mobileNumber'] ?? '',
+          token: '',
+        );
+      } else {
+        log("❌ Failed: ${responseData['message']}");
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      log("❌ Exception: $e");
+      setState(() => isLoading = false);
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchPropertyDetails() async {
+    try {
+      final token = await UserPreferences.getToken();
+      final propertyId = widget.propertyId;
+      final url = "https://pct-backend-production-e752.up.railway.app/api/property/fetch?id=$propertyId";
+      
+      log("$propertyId");
+      log("📡 Fetching property details from: $url");
+      
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          "Content-Type": "application/json",
+          "x-access-token": token ?? "",
+        },
+      );
+      log("Property API Response: ${response.body}");
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200 && data['success'] == true) {
+        log("✅ Property Details: ${data['data']}");
+        return data['data'];
+      } else {
+        log("❌ Failed to fetch property: ${data['message']}");
+        return null;
+      }
+    } catch (e) {
+      log("❌ Error fetching property details: $e");
+      return null;
+    }
   }
 
   void _onTabTapped(int index) {
@@ -38,32 +152,23 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
     switch (index) {
       case 0:
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => DashboardScreen()),
-        );
+            context, MaterialPageRoute(builder: (_) => DashboardScreen()));
         break;
       case 1:
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => PropertyListScreen()),
-        );
+            context, MaterialPageRoute(builder: (_) => PropertyListScreen()));
         break;
       case 2:
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => TenantsListScreen()),
-        );
+            context, MaterialPageRoute(builder: (_) => TenantsListScreen()));
         break;
       case 3:
         Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => LedgerListScreen()),
-        );
+            context, MaterialPageRoute(builder: (_) => LedgerListScreen()));
         break;
     }
   }
 
-  // ---------- Bottom Navigation ----------
   Widget _buildBottomNavigationBar() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -72,14 +177,12 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List.generate(4, (index) {
           final isSelected = _currentIndex == index;
-
           final List<String> icons = [
             'assets/images/homeIcon.png',
             'assets/images/propertiesIcon.png',
             'assets/images/tenentsIcon.png',
             'assets/images/ledgerIcon.png',
           ];
-
           final List<String> selectedIcons = [
             'assets/images/homeIconDark.png',
             'assets/images/propertiesIconDark.png',
@@ -100,10 +203,10 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
                 const SizedBox(height: 4),
                 isSelected
                     ? const Icon(
-                      Icons.arrow_drop_up,
-                      color: Colors.black,
-                      size: 20,
-                    )
+                        Icons.arrow_drop_up,
+                        color: Colors.black,
+                        size: 20,
+                      )
                     : const SizedBox(height: 20),
               ],
             ),
@@ -113,14 +216,15 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
     );
   }
 
-  Widget buildDetailRow(String label, String? key) {
-    final value = widget.flatData[key]?.toString() ?? '';
+  Widget buildDetailRow(String label, String key) {
+    final value = tenantData[key] ??
+        flatData[key] ??
+        ''; // Will first try tenantData, then flatData
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 4.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Label text (left-aligned)
           Expanded(
             flex: 4,
             child: Text(
@@ -132,9 +236,6 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
               ),
             ),
           ),
-          //const SizedBox(width: 40,),
-
-          // Colon aligned at fixed position
           const SizedBox(
             width: 10,
             child: Text(
@@ -144,12 +245,10 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
             ),
           ),
           const SizedBox(width: 20),
-
-          // Value (flexible width)
           Expanded(
             flex: 5,
             child: Text(
-              value,
+              value.toString(),
               style: const TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
@@ -163,58 +262,84 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
     );
   }
 
+  String formatDate(String? isoDate) {
+  if (isoDate == null || isoDate.isEmpty) return '';
+  final date = DateTime.tryParse(isoDate);
+  if (date == null) return '';
+
+  final day = date.day;
+  final suffix = (day >= 11 && day <= 13)
+      ? 'th'
+      : {
+          1: 'st',
+          2: 'nd',
+          3: 'rd',
+        }[day % 10] ??
+        'th';
+
+  final month = [
+    '',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ][date.month];
+
+  return '$day$suffix $month ${date.year}';
+}
+
+
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Stack(
           children: [
-            /// Foreground content
             Column(
               children: [
-                // Custom green header with back arrow and title
-                Builder(
-                  builder:
-                      (context) => Container(
-                        color: const Color(0xFF00A187),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Back arrow (aligned left)
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.pop(context);
-                                },
-                                child: const Icon(
-                                  Icons.arrow_back,
-                                  size: 30,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-
-                            // Title (centered)
-                            Text(
-                              widget.flatData['name'] ?? '',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
+                Container(
+                  color: const Color(0xFF00A187),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: const Icon(
+                            Icons.arrow_back,
+                            size: 30,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
+                      Text(
+                        flatData['propertyName'] ?? '',
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-
-                // Tab bar
                 Container(
                   color: Colors.white,
                   child: TabBar(
@@ -222,85 +347,107 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
                     labelColor: const Color(0xFF1FB198),
                     unselectedLabelColor: Colors.grey,
                     indicatorColor: const Color(0xFF1FB198),
-                    tabs: const [
-                      Tab(text: "Apartment Details"),
-                      
-                    ],
+                    tabs: const [Tab(text: "Tenant Details")],
                   ),
                 ),
-
-                // Tab content
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      // Apartment Details Tab
-                      Stack(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                          
-                            children: [
-                              
-                              const SizedBox(height: 13),
-                             
-                              const SizedBox(height: 13),
-                              Container(
-                                width: 430,
-                                color: Color.fromRGBO(31, 177, 152, 1),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 30),
-                                  child: const Text(
-                                    "Flat Details",
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
+                      SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              color: const Color.fromRGBO(31, 177, 152, 1),
+                              child: const Padding(
+                                padding: EdgeInsets.only(left: 30),
+                                child: Text(
+                                  "Tenant Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
-                          
-                              buildDetailRow("Name", 'name'),
-                              buildDetailRow("Wing", 'wing'),
-                              buildDetailRow("Type of Flat", 'flatType'),
-                              buildDetailRow("Flat Number", 'flatNumber'),
-                              buildDetailRow("Address", 'address'),
-                          
-                              const SizedBox(height: 14),
-                          
-                              Container(
-                                width: 430,
-                                color: Color.fromRGBO(31, 177, 152, 1),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 30),
-                                  child: const Text(
-                                    "Owner Details",
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
+                            ),
+                            buildDetailRow("Name", 'name'),
+                            buildDetailRow("Mobile Number", 'mobileNumber'),
+                            buildDetailRow("Alternate Number", 'altMobileNumber'),
+                            buildDetailRow("Email Id", 'email'),
+                            buildDetailRow("Address", 'ownerAddress'),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              color: const Color.fromRGBO(31, 177, 152, 1),
+                              child: const Padding(
+                                padding: EdgeInsets.only(left: 30),
+                                child: Text(
+                                  "Flat Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                          
-                              buildDetailRow("Name", 'ownerName'),
-                              buildDetailRow("Mobile Number", 'mobile'),
-                              buildDetailRow("Alternate Number", 'alternateMobile',),
-                              buildDetailRow("Email Id", 'email'),
-                              buildDetailRow("Address", 'ownerAddress'),
-                          
-                                  ],
-                          ),
-                        ],
+                            ),
+                            buildDetailRow("Name", 'propertyName'),
+                            buildDetailRow("Wing", 'wing'),
+                            buildDetailRow("Type of Flat", 'flatType'),
+                            buildDetailRow("Flat Number", 'flatNumber'),
+                            buildDetailRow("Address1", 'propertyAddress1'),
+                            buildDetailRow("Address2", 'propertyAddress2'),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              color: const Color.fromRGBO(31, 177, 152, 1),
+                              child: const Padding(
+                                padding: EdgeInsets.only(left: 30),
+                                child: Text(
+                                  "Other Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            buildDetailRow("Monthly Rent", 'monthlyRent'),
+                            buildDetailRow("Joining Date", 'joiningDate'),
+                            buildDetailRow("Leaving Date", 'leavingDate'),
+                            buildDetailRow("Rent Payment Date", 'leavingDate'),
+                            buildDetailRow("Sequrity Deposite", 'leavingDate'),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: double.infinity,
+                              color: const Color.fromRGBO(31, 177, 152, 1),
+                              child: const Padding(
+                                padding: EdgeInsets.only(left: 30),
+                                child: Text(
+                                  "Document Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            buildDetailRow("Identity Proof", 'identityProof'),
+                            buildDetailRow("Address Proof", 'addressProof'),
+                            buildDetailRow("Rent Agreement", 'rentAgreement'),
+                          ],
+                        ),
                       ),
-
-
-                      
                     ],
                   ),
                 ),
@@ -309,8 +456,6 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
           ],
         ),
       ),
-
-      // Bottom navigation bar
       bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }

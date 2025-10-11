@@ -27,6 +27,8 @@ class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
   String? tenantName;
   String? tenantEmail;
   String? tenantMobile;
+  String? profileImageUrl;
+
   
   @override
   void initState() {
@@ -45,6 +47,7 @@ Future<void> _loadTenantData() async {
       tenantName = tenantDataFromApi['name'];
       tenantEmail = tenantDataFromApi['email'];
       tenantMobile = tenantDataFromApi['mobileNumber'];
+      profileImageUrl = tenantDataFromApi['profileImage'];
     });
   } catch (e) {
     log("Error fetching tenant profile: $e");
@@ -273,15 +276,23 @@ Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) a
                 children: [
                   Row(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(left: 9, top: 25),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 9, top: 25),
                         child: CircleAvatar(
                           radius: 30,
-                          backgroundImage: AssetImage(
-                            'assets/images/profilePic.png',
-                          ),
+                          backgroundImage:
+                              (profileImageUrl != null &&
+                                      profileImageUrl!.isNotEmpty)
+                                  ? NetworkImage(
+                                    "https://pct-backend-production-e752.up.railway.app$profileImageUrl",
+                                  )
+                                  : const AssetImage(
+                                        'assets/images/profileIcon.png',
+                                      )
+                                      as ImageProvider,
                         ),
                       ),
+
                       const SizedBox(width: 41),
                       Padding(
                         padding: const EdgeInsets.only(top: 25),
@@ -325,7 +336,7 @@ Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) a
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => TenantProfileScreen(),
+                        builder: (context) => TenantProfileScreen(tenantId:widget.tenantId),
                       ),
                     );
                   },

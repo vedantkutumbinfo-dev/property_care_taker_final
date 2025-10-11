@@ -3,10 +3,14 @@ import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenantFinal_sc
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 
 class TenentSuccessScreen extends StatelessWidget {
-
-   final String tenantId;
+  final String propertyId;
+  final String tenantId;
   final String tenantName;
-  const TenentSuccessScreen({super.key, required this.tenantId, required this.tenantName,});
+  const TenentSuccessScreen({
+    super.key, 
+    required this.tenantId, 
+    required this.tenantName, 
+    required this.propertyId});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +83,10 @@ class TenentSuccessScreen extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                  (context) => TenentFinalScreen(flatData: {}, propertyId: '',),
+                                  (context) => TenentFinalScreen(
+                                    propertyId: propertyId,
+                                    tenantId: tenantId,
+                                    ),
                                   ),
                                   );
                     },

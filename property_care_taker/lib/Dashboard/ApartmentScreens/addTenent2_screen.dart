@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
@@ -156,7 +158,7 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
       ),
     );
   }
-
+  
   Future<void> _saveTenantDocuments() async {
   try {
     log("======== SAVE TENANT DOCUMENTS START ========");
@@ -169,59 +171,67 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
       return;
     }
 
-    log("Token used in API call: $token");
+    // New helper to encode a file as base64 string with prefix, or empty string if no file
+    Future<String> encodeFileBase64(String? path) async {
+      if (path == null) return "";
+      final file = File(path);
+      if (!await file.exists()) return "";
+      final bytes = await file.readAsBytes();
 
-    var request = http.MultipartRequest(
-      'POST',
-      Uri.parse('https://pct-backend-production-e752.up.railway.app/api/tenent/edit-profile'),
+      // Determine mime type based on extension
+      String mimeType = "image/jpeg"; // default fallback
+      final ext = path.split('.').last.toLowerCase();
+      if (ext == 'png') mimeType = 'image/png';
+      else if (ext == 'jpg' || ext == 'jpeg') mimeType = 'image/jpeg';
+      else if (ext == 'pdf') mimeType = 'application/pdf';
+      // Add other mime types if needed
+
+      final base64Str = base64Encode(bytes);
+      return "data:$mimeType;base64,$base64Str";
+    }
+    String? convertDateToIso(String dateStr) {
+        if (dateStr.isEmpty) return null;
+        try {
+          final parts = dateStr.split('/');
+          if (parts.length != 3) return null;
+          final day = int.parse(parts[0]);
+          final month = int.parse(parts[1]);
+          final year = int.parse(parts[2]);
+          final date = DateTime(year, month, day);
+          return date.toIso8601String().split('T').first; // returns yyyy-MM-dd
+        } catch (_) {
+          return null;
+        }
+      }
+
+
+    // Build request body with base64 encoded files or empty string
+    Map<String, dynamic> requestBody = {
+      "id": widget.tenantId,
+      "propertyId": widget.propertyId,
+      "monthlyRent": _monthlyRent.text,
+      "securityDeposit": _securityDeposit.text,
+      "joiningDate": convertDateToIso(_joiningDate.text) ?? "",
+      "leavingDate": convertDateToIso(_leavingDate.text) ?? "",
+      "rentPaymentDate": convertDateToIso(_rentPaymentDate.text) ?? "",
+      "aadharNumber": _aadharNumber.text,
+      "identityProof": await encodeFileBase64(identityProofPath),
+      "addressProof": await encodeFileBase64(addressProofPath),
+      "rentAgreement": await encodeFileBase64(rentAgreementPath),
+      "profileImage": await encodeFileBase64(tenantImagePath),
+    };
+
+    log("Sending Payload: ${jsonEncode(requestBody)}");
+
+    final response = await http.post(
+      Uri.parse('https://pct-backend-production-e752.up.railway.app/api/broker/tenent-docs'),
+      headers: {
+        'Content-Type': 'application/json',
+        'x-access-token': token,
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode(requestBody),
     );
-
-    // ✅ Use x-access-token header
-    request.headers.addAll({
-      'x-access-token': token,
-      // Optional: keep Authorization too if backend allows
-      'Authorization': 'Bearer $token',
-    });
-
-    // Add text fields
-    request.fields['id'] = widget.tenantId;
-    request.fields['propertyId'] = widget.propertyId;
-    request.fields['monthlyRent'] = _monthlyRent.text;
-    request.fields['securityDeposit'] = _securityDeposit.text;
-    request.fields['joiningDate'] = _joiningDate.text;
-    request.fields['leavingDate'] = _leavingDate.text;
-    request.fields['rentPaymentDate'] = _rentPaymentDate.text;
-    request.fields['aadharNumber'] = _aadharNumber.text;
-
-    // Log all fields being sent
-    log("Request Fields:");
-    request.fields.forEach((key, value) {
-      log("$key = $value");
-    });
-
-    // Add files if selected
-    if (identityProofPath != null) {
-      log("Adding Identity Proof: $identityProofPath");
-      request.files.add(await http.MultipartFile.fromPath('identityProof', identityProofPath!));
-    }
-    if (addressProofPath != null) {
-      log("Adding Address Proof: $addressProofPath");
-      request.files.add(await http.MultipartFile.fromPath('addressProof', addressProofPath!));
-    }
-    if (rentAgreementPath != null) {
-      log("Adding Rent Agreement: $rentAgreementPath");
-      request.files.add(await http.MultipartFile.fromPath('rentAgreement', rentAgreementPath!));
-    }
-    if (tenantImagePath != null) {
-      log("Adding Tenant Image: $tenantImagePath");
-      request.files.add(await http.MultipartFile.fromPath('profileImage', tenantImagePath!));
-    }
-
-    log("======== SENDING REQUEST TO BACKEND ========");
-
-    // Send request
-    var streamedResponse = await request.send();
-    var response = await http.Response.fromStream(streamedResponse);
 
     log("Response Status: ${response.statusCode}");
     log("Response Body: ${response.body}");
@@ -232,6 +242,7 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
         context,
         MaterialPageRoute(
           builder: (context) => TenentSuccessScreen(
+            propertyId: widget.propertyId,
             tenantId: widget.tenantId,
             tenantName: widget.tenantName,
           ),
@@ -246,7 +257,6 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
     log("Error saving tenant: $e");
   }
 }
-
 
 
   @override
