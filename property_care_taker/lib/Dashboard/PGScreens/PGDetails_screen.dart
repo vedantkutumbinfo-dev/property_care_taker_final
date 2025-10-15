@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 
 class PGDetailsScreen extends StatefulWidget {
   final String propertyId;
@@ -15,7 +16,7 @@ class PGDetailsScreen extends StatefulWidget {
 }
 
 class _PGDetailsScreenState extends State<PGDetailsScreen> {
-  Map<String, dynamic>? propertyDetails;
+  Map<String, dynamic>? pgDetails;
   bool isLoading = true;
 
   @override
@@ -24,19 +25,18 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
     fetchProperty();
   }
 
-  /// Fetch property by ID
-  Future<Map<String, dynamic>> fetchPropertyById(String id, String token) async {
-    log("Fetching property details for ID: $id");
+  /// Fetch pg by ID
+  Future<Map<String, dynamic>> fetchPGById(String id, String token) async {
+    log("Fetching pg details for ID: $id");
     log("Token being used: $token");
 
     if (id.isEmpty) {
       throw Exception("Property ID cannot be empty");
     }
+    final url = Uri.parse("${ApiConstants.fetchPGById}?id=$id");
 
     final response = await http.get(
-      Uri.parse(
-        "https://pct-backend-production-e752.up.railway.app/api/pg/fetch?id=$id",
-      ),
+       url,
       headers: {
         'Content-Type': 'application/json',
         'x-access-token': token,
@@ -54,29 +54,29 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
         throw Exception("Property not found");
       }
     } else {
-      throw Exception("Failed to load property");
+      throw Exception("Failed to load pg");
     }
   }
 
   Future<void> fetchProperty() async {
     try {
-      log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
-      final property = await fetchPropertyById(widget.propertyId, widget.token);
+      log("Fetching pg details for ID(in AppDetailsScreen): ${widget.propertyId}");
+      final pg = await fetchPGById(widget.propertyId, widget.token);
 
-      log("Raw property response: $property");
+      log("Raw pg response: $pg");
 
-      if (property != null) {
+      if (pg != null) {
         final normalizedData = <String, String>{
-          'id': property['_id']?.toString() ?? '',
-          'name': property['name']?.toString() ?? '',
+          'id': pg['_id']?.toString() ?? '',
+          'name': pg['name']?.toString() ?? '',
           'address':
-              '${property['pgAddress1'] ?? property['propertyAddress1'] ?? ''} '
-              '${property['pgAddress2'] ?? property['propertyAddress2'] ?? ''}',
-          'ownerName': property['ownerName']?.toString() ?? '',
-          'email': property['email']?.toString() ?? '',
-          'mobile': property['mobileNumber']?.toString() ?? '',
-          'alternateMobile': property['altMoNo']?.toString() ?? '',
-          'ownerAddress': property['ownerAddress']?.toString() ?? '',
+              '${pg['pgAddress1'] ?? pg['propertyAddress1'] ?? ''} '
+              '${pg['pgAddress2'] ?? pg['propertyAddress2'] ?? ''}',
+          'ownerName': pg['ownerName']?.toString() ?? '',
+          'email': pg['email']?.toString() ?? '',
+          'mobile': pg['mobileNumber']?.toString() ?? '',
+          'alternateMobile': pg['altMoNo']?.toString() ?? '',
+          'ownerAddress': pg['ownerAddress']?.toString() ?? '',
           'wing': '',
           'flatNumber': '',
           'flatType': '',
@@ -85,10 +85,10 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
         };
 
         // Handle PG/House/Apartment variations
-        if (property['details'] != null &&
-            property['details'] is List &&
-            property['details'].isNotEmpty) {
-          final detail = property['details'][0];
+        if (pg['details'] != null &&
+            pg['details'] is List &&
+            pg['details'].isNotEmpty) {
+          final detail = pg['details'][0];
           normalizedData['wing'] = detail['wing']?.toString() ?? '';
 
           if (detail['flats'] != null &&
@@ -106,10 +106,10 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
         }
 
         // For PG: handle flats → rooms → beds
-        if (property['flats'] != null &&
-            property['flats'] is List &&
-            property['flats'].isNotEmpty) {
-          final flat = property['flats'][0];
+        if (pg['flats'] != null &&
+            pg['flats'] is List &&
+            pg['flats'].isNotEmpty) {
+          final flat = pg['flats'][0];
           normalizedData['wing'] = flat['wing']?.toString() ?? '';
           normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
           normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
@@ -130,7 +130,7 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
         }
 
         setState(() {
-          propertyDetails = normalizedData;
+          pgDetails = normalizedData;
           isLoading = false;
         });
 
@@ -139,7 +139,7 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
         setState(() => isLoading = false);
       }
     } catch (e) {
-      log("Error fetching property: $e");
+      log("Error fetching pg: $e");
       setState(() => isLoading = false);
     }
   }
@@ -195,9 +195,9 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
     );
   }
 
-  if (propertyDetails == null) {
+  if (pgDetails == null) {
     return const Scaffold(
-      body: Center(child: Text("No property details found")),
+      body: Center(child: Text("No pg details found")),
     );
   }
     return Scaffold(
@@ -236,7 +236,7 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
                         ),
                       ),
                       Text(
-                        propertyDetails?['name'] ?? 'Property',
+                        pgDetails?['name'] ?? 'Property',
                         style: TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 16,
@@ -291,13 +291,13 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
                   ),
                 ),
               ),
-              buildDetailRow("Name", propertyDetails?['name']),
-              buildDetailRow("Wing", propertyDetails?['wing']),
-              buildDetailRow("Type of Flat", propertyDetails?['flatType']),
-              buildDetailRow("Flat Number", propertyDetails?['flatNumber']),
-              buildDetailRow("Room Number", propertyDetails?['roomNumber']),
-              buildDetailRow("Bed Number", propertyDetails?['bedNumber']),
-              buildDetailRow("Address", propertyDetails?['address']),
+              buildDetailRow("Name", pgDetails?['name']),
+              buildDetailRow("Wing", pgDetails?['wing']),
+              buildDetailRow("Type of Flat", pgDetails?['flatType']),
+              buildDetailRow("Flat Number", pgDetails?['flatNumber']),
+              buildDetailRow("Room Number", pgDetails?['roomNumber']),
+              buildDetailRow("Bed Number", pgDetails?['bedNumber']),
+              buildDetailRow("Address", pgDetails?['address']),
               const SizedBox(height: 20),
               Container(
                 width: 430,
@@ -315,11 +315,11 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
                   ),
                 ),
               ),
-              buildDetailRow("Name", propertyDetails?['ownerName']),
-              buildDetailRow("Mobile Number", propertyDetails?['mobile']),
-              buildDetailRow("Alternate Number", propertyDetails?['alternateMobile']),
-              buildDetailRow("Email Id", propertyDetails?['email']),
-              buildDetailRow("Address", propertyDetails?['ownerAddress']),
+              buildDetailRow("Name", pgDetails?['ownerName']),
+              buildDetailRow("Mobile Number", pgDetails?['mobile']),
+              buildDetailRow("Alternate Number", pgDetails?['alternateMobile']),
+              buildDetailRow("Email Id", pgDetails?['email']),
+              buildDetailRow("Address", pgDetails?['ownerAddress']),
               const SizedBox(height: 30),
               const SizedBox(height: 45),
               Center(

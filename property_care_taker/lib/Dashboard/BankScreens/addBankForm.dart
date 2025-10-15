@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class BankDetailsFormScreen extends StatefulWidget {
@@ -77,9 +78,8 @@ class _BankDetailsFormScreenState extends State<BankDetailsFormScreen> {
 
       
       // Select API depending on Add vs Edit
-      final url = bankId == null
-          ? "https://pct-backend-production-e752.up.railway.app/api/bank/add-bank"
-          : "https://pct-backend-production-e752.up.railway.app/api/bank/edit-bank";
+      final url = bankId == null ? ApiConstants.addBank : ApiConstants.editBank;
+
 
       if (bankId != null) {
         requestBody["id"] = bankId!; // Add id for edit

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/BankScreens/fetchAcc_screen.dart';
 import 'package:property_care_taker/Dashboard/qrViewScreen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'dart:convert';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
@@ -80,8 +81,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _updateProfile() async {
-    const url =
-        'https://pct-backend-production-e752.up.railway.app/api/broker/edit-profile';
+    
+    final url = ApiConstants.brokerEditProfile;
+
     final userData = await UserPreferences.getUserData();
     var token = userData['token'];
     final brokerId = userData['id'];

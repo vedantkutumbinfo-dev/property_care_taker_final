@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/appSuccessful_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -66,9 +67,7 @@ class _AppartmentInfoScreenState extends State<AppartmentInfoScreen> {
       return null;
     }
 
-    final url = Uri.parse(
-      'https://pct-backend-production-e752.up.railway.app/api/property/add',
-    );
+    final url = Uri.parse(ApiConstants.addProperty);
 
     try {
       log("Sending property data to backend:\n${jsonEncode(propertyData)}");

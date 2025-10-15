@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/setPasswordSuccessfuly_scren.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 
 class tenentSetPasswordScreen extends StatefulWidget {
   final String userName; // pass email or mobile from previous step
@@ -33,8 +34,8 @@ class _SetPasswordScreenState extends State<tenentSetPasswordScreen> {
 
     setState(() => _isLoading = true);
 
-    try {
-      final url = Uri.parse("https://pct-backend-production-e752.up.railway.app/api/tenent/change-password");
+    try { 
+      final url = Uri.parse(ApiConstants.tenantChangePassword);
       log(" Sending request to: $url");
 
       final body = {

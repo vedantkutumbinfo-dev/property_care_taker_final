@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 
 
 class AppartmentDetailsScreen extends StatefulWidget {
@@ -35,10 +36,10 @@ class _AppartmentDetailsScreenState extends State<AppartmentDetailsScreen> {
       throw Exception("Property ID cannot be empty");
     }
 
+    final url = Uri.parse("${ApiConstants.fetchPropertyById}?id=$id");
+
     final response = await http.get(
-      Uri.parse(
-        "https://pct-backend-production-e752.up.railway.app/api/property/fetch?id=$id",
-      ),
+      url,
       headers: {
         'Content-Type': 'application/json',
         'x-access-token': token,

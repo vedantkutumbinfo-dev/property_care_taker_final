@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/BankScreens/addBankForm.dart';
 import 'package:property_care_taker/Dashboard/BankScreens/bankDetails_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SettlementBankAccountScreen extends StatefulWidget {
@@ -46,14 +47,13 @@ class _SettlementBankAccountScreenState
     return;
   }
 
-  final String fetchUrl =
-      "https://pct-backend-production-e752.up.railway.app/api/bank/fetch-all";
+  final url = Uri.parse(ApiConstants.fetchAllBank);
 
   try {
     log("Fetching bank accounts for userId: $userId");
 
     final response = await http.post(
-      Uri.parse(fetchUrl),
+      url,
       headers: {
         "Content-Type": "application/json",
         "Authorization": "Bearer $token",

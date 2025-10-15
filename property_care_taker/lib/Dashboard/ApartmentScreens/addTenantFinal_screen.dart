@@ -6,6 +6,7 @@ import 'package:property_care_taker/Dashboard/dashboard.dart';
 import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,10 +50,10 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
         return;
       }
 
+      final url = Uri.parse("${ApiConstants.fetchBrokerTenantProperty}?tenentId=${widget.tenantId}");
+      
       final response = await http.get(
-        Uri.parse(
-          "https://pct-backend-production-e752.up.railway.app/api/broker/fetch-broker-tenent-property?tenentId=${widget.tenantId}",
-        ),
+         url,
         headers: {
           "Content-Type": "application/json",
           "x-access-token": token,
@@ -105,11 +106,11 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
           token: '',
         );
       } else {
-        log("❌ Failed: ${responseData['message']}");
+        log(" Failed: ${responseData['message']}");
         setState(() => isLoading = false);
       }
     } catch (e) {
-      log("❌ Exception: $e");
+      log(" Exception: $e");
       setState(() => isLoading = false);
     }
   }
@@ -118,13 +119,13 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
     try {
       final token = await UserPreferences.getToken();
       final propertyId = widget.propertyId;
-      final url = "https://pct-backend-production-e752.up.railway.app/api/property/fetch?id=$propertyId";
+      final url = Uri.parse("${ApiConstants.fetchPropertyById}?id=$propertyId");
       
       log("$propertyId");
       log("📡 Fetching property details from: $url");
       
       final response = await http.get(
-        Uri.parse(url),
+        url,
         headers: {
           "Content-Type": "application/json",
           "x-access-token": token ?? "",
@@ -133,14 +134,14 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
       log("Property API Response: ${response.body}");
       final data = jsonDecode(response.body);
       if (response.statusCode == 200 && data['success'] == true) {
-        log("✅ Property Details: ${data['data']}");
+        log("Property Details: ${data['data']}");
         return data['data'];
       } else {
-        log("❌ Failed to fetch property: ${data['message']}");
+        log(" Failed to fetch property: ${data['message']}");
         return null;
       }
     } catch (e) {
-      log("❌ Error fetching property details: $e");
+      log(" Error fetching property details: $e");
       return null;
     }
   }

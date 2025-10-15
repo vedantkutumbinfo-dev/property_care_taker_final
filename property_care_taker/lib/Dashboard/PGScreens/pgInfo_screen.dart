@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/PGScreens/pgSuccessful_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PGInfoScreen extends StatefulWidget {
@@ -47,7 +48,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
     super.dispose();
   }
 
-  Future<void> addPropertyIdToPrefs(String propertyId) async {
+  Future<void> addPGIdToPrefs(String propertyId) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> propertyIds = prefs.getStringList('propertyIds') ?? [];
 
@@ -70,9 +71,8 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
       return null;
     }
 
-    final url = Uri.parse(
-      'https://pct-backend-production-e752.up.railway.app/api/pg/add',
-    );
+    final url = Uri.parse(ApiConstants.addPG);
+
 
     try {
       log("Sending PG data: $PGData");
@@ -306,7 +306,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
                             'mobileNumber': mobileController.text,
                             'altMoNo': alternateController.text,
                             'ownerAddress': ownerAddressController.text,
-                            'details': [
+                            'flats': [
                               {
                                 'flatNumber':
                                     int.tryParse(flatNumberController.text) ??
@@ -341,7 +341,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
                             final prefs = await SharedPreferences.getInstance();
                             prefs.setString('propertyId', savedProperty['_id']);
 
-                            await addPropertyIdToPrefs(savedProperty['_id']);
+                            await addPGIdToPrefs(savedProperty['_id']);
 
                             final normalizedData = <String, String>{
                               'id': savedProperty['_id']?.toString() ?? '',

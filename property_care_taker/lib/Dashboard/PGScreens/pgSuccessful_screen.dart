@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/pgDetails_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class PGSuccessScreen extends StatelessWidget {

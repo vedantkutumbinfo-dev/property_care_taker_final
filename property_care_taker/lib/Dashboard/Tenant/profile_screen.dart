@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/editProfile_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class TenantProfileScreen extends StatefulWidget {
@@ -53,9 +54,7 @@ class _TenantProfileScreenState extends State<TenantProfileScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse(
-          "https://pct-backend-production-e752.up.railway.app/api/broker/tenent-docs",
-        ), // same route that calls editTenent
+          Uri.parse(ApiConstants.tenantDocs),
         headers: {
           'Content-Type': 'application/json',
           'x-access-token': token ?? '',
@@ -117,9 +116,7 @@ class _TenantProfileScreenState extends State<TenantProfileScreen> {
     String token,
   ) async {
     final response = await http.get(
-      Uri.parse(
-        "https://pct-backend-production-e752.up.railway.app/api/tenent/profile?id=$tenantId",
-      ),
+        Uri.parse("${ApiConstants.tenantProfile}?id=$tenantId"),
       headers: {
         "Content-Type": "application/json", 
         "x-access-token": token},

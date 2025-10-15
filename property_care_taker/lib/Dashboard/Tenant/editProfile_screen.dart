@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class EditProfilePage extends StatefulWidget {
@@ -58,8 +59,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) async {
     final response = await http.get(
-      Uri.parse(
-          "https://pct-backend-production-e752.up.railway.app/api/tenent/profile?id=$tenantId"),
+         Uri.parse("${ApiConstants.tenantProfile}?id=$tenantId"),
       headers: {
         "Content-Type": "application/json", 
         "x-access-token": token},
@@ -77,46 +77,47 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<void> _loadTenantData() async {
-    setState(() => isLoading = true);
-    final token = await UserPreferences.getToken();
+  setState(() => isLoading = true);
 
-    if (token == null || widget.tenantId.isEmpty) {
-      log("Token or tenantId missing");
-      setState(() => isLoading = false);
-      return;
-    }
-
-    try {
-      final tenantDataFromApi = await fetchTenantProfile(widget.tenantId, token);
-      const String baseUrl = "https://pct-backend-production-e752.up.railway.app";
-
-setState(() {
-  final profileImage = tenantDataFromApi['profileImage'];
-  if (profileImage != null && profileImage.isNotEmpty) {
-    // If profileImage already starts with http, use as is
-    if (profileImage.startsWith("http")) {
-      profileImageUrl = profileImage;
-    } else {
-      // Otherwise, append base URL
-      profileImageUrl = "$baseUrl$profileImage";
-    }
-  } else {
-    profileImageUrl = null;
+  final token = await UserPreferences.getToken();
+  if (token == null || widget.tenantId.isEmpty) {
+    log("Token or tenantId missing");
+    setState(() => isLoading = false);
+    return;
   }
 
-  _nameController.text = tenantDataFromApi['name'] ?? '';
-  _emailController.text = tenantDataFromApi['email'] ?? '';
-  _mobileController.text = tenantDataFromApi['mobileNumber'] ?? '';
-  _altMobileController.text = tenantDataFromApi['altMobileNumber'] ?? '';
-  gender = tenantDataFromApi['gender'] ?? 'Male';
-});
+  try {
+    // Fetch tenant data
+    final tenantDataFromApi = await fetchTenantProfile(widget.tenantId, token);
 
-    } catch (e) {
-      log("Error fetching tenant profile: $e");
-    } finally {
-      setState(() => isLoading = false);
-    }
+    setState(() {
+      final profileImage = tenantDataFromApi['profileImage'];
+      
+      // Construct full image URL if needed
+      if (profileImage != null && profileImage.isNotEmpty) {
+        profileImageUrl = profileImage.startsWith("http")
+            ? profileImage
+            : "${ApiConstants.baseUrl}$profileImage";
+      } else {
+        profileImageUrl = null;
+      }
+
+      // Populate controllers
+      _nameController.text = tenantDataFromApi['name'] ?? '';
+      _emailController.text = tenantDataFromApi['email'] ?? '';
+      _mobileController.text = tenantDataFromApi['mobileNumber'] ?? '';
+      _altMobileController.text = tenantDataFromApi['altMobileNumber'] ?? '';
+      gender = tenantDataFromApi['gender'] ?? 'Male';
+    });
+  } catch (e) {
+    log("Error fetching tenant profile: $e");
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Failed to load tenant profile: $e")),
+    );
+  } finally {
+    setState(() => isLoading = false);
   }
+}
 
   Future<void> _editTenant() async {
   if (widget.tenantId.isEmpty) return;
@@ -149,9 +150,7 @@ setState(() {
 
 
       final response = await http.put(
-        Uri.parse(
-          "https://pct-backend-production-e752.up.railway.app/api/tenent/edit-profile",
-        ),
+        Uri.parse(ApiConstants.tenantEditProfile),
         headers: {
         "Content-Type": "application/json",
         "x-access-token": token,

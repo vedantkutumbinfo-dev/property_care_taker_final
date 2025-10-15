@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/settingPasswordSuccessful_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -17,8 +18,7 @@ class _SettingScreenState extends State<SettingScreen> {
   final TextEditingController _newPasswordController = TextEditingController();
   final TextEditingController _reEnterPasswordController = TextEditingController();
 
-  final String changePasswordUrl =
-      "https://pct-backend-production-e752.up.railway.app/api/broker/change-password";
+  
 
   bool isLoading = false;
 
@@ -63,9 +63,9 @@ class _SettingScreenState extends State<SettingScreen> {
       }
 
       log('Token: $token');
-
+      final url = Uri.parse(ApiConstants.brokerChangePassword);
       final response = await http.put(
-        Uri.parse(changePasswordUrl),
+        url,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

@@ -6,8 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/help_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/ledger_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/profile_screen.dart';
-import 'package:property_care_taker/Dashboard/Tenant/setting_screen.dart';
+import 'package:property_care_taker/Dashboard/Tenant/tenantSetting_screen.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,7 +59,7 @@ Future<void> _loadTenantData() async {
 
 Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) async {
   final response = await http.get(
-    Uri.parse("https://pct-backend-production-e752.up.railway.app/api/tenent/profile?id=$tenantId"),
+    Uri.parse("${ApiConstants.tenantProfile}?id=$tenantId"),
     headers: {
       "Content-Type": "application/json",
       'x-access-token': token,
@@ -374,7 +375,7 @@ Future<Map<String, dynamic>> fetchTenantProfile(String tenantId, String token) a
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const SettingScreenTenant(),
+                    builder: (_) => const TenantSettingScreenTenant(),
                   ),
                 );
               },

@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/otp_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 
 class tenentForgotPasswordScreen extends StatefulWidget {
   const tenentForgotPasswordScreen({super.key});
@@ -13,52 +15,52 @@ class tenentForgotPasswordScreen extends StatefulWidget {
 class _tenentForgotPasswordScreenState extends State<tenentForgotPasswordScreen> {
   final TextEditingController _mobileController = TextEditingController();
 
-  Future<void> _sendOtp() async {
-    final String mobile = _mobileController.text.trim();
+  bool isLoading = false;
 
-    if (mobile.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter your mobile number")),
-      );
-      return;
-    }
-
-    final Uri url = Uri.parse("https://pct-backend-production-e752.up.railway.app/api/tenent/forgot-password");
-
-
-    try {
-      final response = await http.post(
-        url,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "userName": mobile, 
-        }),
-      );
-
-      final responseData = json.decode(response.body);
-      if (response.statusCode == 200 && responseData['success']) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("OTP sent successfully")),
-        );
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => tenentOTPScreen(mobileNumber: mobile,),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(responseData['message'] ?? 'Failed to send OTP')),
-        );
-      }
-    } catch (e) {
-      print("Error: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error sending OTP')),
-      );
-    }
+Future<void> _sendOtp() async {
+  final String mobile = _mobileController.text.trim();
+  if (mobile.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Please enter your mobile number")),
+    );
+    return;
   }
+
+  setState(() => isLoading = true);
+
+  try {
+    final response = await http.post(
+      Uri.parse(ApiConstants.forgotPassword),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"userName": mobile}),
+    );
+
+    final responseData = json.decode(response.body);
+    if (response.statusCode == 200 && responseData['success'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("OTP sent successfully")),
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => tenentOTPScreen(mobileNumber: mobile),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(responseData['message'] ?? 'Failed to send OTP')),
+      );
+    }
+  } catch (e) {
+    log("Error sending OTP: $e");
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Error sending OTP')),
+    );
+  } finally {
+    setState(() => isLoading = false);
+  }
+}
+
 
   @override
   Widget build(BuildContext context) {

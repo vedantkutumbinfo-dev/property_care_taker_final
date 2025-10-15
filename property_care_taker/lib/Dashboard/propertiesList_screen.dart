@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,7 +33,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
     }
 
     final response = await http.post(
-      Uri.parse('https://pct-backend-production-e752.up.railway.app/api/property/add'),
+       Uri.parse(ApiConstants.addProperty),
       headers: {
         'Authorization': 'Bearer $token',
         'Content-Type': 'application/json',
@@ -64,7 +65,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("https://pct-backend-production-e752.up.railway.app/api/property/fetch-all"),
+        Uri.parse(ApiConstants.fetchAllProperties),
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer $token",

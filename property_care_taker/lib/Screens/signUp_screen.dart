@@ -5,6 +5,9 @@ import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/registrationSuccessful_screen.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
+
+
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -28,10 +31,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
 
 
-  final String brokerURL =
-      'https://pct-backend-production-e752.up.railway.app/api/broker/register';
-  final String tenantURL =
-      'https://pct-backend-production-e752.up.railway.app/api/tenent/register';
+  // final String brokerURL =
+  //     'https://pct-backend-production-e752.up.railway.app/api/broker/register';
+  // final String tenantURL =
+  //     'https://pct-backend-production-e752.up.railway.app/api/tenent/register';
 
   Future<void> registerUser() async {
     // For Broker: check password match
@@ -43,7 +46,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
-    final url = selectedTab == 0 ? brokerURL : tenantURL;
+    // Centralized URLs
+    final url = selectedTab == 0 ? ApiConstants.brokerRegister : ApiConstants.tenantRegister;
+
 
     // Build body depending on type
     final Map<String, dynamic> body = selectedTab == 0
@@ -68,8 +73,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       log("Sending POST request to: $url");
       log("Request body: ${jsonEncode(body)}");
 
-      final response = await http
-          .post(
+      final response = await http.post(
             Uri.parse(url),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(body),

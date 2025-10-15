@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:provider/provider.dart';
 
 class HouseDetailsScreen extends StatefulWidget {
@@ -21,27 +22,26 @@ class HouseDetailsScreen extends StatefulWidget {
 
 class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
 
-  Map<String, dynamic>? propertyDetails;
+  Map<String, dynamic>? houseDetails;
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    fetchProperty();
+    fetchHouse();
   }
-  /// Fetch property by ID
-  Future<Map<String, dynamic>> fetchPropertyById(String id, String token) async {
-    log("Fetching property details for ID: $id");
+  /// Fetch house by ID
+  Future<Map<String, dynamic>> fetchhouseById(String id, String token) async {
+    log("Fetching house details for ID: $id");
     log("Token being used: $token");
 
     if (id.isEmpty) {
-      throw Exception("Property ID cannot be empty");
+      throw Exception("house ID cannot be empty");
     }
+    final url = Uri.parse("${ApiConstants.fetchHouseById}?id=$id");
 
     final response = await http.get(
-      Uri.parse(
-        "https://pct-backend-production-e752.up.railway.app/api/house/fetch?id=$id",
-      ),
+      url,
       headers: {
         'Content-Type': 'application/json',
         'x-access-token': token,
@@ -56,74 +56,63 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
       if (body['success'] == true && body['data'] != null) {
         return body['data'];
       } else {
-        throw Exception("Property not found");
+        throw Exception("house not found");
       }
     } else {
-      throw Exception("Failed to load property");
+      throw Exception("Failed to load house");
     }
   }
 
-  // IN THIS METHOD 'fetchPropertyById' METHOD IS ADDED   
-  Future<void> fetchProperty() async {
-  try {
-    log("Fetching property details for ID(in AppDetailsScreen): ${widget.propertyId}");
-    
-    final property = await fetchPropertyById(widget.propertyId, widget.token);
+  // IN THIS METHOD 'fetchhouseById' METHOD IS ADDED   
+  Future<void> fetchHouse() async {
+    try {
+      log("Fetching house details for ID: ${widget.propertyId}");
 
-    log("Raw property response: $property");
+      final house = await fetchhouseById(widget.propertyId, widget.token);
 
-    if (property != null) {
-      final normalizedData = <String, String>{
-        'id': property['_id']?.toString() ?? '',
-        'name': property['name']?.toString() ?? '',
-        'address':
-            '${property['propertyAddress1'] ?? ''} ${property['propertyAddress2'] ?? ''}',
-        'ownerName': property['ownerName']?.toString() ?? '',
-        'email': property['email']?.toString() ?? '',
-        'mobile': property['mobileNumber']?.toString() ?? '',
-        'alternateMobile': property['altMoNo']?.toString() ?? '',
-        'ownerAddress': property['ownerAddress']?.toString() ?? '',
-        'wing': '',
-        'flatNumber': '',
-        'flatType': '',
-      };
+      log("Raw house response: $house");
 
-      if (property['details'] != null &&
-    property['details'] is List &&
-    property['details'].isNotEmpty) {
-  final detail = property['details'][0];
+      if (house != null) {
+        // Normalize data for UI
+        final normalizedData = <String, String>{
+          'id': house['_id']?.toString() ?? '',
+          'name': house['name']?.toString() ?? '',
+          'address':
+              '${house['houseAddress1'] ?? ''} ${house['houseAddress2'] ?? ''}',
+          'ownerName': house['ownerName']?.toString() ?? '',
+          'email': house['email']?.toString() ?? '',
+          'mobile': house['mobileNumber']?.toString() ?? '',
+          'alternateMobile': house['altMoNo']?.toString() ?? '',
+          'ownerAddress': house['ownerAddress']?.toString() ?? '',
+          'wing': '', // Not in your backend
+          'flatNumber': '',
+          'flatType': '',
+        };
 
-  normalizedData['wing'] = detail['wing']?.toString() ?? '';
+        // Fetch first flat directly from house['flats']
+        if (house['flats'] != null &&
+            house['flats'] is List &&
+            house['flats'].isNotEmpty) {
+          final flat = house['flats'][0];
+          normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
+          normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
+        }
 
-  if (detail['flats'] != null &&
-      detail['flats'] is List &&
-      detail['flats'].isNotEmpty) {
-    final flat = detail['flats'][0];
-    normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
-    normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
-    normalizedData['ownerName'] = flat['ownerName']?.toString() ?? '';
-    normalizedData['email'] = flat['email']?.toString() ?? '';
-    normalizedData['mobile'] = flat['mobileNumber']?.toString() ?? '';
-    normalizedData['alternateMobile'] = flat['altMoNo']?.toString() ?? '';
-    normalizedData['ownerAddress'] = flat['ownerAddress']?.toString() ?? '';
-  }
-}
+        setState(() {
+          houseDetails = normalizedData;
+          isLoading = false;
+        });
 
-
-      setState(() {
-        propertyDetails = normalizedData;
-        isLoading = false;
-      });
-
-      log("Property normalized: $normalizedData");
-    } else {
+        log("House normalized: $normalizedData");
+      } else {
+        setState(() => isLoading = false);
+      }
+    } catch (e) {
+      log("Error fetching house: $e");
       setState(() => isLoading = false);
     }
-  } catch (e) {
-    log("Error fetching property: $e");
-    setState(() => isLoading = false);
   }
-}
+
 
   Widget buildDetailRow(String label, String? value) {
     return Padding(
@@ -221,7 +210,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
 
                           // Title (centered)
                           Text(
-                            propertyDetails?['name'] ?? 'Property',
+                            houseDetails?['name'] ?? 'house',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               fontSize: 16,
@@ -277,11 +266,11 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
                 ),
               ),
           
-              buildDetailRow("Name", propertyDetails?['name']),
-              buildDetailRow("Wing", propertyDetails?['wing']),
-              buildDetailRow("Type of Flat", propertyDetails?['flatType']),
-              buildDetailRow("Flat Number", propertyDetails?['flatNumber']),
-              buildDetailRow("Address", propertyDetails?['address']),
+              buildDetailRow("Name", houseDetails?['name']),
+              buildDetailRow("Wing", houseDetails?['wing']),
+              buildDetailRow("Type of Flat", houseDetails?['flatType']),
+              buildDetailRow("Flat Number", houseDetails?['flatNumber']),
+              buildDetailRow("Address", houseDetails?['address']),
           
               const SizedBox(height: 20),
           
@@ -302,11 +291,11 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
                 ),
               ),
           
-              buildDetailRow("Name", propertyDetails?['ownerName']),
-              buildDetailRow("Mobile Number", propertyDetails?['mobile']),
-              buildDetailRow("Alternate Number", propertyDetails?['alternateMobile']),
-              buildDetailRow("Email Id", propertyDetails?['email']),
-              buildDetailRow("Address", propertyDetails?['ownerAddress']),
+              buildDetailRow("Name", houseDetails?['ownerName']),
+              buildDetailRow("Mobile Number", houseDetails?['mobile']),
+              buildDetailRow("Alternate Number", houseDetails?['alternateMobile']),
+              buildDetailRow("Email Id", houseDetails?['email']),
+              buildDetailRow("Address", houseDetails?['ownerAddress']),
           
               const SizedBox(height: 30),
               const SizedBox(height: 45),

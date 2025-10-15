@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/otp_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
+
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -23,7 +25,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    final Uri url = Uri.parse("https://pct-backend-production-e752.up.railway.app/api/broker/forgot-password");
+  final Uri url = Uri.parse(ApiConstants.brokerForgotPassword);
 
 
     try {

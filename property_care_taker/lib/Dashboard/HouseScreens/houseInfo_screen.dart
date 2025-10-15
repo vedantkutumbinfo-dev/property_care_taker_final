@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/HouseScreens/houseSuccessful_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,9 +70,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
       return null;
     }
 
-    final url = Uri.parse(
-      'https://pct-backend-production-e752.up.railway.app/api/house/add',
-    );
+    final url = Uri.parse(ApiConstants.addHouse);
 
     try {
       log("Sending house data: $houseData");
@@ -302,7 +301,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                             'mobileNumber': mobileController.text,
                             'altMoNo': alternateController.text,
                             'ownerAddress': ownerAddressController.text,
-                            'details': [
+                            'flats': [
                               {
                                 'wing': wingController.text,
                                 'flatNumber': houseController.text,
@@ -332,10 +331,10 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                                   '${savedProperty['propertyAddress1'] ?? ''} ${savedProperty['propertyAddress2'] ?? ''}',
                             };
 
-                            if (savedProperty['details'] != null &&
-                                savedProperty['details'] is List &&
-                                savedProperty['details'].isNotEmpty) {
-                              final detail = savedProperty['details'][0];
+                            if (savedProperty['flats'] != null &&
+                                savedProperty['flats'] is List &&
+                                savedProperty['flats'].isNotEmpty) {
+                              final detail = savedProperty['flats'][0];
                               if (detail['flats'] != null &&
                                   detail['flats'].isNotEmpty) {
                                 final flat = detail['flats'][0];

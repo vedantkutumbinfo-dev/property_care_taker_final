@@ -7,6 +7,7 @@ import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
 import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Screens/forgetPassword.dart';
 import 'package:property_care_taker/Screens/signUp_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,48 +27,39 @@ class _SignInScreenState extends State<SignInScreen> {
   bool rememberMe = false;
   UserType selectedUserType = UserType.broker; // default to Broker
 
-  // Dynamic URLs for forgot-password flow
+  // --- Helper methods to get proper API URLs from constants ---
+
   String getForgotPasswordUrl() {
-    final url =
-        selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/forgot-password'
-            : 'https://pct-backend-production-e752.up.railway.app/api/broker/forgot-password';
+    final url = selectedUserType == UserType.tenant
+        ? ApiConstants.tenantForgotPassword
+        : ApiConstants.brokerForgotPassword;
     log("ForgotPassword URL: $url");
     return url;
   }
 
   String getVerifyOtpUrl() {
-    final url =
-        selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/verify-otp'
-            : 'https://pct-backend-production-e752.up.railway.app/api/broker/verify-otp';
+    final url = selectedUserType == UserType.tenant
+        ? ApiConstants.tenantVerifyOtp
+        : ApiConstants.brokerVerifyOtp;
     log("VerifyOtp URL: $url");
     return url;
   }
 
   String getChangePasswordUrl() {
-    final url =
-        selectedUserType == UserType.tenant
-            ? 'https://pct-backend-production-e752.up.railway.app/api/tenent/change-password'
-            : 'https://pct-backend-production-e752.up.railway.app/api/broker/change-password';
+    final url = selectedUserType == UserType.tenant
+        ? ApiConstants.tenantChangePassword
+        : ApiConstants.brokerChangePassword;
     log("ChangePassword URL: $url");
     return url;
   }
 
   // Login function
   Future<void> loginUser() async {
-    final String backendUrl =
-        selectedUserType == UserType.broker
-            ? 'https://pct-backend-production-e752.up.railway.app/api/broker/login'
-            : 'https://pct-backend-production-e752.up.railway.app/api/tenent/login';
+    final String backendUrl = selectedUserType == UserType.broker ? ApiConstants.brokerLogin : ApiConstants.tenantLogin;
 
-    log(
-      "Selected tab: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
-    );
+    log("Selected tab: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",);
     log("Backend URL: $backendUrl");
-    log(
-      "Sending login request with userName: ${userNameController.text.trim()}",
-    );
+    log("Sending login request with userName: ${userNameController.text.trim()}",);
 
     try {
       final response = await http.post(

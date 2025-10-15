@@ -9,7 +9,7 @@ import 'Screens/splash_screen.dart';
 void main() {
   runApp( ChangeNotifierProvider(
       create: (_) => PropertyProvider(),
-      child: const MyApp(),
+      child: const MyApp(), 
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/otpSuccess_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 //import 'package:property_care_taker/Screens/setPassword_screen.dart';
 
 class tenentOTPScreen extends StatefulWidget {
@@ -34,7 +35,7 @@ class _OTPInputState extends State<tenentOTPScreen> {
 
   try {
     final response = await http.post(
-      Uri.parse("https://pct-backend-production-3ff6.up.railway.app/api/tenent/verify-otp"),
+      Uri.parse(ApiConstants.tenantVerifyOtp),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
         "userName": widget.mobileNumber,

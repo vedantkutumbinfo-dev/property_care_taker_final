@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/tenentSuccess_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TenantDocumentsScreen extends StatefulWidget {
@@ -223,8 +224,9 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
 
     log("Sending Payload: ${jsonEncode(requestBody)}");
 
+    final url = Uri.parse(ApiConstants.tenantDocs);
     final response = await http.post(
-      Uri.parse('https://pct-backend-production-e752.up.railway.app/api/broker/tenent-docs'),
+      url,
       headers: {
         'Content-Type': 'application/json',
         'x-access-token': token,

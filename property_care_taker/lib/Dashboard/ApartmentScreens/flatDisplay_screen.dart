@@ -3,8 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
-//import 'package:property_care_taker/Dashboard/ApartmentScreens/tenentDetailsLedger_screen.dart';
-//import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
+import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApartmentFlatDisplayListScreen extends StatefulWidget {
@@ -58,10 +57,11 @@ class _ApartmentFlatDisplayListScreenState
       log("Token used for request: $token");
       log("Fetching flats for property ID: ${widget.propertyId}");
 
+      final url = Uri.parse("${ApiConstants.fetchPropertyById}?id=${widget.propertyId}");
+
+
       final res = await http.get(
-        Uri.parse(
-          'https://pct-backend-production-e752.up.railway.app/api/property/fetch?id=${widget.propertyId}',
-        ),
+        url,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGBedDetails_screen.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGFlatDisplay.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/pgBedDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/pgFlatDisplay.dart';
 import 'package:property_care_taker/Dashboard/PGScreens/addTenent_screen.dart';
 
 class PGRoomDetailsScreen extends StatelessWidget {
