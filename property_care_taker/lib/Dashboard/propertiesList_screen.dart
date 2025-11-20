@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
+import 'package:property_care_taker/Dashboard/HouseScreens/houseFlatDisplayList_screen.dart';
+import 'package:property_care_taker/Dashboard/PGScreens/pgFlatDisplay_screen.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
 import 'package:property_care_taker/Providers/property_provider.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
@@ -297,24 +299,26 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
                                     ),
                                   ),
                                 );
-                              } else if (type == 'pg') {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (_) => PGDetailsScreen(
-                                //       PGData: item
-                                //       ),
-                                //   ),
-                                // );
-                              } else if (type == 'house') {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (_) => HouseDetailsScreen(
-                                //       propertyId: item['id'] ?? '',
-                                //       propertyName: item['name'] ?? '', token: '',),
-                                //   ),
-                                // );
+                              }else if (type == 'house') {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => HouseFlatDisplayListScreen(
+                                      propertyId: item['id'] ?? '',
+                                      houseName: item['name'] ?? '',
+                                  ),
+                                ),
+                                );
+                              }else if (type == 'pg') {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => PGFlatDisplayListScreen(
+                                      propertyId: item['id'] ?? '',
+                                      pgName: item['name'] ?? '',
+                                      ),
+                                  ),
+                                );
                               }
                             },
                             child: Container(

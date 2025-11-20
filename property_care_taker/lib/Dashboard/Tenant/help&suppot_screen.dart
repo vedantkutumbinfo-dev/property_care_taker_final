@@ -220,7 +220,7 @@ body: Column(
   }
 
   Widget _buildTextField(String value, {bool showIcon = false}) {
-    TextEditingController _controller = TextEditingController(text: value);
+    TextEditingController controller = TextEditingController(text: value);
     bool isEditing = false; // track if the field is editable
 
     return StatefulBuilder(
@@ -234,7 +234,7 @@ body: Column(
             children: [
               Expanded(
                 child: TextField(
-                  controller: _controller,
+                  controller: controller,
                   readOnly: !isEditing,
                   decoration: const InputDecoration(border: InputBorder.none),
                 ),

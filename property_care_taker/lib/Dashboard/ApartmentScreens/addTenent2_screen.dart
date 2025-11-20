@@ -182,8 +182,9 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
       // Determine mime type based on extension
       String mimeType = "image/jpeg"; // default fallback
       final ext = path.split('.').last.toLowerCase();
-      if (ext == 'png') mimeType = 'image/png';
-      else if (ext == 'jpg' || ext == 'jpeg') mimeType = 'image/jpeg';
+      if (ext == 'png') {
+        mimeType = 'image/png';
+      } else if (ext == 'jpg' || ext == 'jpeg') mimeType = 'image/jpeg';
       else if (ext == 'pdf') mimeType = 'application/pdf';
       // Add other mime types if needed
 

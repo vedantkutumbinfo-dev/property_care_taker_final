@@ -111,7 +111,8 @@ class PGSuccessScreen extends StatelessWidget {
                                   builder:
                                   (context) => PGDetailsScreen(
                                     propertyId: pgData['id']!,
-                                    token: token,),
+                                    token : token,
+                                    ),
                                   ),
                                   );
                     },

@@ -1,19 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/pgBedDetails_screen.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/pgFlatDisplay.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/addTenent_screen.dart';
 
-class PGRoomDetailsScreen extends StatelessWidget {
-  const PGRoomDetailsScreen({super.key});
+class PGRoomDetailsScreen extends StatefulWidget {
+  final String flatId;
+  final int roomNumber;
+  final int flatNumber;
+  final String pgName;
+  final List<dynamic> rooms;
 
-  final List<Map<String, dynamic>> beds = const [
-    {"bed": "Bed 1", "names": ["Ashish"], "color": Color.fromRGBO(141, 141, 141, 1)},
-    {"bed": "Bed 2", "names": [], "color": Colors.green},
-    {"bed": "Bed 3", "names": ["Shyam", "Akash"], "color": Color.fromRGBO(239, 116, 60, 1)},
-    {"bed": "Bed 4", "names": ["Arjun"], "color": Color.fromRGBO(141, 141, 141, 1)},
-    {"bed": "Bed 5", "names": [], "color": Colors.green},
-    {"bed": "Bed 6", "names": ["Ranjeet", "Akash"], "color": Color.fromRGBO(239, 116, 60, 1)},
-  ];
+  const PGRoomDetailsScreen({
+    super.key,
+    required this.flatId,
+    required this.roomNumber,
+    required this.flatNumber,
+    required this.pgName,
+    required this.rooms,
+  });
+
+  @override
+  State<PGRoomDetailsScreen> createState() => _PGRoomDetailsScreenState();
+}
+
+class _PGRoomDetailsScreenState extends State<PGRoomDetailsScreen> {
+  List<dynamic> beds = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    beds = widget.rooms;
+    isLoading = false;
+  }
+
+  Future<void> fetchBeds() async {
+    try {
+      // Assuming you already have the full flat data in previous API response
+      // Extract only the beds of required room here
+
+      final roomData = ModalRoute.of(context)!.settings.arguments as Map;
+
+      setState(() {
+        beds = roomData["beds"]; // beds directly from backend
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() => isLoading = false);
+      debugPrint("Error: $e");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +70,7 @@ class PGRoomDetailsScreen extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          PgScreen(),
-                                ),
-                              );
+                              Navigator.pop(context);
                             },
                             child: const Icon(
                               Icons.arrow_back,
@@ -55,8 +81,8 @@ class PGRoomDetailsScreen extends StatelessWidget {
                         ),
 
                         // Title (centered)
-                        const Text(
-                          'PG | F101 | R1',
+                        Text(
+                          "PG | ${widget.flatNumber} | R${widget.roomNumber}",
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 16,
@@ -68,16 +94,16 @@ class PGRoomDetailsScreen extends StatelessWidget {
                     ),
                   ),
             ),
-            const SizedBox(height: 23,),
+            const SizedBox(height: 23),
             // Tab-like "Room 1"
-            const Text(
-                "Room 1",
-                style: TextStyle(
-                  color: Colors.teal,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+            Text(
+              "R${widget.roomNumber}",
+              style: TextStyle(
+                color: Colors.teal,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
               ),
+            ),
             Stack(
               alignment: Alignment.center,
               children: [
@@ -92,101 +118,43 @@ class PGRoomDetailsScreen extends StatelessWidget {
 
             // Beds list
             Expanded(
-              child: ListView.builder(
-                itemCount: beds.length,
-                itemBuilder: (context, index) {
-                  final bed = beds[index];
+  child: isLoading
+      ? Center(child: CircularProgressIndicator())
+      : beds.isEmpty
+          ? const Center(child: Text("No beds found"))
+          : ListView.builder(
+              itemCount: beds.length,
+              itemBuilder: (context, index) {
+                final bed = beds[index];
+                final status = bed["status"];
+                final showColor = status == "Available"
+                    ? Colors.green
+                    : const Color.fromRGBO(141, 141, 141, 1);
 
-                  return GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                                context,
-                        MaterialPageRoute(
-                          builder: (context) => PGBedDetailsScreen(),
-                        ),
-                      );
-                    },
-                    child: Column(
-                      children: [
-                        ListTile(
-                          leading: Container(
-                            width: 4,
-                            height: 40,
-                            color: bed["color"],
-                          ),
-                          title: Text(
-                            bed["bed"],
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(bed["names"].length, (
-                              nameIndex,
-                            ) {
-                              final name = bed["names"][nameIndex];
-                              final Color bgColor =
-                                  nameIndex == 0 &&
-                                          bed["color"] ==
-                                              const Color.fromRGBO(
-                                                239,
-                                                116,
-                                                60,
-                                                1,
-                                              )
-                                      ? const Color.fromRGBO(239, 116, 60, 1)
-                                      : nameIndex == 0 &&
-                                          bed["color"] ==
-                                              const Color.fromRGBO(
-                                                141,
-                                                141,
-                                                141,
-                                                1,
-                                              )
-                                      ? const Color.fromRGBO(141, 141, 141, 1)
-                                      : const Color.fromRGBO(22, 161, 99, 1);
-
-                              return GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => PGTenentDetailsScreen(),
-                                    ),
-                                  );
-                                },
-                                child: Container(
-                                  margin: const EdgeInsets.only(left: 6),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: bgColor,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                        Divider(height: 1, color: Colors.grey[400]),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                return ListTile(
+                  leading: Container(
+                    width: 5,
+                    height: 40,
+                    color: showColor,
+                  ),
+                  title: Text("Bed ${bed["bedNumber"]}"),
+                  onTap: () {
+                    // Navigator.push(
+                    //   context,
+                    //   MaterialPageRoute(
+                    //     builder: (context) => PGBedDetailsScreen(
+                    //       bedId: bed["_id"],
+                    //       flatId: widget.flatId,
+                    //       roomNumber: widget.roomNumber,
+                    //     ),
+                    //   ),
+                    // );
+                  },
+                );
+              },
             ),
+),
+
 
             const SizedBox(height: 30),
             // Bottom skyline (as in screenshot)

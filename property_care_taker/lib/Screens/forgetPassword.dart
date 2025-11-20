@@ -148,7 +148,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             padding: EdgeInsets.only(left: 8),
                             child: Row(
                               children: [
-                                const Text(
+                                Text(
                                   "Please Enter Your Mobile Number",
                                   style: TextStyle(
                                     fontSize: 14,

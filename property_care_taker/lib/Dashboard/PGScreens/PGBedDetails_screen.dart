@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGRoomDisplay_screen.dart';
 import 'package:property_care_taker/Dashboard/dashboard.dart';
 import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
@@ -202,13 +201,13 @@ class _PGBedDetailsScreenState extends State<PGBedDetailsScreen>
                               alignment: Alignment.centerLeft,
                               child: GestureDetector(
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => PGRoomDetailsScreen(),
-                                    ),
-                                  );
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(
+                                  //     builder:
+                                  //         (context) => PGRoomDetailsScreen(),
+                                  //   ),
+                                  // );
                                 },
                                 child: const Icon(
                                   Icons.arrow_back,

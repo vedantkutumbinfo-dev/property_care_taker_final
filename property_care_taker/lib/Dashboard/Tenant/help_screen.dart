@@ -11,7 +11,7 @@ class TenantHelpScreen extends StatefulWidget {
 }
 
 class _TenantHelpScreenState extends State<TenantHelpScreen> {
-  int _selectedIndex = 2;
+  final int _selectedIndex = 2;
 
   void _onItemTapped(int index) {
     switch (index) {

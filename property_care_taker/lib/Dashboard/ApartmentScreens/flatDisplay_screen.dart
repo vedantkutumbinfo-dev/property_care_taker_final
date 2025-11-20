@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/addFlat_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/apartmentFlatTenentDetails_screen.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,8 +58,9 @@ class _ApartmentFlatDisplayListScreenState
       log("Token used for request: $token");
       log("Fetching flats for property ID: ${widget.propertyId}");
 
-      final url = Uri.parse("${ApiConstants.fetchPropertyById}?id=${widget.propertyId}");
-
+      final url = Uri.parse(
+        "${ApiConstants.fetchPropertyById}?id=${widget.propertyId}",
+      );
 
       final res = await http.get(
         url,
@@ -79,7 +81,7 @@ class _ApartmentFlatDisplayListScreenState
       }
 
       final Map<String, dynamic> body = jsonDecode(res.body);
-      log("Decoded response body: $body");
+      // log("Decoded response body: $body");
 
       if (body['success'] != true || body['data'] == null) {
         log("API returned success=false or missing data");
@@ -89,7 +91,7 @@ class _ApartmentFlatDisplayListScreenState
 
       final List<dynamic> wings =
           body['data']['details'] as List<dynamic>? ?? [];
-      log("Wings list: $wings");
+      //log("Wings list: $wings");
 
       final List<Map<String, dynamic>> flatList = [];
       for (final wing in wings) {
@@ -104,7 +106,8 @@ class _ApartmentFlatDisplayListScreenState
             "status": f['status']?.toString() ?? '',
             "flatId": f['_id']?.toString() ?? '',
             "name": body['data']['name'] ?? '',
-            "address": "${body['data']['propertyAddress1'] ?? ''}, ${body['data']['propertyAddress2'] ?? ''}",
+            "address":
+                "${body['data']['propertyAddress1'] ?? ''}, ${body['data']['propertyAddress2'] ?? ''}",
 
             // property-level fields (attach separately if you want)
             "propertyName": body['data']['name'] ?? '',
@@ -173,7 +176,7 @@ class _ApartmentFlatDisplayListScreenState
                               alignment: Alignment.centerLeft,
                               child: GestureDetector(
                                 onTap: () => Navigator.pop(context),
-                              child: const Icon(
+                                child: const Icon(
                                   Icons.arrow_back,
                                   size: 30,
                                   color: Colors.white,
@@ -194,37 +197,75 @@ class _ApartmentFlatDisplayListScreenState
                       ),
                 ),
 
-                Padding(
+                Container(
                   padding: const EdgeInsets.all(12),
-                  child: Container(
-                    height: 45,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.grey.shade400),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.search, color: Colors.grey),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: "Search",
-                              border: InputBorder.none,
-                            ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 42,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.black, width: 1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(Icons.search, color: Colors.grey),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    hintText: "Search",
+                                    border: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        onPressed: () async {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => AppartmentAddFlatScreen(
+                                    propertyId: widget.propertyId,
+                                    propertyName: widget.propertyName,
+                                  ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2D3E50),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        child: const Text(
+                          "+ Flat",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
                 TabBar(
                   controller: _tabController,
                   labelColor: const Color(0xFF1FB198),
-                  unselectedLabelColor: Colors.grey,
+                  unselectedLabelColor: Color.fromRGBO(133, 133, 133, 1),
                   indicatorColor: const Color(0xFF1FB198),
                   tabs: tabs.map((t) => Tab(text: t)).toList(),
                 ),
@@ -236,75 +277,78 @@ class _ApartmentFlatDisplayListScreenState
                           ? const Center(child: CircularProgressIndicator())
                           : apartments.isEmpty
                           ? const Center(child: Text("No flats found"))
-                          : ListView.builder(
+                          : ListView.separated(
                             itemCount: apartments.length,
+                            separatorBuilder:
+                                (context, index) => const Divider(
+                                  color: Colors.grey, // divider color
+                                  thickness: 1, // divider thickness
+                                  height: 1, // space taken by divider
+                                ),
                             itemBuilder: (context, index) {
                               final flat = apartments[index];
                               final tenants = List<String>.from(
                                 flat["tenants"] ?? [],
                               );
 
-                              return Container(
-                                color: Colors.white,
-                                child: ListTile(
-                                  onTap: () {
-                                    log("Navigating with flatData: $flat");
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) =>
-                                                FlatTenentDetailsScreen(flatData: flat, propertyId: widget.propertyId,),
-                                      ),
-                                    );
-                                  },
-                                  title: Text(
-                                    // show wing + flat number
-                                    "${flat["wing"]} ${flat["flatNumber"]}",
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
+                              return ListTile(
+                                onTap: () {
+                                  log("Navigating with flatData: $flat");
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              ApartmentFlatTenentDetailsScreen(
+                                                flatData: flat,
+                                                propertyId: widget.propertyId,
+                                              ),
                                     ),
+                                  );
+                                },
+                                title: Text(
+                                  "${flat["wing"]} ${flat["flatNumber"]}",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
                                   ),
-                                  trailing:
-                                      tenants.isNotEmpty
-                                          ? Wrap(
-                                            spacing: 6,
-                                            children:
-                                                tenants.map((t) {
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      log("Tapped on $t");
-                                                    },
-                                                    child: Container(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color:
-                                                            Colors
-                                                                .grey
-                                                                .shade700,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              4,
-                                                            ),
-                                                      ),
-                                                      child: Text(
-                                                        t,
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 12,
+                                ),
+                                trailing:
+                                    tenants.isNotEmpty
+                                        ? Wrap(
+                                          spacing: 6,
+                                          children:
+                                              tenants.map((t) {
+                                                return GestureDetector(
+                                                  onTap: () {
+                                                    log("Tapped on $t");
+                                                  },
+                                                  child: Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 10,
+                                                          vertical: 4,
                                                         ),
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                          Colors.grey.shade700,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            4,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      t,
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 12,
                                                       ),
                                                     ),
-                                                  );
-                                                }).toList(),
-                                          )
-                                          : null,
-                                ),
+                                                  ),
+                                                );
+                                              }).toList(),
+                                        )
+                                        : null,
                               );
                             },
                           ),

@@ -8,20 +8,32 @@ import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
 
-class FlatTenentDetailsScreen extends StatefulWidget {
+class PGFlatTenentDetailsScreen extends StatefulWidget {
+  final String flatId;
+  final String flatNumber;
+  final String pgName;
+  final List<Map<String, dynamic>> rooms;
   final String propertyId;
   final Map<String, dynamic> flatData;
-  const FlatTenentDetailsScreen({super.key, required this.flatData, required this.propertyId});
+
+  const PGFlatTenentDetailsScreen({
+    super.key,
+    required this.flatData,
+    required this.propertyId,
+    required this.flatId,
+    required this.flatNumber,
+    required this.pgName,
+    required this.rooms});
 
   @override
-  State<FlatTenentDetailsScreen> createState() =>
-      _FlatTenentDetailsScreenState();
+  State<PGFlatTenentDetailsScreen> createState() =>
+      _PGFlatTenentDetailsScreenState();
 }
 
-class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
+class _PGFlatTenentDetailsScreenState extends State<PGFlatTenentDetailsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _currentIndex = 0;
+  int _currentIndex = 1;
 
   @override
   void initState() {
@@ -201,7 +213,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
 
                             // Title (centered)
                             Text(
-                              widget.flatData['name'] ?? '',
+                              widget.flatData['pgName'] ?? '',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
@@ -223,7 +235,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                     unselectedLabelColor: Colors.grey,
                     indicatorColor: const Color(0xFF1FB198),
                     tabs: const [
-                      Tab(text: "Apartment Details"),
+                      Tab(text: "Details"),
                       Tab(text: "Tenant History"),
                       Tab(text: "Ledger"),
                     ],
@@ -262,7 +274,7 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                                       context,
                                       MaterialPageRoute(
                                         builder:
-                                            (context) => AddTenantScreen( flatData:widget.flatData, propertyId: widget.propertyId, ),  // pass the flat data
+                                            (context) => AddTenantApartmentScreen( flatData:widget.flatData, propertyId: widget.propertyId, ),  // pass the flat data
                                       ),
                                     );
                                   },
@@ -296,11 +308,11 @@ class _FlatTenentDetailsScreenState extends State<FlatTenentDetailsScreen>
                               ),
                               const SizedBox(height: 14),
                           
-                              buildDetailRow("Name", 'name'),
+                              buildDetailRow("Name", 'pgName'),
                               buildDetailRow("Wing", 'wing'),
                               buildDetailRow("Type of Flat", 'flatType'),
                               buildDetailRow("Flat Number", 'flatNumber'),
-                              buildDetailRow("Address", 'address'),
+                              buildDetailRow("Address", 'pgAddress1'),
                           
                               const SizedBox(height: 14),
                           

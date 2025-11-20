@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.dart';
-import 'package:property_care_taker/Dashboard/PGScreens/PGRoomDisplay_screen.dart';
 
 class PGTenentDetailsScreen extends StatefulWidget {
   const PGTenentDetailsScreen({super.key});
@@ -105,14 +104,14 @@ class _PGTenentDetailsScreenState extends State<PGTenentDetailsScreen>
                               alignment: Alignment.centerLeft,
                               child: GestureDetector(
                                 onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>PGRoomDetailsScreen()
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(
+                                  //     builder:
+                                  //         (context) =>PGRoomDetailsScreen()
                                               
-                                    ),
-                                  );
+                                  //   ),
+                                  // );
                                 },
                                 child: const Icon(
                                   Icons.arrow_back, 
@@ -184,7 +183,7 @@ class _PGTenentDetailsScreenState extends State<PGTenentDetailsScreen>
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                  (context) => AddTenantScreen(propertyId: '', flatData: {},),
+                                  (context) => AddTenantApartmentScreen(propertyId: '', flatData: {},),
                                   ),
                                   );
                                  },

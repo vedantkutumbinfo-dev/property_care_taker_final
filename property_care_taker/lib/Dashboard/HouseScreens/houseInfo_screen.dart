@@ -371,8 +371,9 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                               ),
                             );
 
-                            if (result != null)
+                            if (result != null) {
                               Navigator.pop(context, normalizedData);
+                            }
                           } else {
                             log("Failed to save property");
                             ScaffoldMessenger.of(context).showSnackBar(

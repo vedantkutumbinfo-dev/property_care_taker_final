@@ -1,26 +1,9 @@
-// GENERIC FOR NAVBAR TAB TENENTS (DOES NOT INCLUDE THE ALLOTED AND ANALLOTED TABS WHICH IS APPLICABLE FOR DIFF TYPES OF PROPERTIES)
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Tenant Details Demo',
-      theme: ThemeData(primarySwatch: Colors.teal, fontFamily: 'Poppins'),
-      home: const TenantDetailsScreen(),
-    );
-  }
-}
-
 class TenantDetailsScreen extends StatefulWidget {
-  const TenantDetailsScreen({super.key});
+  final Map<String, dynamic>? tenant;
+
+  const TenantDetailsScreen({super.key, this.tenant});
 
   @override
   State<TenantDetailsScreen> createState() => _TenantDetailsScreenState();
@@ -29,109 +12,125 @@ class TenantDetailsScreen extends StatefulWidget {
 class _TenantDetailsScreenState extends State<TenantDetailsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-
-  // Track issue status per row (open/close)
   final Map<int, bool> _issueOpen = {};
+  final Map<int, String> _selectedStatus = {};
+  final Map<int, bool> _dropdownOpen = {};
 
-  // Example status images
   final List<String> _statusImages = [
     "assets/images/unpaidIcon.png",
     "assets/images/partialIcon.png",
     "assets/images/paidIcon.png",
   ];
 
-  // Track selected status per ledger row
-  final Map<int, String> _selectedStatus = {};
+  late Map<String, dynamic> tenantData;
 
-  // Track expanded dropdown per row
-  final Map<int, bool> _dropdownOpen = {};
-
-  Widget _buildSectionTitle(String title) {
-    return Container(
-      width: double.infinity,
-      color: const Color.fromRGBO(31, 177, 152, 1),
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 4),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontFamily: 'Poppins',
-          color: Colors.white,
-          fontWeight: FontWeight.w500,
-          fontSize: 16,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 30),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: Color.fromRGBO(119, 119, 119, 1),
-              ),
-            ),
-          ),
-          const SizedBox(
-            width: 10,
-            child: Text(
-              ":",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          const SizedBox(width: 20),
-          Expanded(
-            flex: 5,
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Helper for null-safe access
+  String getValue(String key) => tenantData[key]?.toString().trim().isNotEmpty == true
+      ? tenantData[key].toString()
+      : "-";
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
 
-    // Initialize all rows with unpaid as default
-    for (int i = 0; i < 6; i++) {
-      _selectedStatus[i] = _statusImages[0]; // unpaid.png
-      _dropdownOpen[i] = false;
-      _issueOpen[i] = true; // true = openIcon, false = closeIcon
-    }
+    tenantData = widget.tenant ?? {};
 
-    // Initialize all rows with unpaid as default
+    // Provide safe defaults if fields missing
+    tenantData = {
+      "name": tenantData["name"] ?? "Unnamed Tenant",
+      "mobile": tenantData["mobile"] ?? "-",
+      "alternate": tenantData["alternate"] ?? "-",
+      "email": tenantData["email"] ?? "-",
+      "address": tenantData["address"] ?? "-",
+      "flatName": tenantData["flatName"] ?? "-",
+      "wing": tenantData["wing"] ?? "-",
+      "flatType": tenantData["flatType"] ?? "-",
+      "flatNumber": tenantData["flatNumber"] ?? "-",
+      "flatAddress": tenantData["flatAddress"] ?? "-",
+      "rent": tenantData["rent"] ?? "-",
+      "joiningDate": tenantData["joiningDate"] ?? "-",
+      "leavingDate": tenantData["leavingDate"] ?? "-",
+      "paymentDate": tenantData["paymentDate"] ?? "-",
+      "deposit": tenantData["deposit"] ?? "-",
+      "aadhar": tenantData["aadhar"] ?? "-",
+      "idProof": tenantData["idProof"] ?? "-",
+      "addressProof": tenantData["addressProof"] ?? "-",
+      "agreement": tenantData["agreement"] ?? "-",
+    };
+
+    // Initialize states safely
     for (int i = 0; i < 6; i++) {
-      _selectedStatus[i] = _statusImages[0]; // unpaid.png
+      _selectedStatus[i] = _statusImages[0];
       _dropdownOpen[i] = false;
+      _issueOpen[i] = true;
     }
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildSectionTitle(String title) => Container(
+        width: double.infinity,
+        color: const Color(0xFF1FB198),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 6),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+      );
+
+  Widget _buildDetailRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 30),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 4,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
+                  color: Color(0xFF777777),
+                ),
+              ),
+            ),
+            const Text(":", style: TextStyle(fontSize: 14)),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: Text(
+                value.isNotEmpty ? value : "-",
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) {
+    final tenantName = getValue("name");
+
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            // App bar section
+            // ---------- AppBar ----------
             Container(
               color: const Color(0xFF00A187),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -141,19 +140,14 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                   Align(
                     alignment: Alignment.centerLeft,
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: const Icon(
-                        Icons.arrow_back,
-                        size: 30,
-                        color: Colors.white,
-                      ),
+                      onTap: () => Navigator.pop(context),
+                      child:
+                          const Icon(Icons.arrow_back, size: 28, color: Colors.white),
                     ),
                   ),
-                  const Text(
-                    'Rajat Shahu',
-                    style: TextStyle(
+                  Text(
+                    tenantName,
+                    style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -164,8 +158,8 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
               ),
             ),
 
-            // Tab bar
-            Container(
+            // ---------- Tabs ----------
+            Material(
               color: Colors.white,
               child: TabBar(
                 controller: _tabController,
@@ -180,65 +174,54 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
               ),
             ),
 
-            // Expanded TabBarView
+            // ---------- Tab Views ----------
             Expanded(
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  //---------Tenant Details---------
+                  // ========== TAB 1 ==========
                   SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 12,
-                          ),
-                          color: Colors.grey.shade200,
-                        ),
-
                         _buildSectionTitle("Tenant Details"),
-                        _buildDetailRow("Name", "Rajat Shahu"),
-                        _buildDetailRow("Mobile Number", "+91 88888 88888"),
-                        _buildDetailRow("Alternate Number", "+91 55555 55555"),
-                        _buildDetailRow("Email Id", "admin@gmail.com"),
-                        _buildDetailRow("Address", "Manewada , Nagpur"),
+                        _buildDetailRow("Name", getValue("name")),
+                        _buildDetailRow("Mobile Number", getValue("mobile")),
+                        _buildDetailRow("Alternate Number", getValue("alternate")),
+                        _buildDetailRow("Email Id", getValue("email")),
+                        _buildDetailRow("Address", getValue("address")),
 
                         _buildSectionTitle("Flat Details"),
-                        _buildDetailRow("Name", "Pawansut Apartment"),
-                        _buildDetailRow("Wing", "A"),
-                        _buildDetailRow("Type of Flat", "3 BHK"),
-                        _buildDetailRow("Flat Number", "F 203"),
-                        _buildDetailRow("Address", "Kamptee , Nagpur"),
+                        _buildDetailRow("Name", getValue("flatName")),
+                        _buildDetailRow("Wing", getValue("wing")),
+                        _buildDetailRow("Type of Flat", getValue("flatType")),
+                        _buildDetailRow("Flat Number", getValue("flatNumber")),
+                        _buildDetailRow("Address", getValue("flatAddress")),
 
                         _buildSectionTitle("Other Details"),
-                        _buildDetailRow("Monthly Rent", "Rs. 25,000"),
-                        _buildDetailRow("Joining Date", "25th Aug 2020"),
-                        _buildDetailRow("Leaving Date", "-"),
-                        _buildDetailRow("Rent Payment Date", "24th Sept 2020"),
-                        _buildDetailRow("Security Deposit", "Rs. 50,000"),
+                        _buildDetailRow("Monthly Rent", getValue("rent")),
+                        _buildDetailRow("Joining Date", getValue("joiningDate")),
+                        _buildDetailRow("Leaving Date", getValue("leavingDate")),
+                        _buildDetailRow("Rent Payment Date", getValue("paymentDate")),
+                        _buildDetailRow("Security Deposit", getValue("deposit")),
 
                         _buildSectionTitle("Document Details"),
-                        _buildDetailRow("Aadhar Number", "xxxx xxxx 2545"),
-                        _buildDetailRow("Identity Proof", ""),
-                        _buildDetailRow("Address Proof", ""),
-                        _buildDetailRow("Rent Agreement", ""),
+                        _buildDetailRow("Aadhar Number", getValue("aadhar")),
+                        _buildDetailRow("Identity Proof", getValue("idProof")),
+                        _buildDetailRow("Address Proof", getValue("addressProof")),
+                        _buildDetailRow("Rent Agreement", getValue("agreement")),
                       ],
                     ),
                   ),
 
-                  // --------- Tab 2: Tenant Issues ---------
+                  // ========== TAB 2 ==========
                   ListView.builder(
-                    padding: const EdgeInsets.only(left: 20, right: 20),
-                    itemCount: 6, // Replace with your actual issue count
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    itemCount: 6,
                     itemBuilder: (context, index) {
                       return Card(
                         elevation: 2,
-                        margin: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 6,
-                        ),
+                        margin: const EdgeInsets.symmetric(vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -248,7 +231,7 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                "I have paid for a rent this month, but did not update an account. What should I do?",
+                                "I have paid the rent but it’s not showing in the account. What should I do?",
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
                                   fontSize: 14,
@@ -260,20 +243,17 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                               Row(
                                 children: [
                                   GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _issueOpen[index] = !_issueOpen[index]!;
-                                      });
-                                    },
+                                    onTap: () => setState(() {
+                                      _issueOpen[index] = !_issueOpen[index]!;
+                                    }),
                                     child: Image.asset(
                                       _issueOpen[index]!
                                           ? "assets/images/openIcon.png"
                                           : "assets/images/closeIcon.png",
-                                      // height: 100,
-                                      // width: 100,
+                                      height: 20,
                                     ),
                                   ),
-                                  Spacer(),
+                                  const Spacer(),
                                   const Text(
                                     "21st Oct 2021",
                                     style: TextStyle(
@@ -291,10 +271,9 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                     },
                   ),
 
-                  // --------- Tab 3: Ledger ---------
+                  // ========== TAB 3 ==========
                   SingleChildScrollView(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 15),
                         const Center(
@@ -304,165 +283,63 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                               fontFamily: 'Raleway',
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
-                              color: Color.fromRGBO(239, 116, 60, 1),
+                              color: Color(0xFFEF743C),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Table header
                         Container(
-                          color: const Color.fromRGBO(54, 159, 137, 1),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 8,
-                            horizontal: 4,
-                          ),
-                          child: Row(
-                            children: const [
+                          color: const Color(0xFF369F89),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                          child: const Row(
+                            children: [
                               SizedBox(width: 20),
-                              Text(
-                                "Month",
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              Text("Month", style: TextStyle(color: Colors.white, fontSize: 12)),
                               SizedBox(width: 55),
-                              Text(
-                                "Due",
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              Text("Due", style: TextStyle(color: Colors.white, fontSize: 12)),
                               SizedBox(width: 60),
-                              Text(
-                                "Payment",
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              Text("Payment", style: TextStyle(color: Colors.white, fontSize: 12)),
                               SizedBox(width: 50),
-                              Text(
-                                "Balance",
-                                style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                ),
-                              ),
+                              Text("Balance", style: TextStyle(color: Colors.white, fontSize: 12)),
                             ],
                           ),
                         ),
-
-                        // Ledger rows
-                        ...[
-                          {
-                            "month": "Mar",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                          {
-                            "month": "Feb",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                          {
-                            "month": "Jan",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                          {
-                            "month": "Dec",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                          {
-                            "month": "Nov",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                          {
-                            "month": "Oct",
-                            "due": "20,000",
-                            "payment": "20,000",
-                            "balance": "20,000",
-                          },
-                        ].asMap().entries.map((entry) {
-                          int index = entry.key;
-                          var row = entry.value;
-
+                        ...["Mar", "Feb", "Jan", "Dec", "Nov", "Oct"]
+                            .asMap()
+                            .entries
+                            .map((entry) {
+                          final index = entry.key;
+                          final month = entry.value;
                           return Column(
                             children: [
                               Container(
                                 padding: const EdgeInsets.only(left: 30),
                                 decoration: BoxDecoration(
                                   border: Border(
-                                    bottom: BorderSide(
-                                      color: Colors.grey.shade300,
-                                    ),
+                                    bottom: BorderSide(color: Colors.grey.shade300),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
                                     Text(
-                                      row["month"]!,
+                                      month,
                                       style: const TextStyle(
                                         fontFamily: 'Poppins',
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
-                                        color: Color.fromRGBO(31, 177, 152, 1),
+                                        color: Color(0xFF1FB198),
                                       ),
                                     ),
                                     const SizedBox(width: 58),
-                                    Text(
-                                      row["due"]!,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color.fromRGBO(133, 133, 133, 1),
-                                      ),
-                                    ),
+                                    const Text("20,000", style: TextStyle(fontSize: 12)),
                                     const SizedBox(width: 58),
-                                    Text(
-                                      row["payment"]!,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color.fromRGBO(133, 133, 133, 1),
-                                      ),
-                                    ),
+                                    const Text("20,000", style: TextStyle(fontSize: 12)),
                                     const SizedBox(width: 58),
-                                    Text(
-                                      row["balance"]!,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-
-                                    // arrow to open/close dropdown
+                                    const Text("20,000", style: TextStyle(fontSize: 12)),
                                     IconButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          _dropdownOpen[index] =
-                                              !_dropdownOpen[index]!;
-                                        });
-                                      },
+                                      onPressed: () => setState(() {
+                                        _dropdownOpen[index] = !_dropdownOpen[index]!;
+                                      }),
                                       icon: Icon(
                                         _dropdownOpen[index]!
                                             ? Icons.keyboard_arrow_up
@@ -474,27 +351,19 @@ class _TenantDetailsScreenState extends State<TenantDetailsScreen>
                                   ],
                                 ),
                               ),
-
-                              // Dropdown (tap image to cycle, but don’t close dropdown)
                               if (_dropdownOpen[index]!)
                                 GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      int current = _statusImages.indexOf(
-                                        _selectedStatus[index]!,
-                                      );
-                                      int next =
-                                          (current + 1) % _statusImages.length;
-                                      _selectedStatus[index] =
-                                          _statusImages[next];
-                                    });
-                                  },
+                                  onTap: () => setState(() {
+                                    final nextIndex = (_statusImages
+                                                .indexOf(_selectedStatus[index]!) +
+                                            1) %
+                                        _statusImages.length;
+                                    _selectedStatus[index] = _statusImages[nextIndex];
+                                  }),
                                   child: Container(
                                     width: double.infinity,
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 8,
-                                      horizontal: 30,
-                                    ),
+                                        vertical: 8, horizontal: 30),
                                     child: Image.asset(
                                       _selectedStatus[index]!,
                                       height: 30,

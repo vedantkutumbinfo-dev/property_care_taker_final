@@ -9,7 +9,12 @@ class PGDetailsScreen extends StatefulWidget {
   final String propertyId;
   final String token;
 
-  const PGDetailsScreen({super.key, required this.propertyId, required this.token});
+  const PGDetailsScreen({
+    super.key, 
+    required this.propertyId,
+    required this.token,
+    //required this.token,
+    });
 
   @override
   State<PGDetailsScreen> createState() => _PGDetailsScreenState();
@@ -65,80 +70,76 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
 
       log("Raw pg response: $pg");
 
-      if (pg != null) {
-        final normalizedData = <String, String>{
-          'id': pg['_id']?.toString() ?? '',
-          'name': pg['name']?.toString() ?? '',
-          'address':
-              '${pg['pgAddress1'] ?? pg['propertyAddress1'] ?? ''} '
-              '${pg['pgAddress2'] ?? pg['propertyAddress2'] ?? ''}',
-          'ownerName': pg['ownerName']?.toString() ?? '',
-          'email': pg['email']?.toString() ?? '',
-          'mobile': pg['mobileNumber']?.toString() ?? '',
-          'alternateMobile': pg['altMoNo']?.toString() ?? '',
-          'ownerAddress': pg['ownerAddress']?.toString() ?? '',
-          'wing': '',
-          'flatNumber': '',
-          'flatType': '',
-          'roomNumber': '',
-          'bedNumber': '',
-        };
+      final normalizedData = <String, String>{
+        'id': pg['_id']?.toString() ?? '',
+        'name': pg['name']?.toString() ?? '',
+        'address':
+            '${pg['pgAddress1'] ?? pg['propertyAddress1'] ?? ''} '
+            '${pg['pgAddress2'] ?? pg['propertyAddress2'] ?? ''}',
+        'ownerName': pg['ownerName']?.toString() ?? '',
+        'email': pg['email']?.toString() ?? '',
+        'mobile': pg['mobileNumber']?.toString() ?? '',
+        'alternateMobile': pg['altMoNo']?.toString() ?? '',
+        'ownerAddress': pg['ownerAddress']?.toString() ?? '',
+        'wing': '',
+        'flatNumber': '',
+        'flatType': '',
+        'roomNumber': '',
+        'bedNumber': '',
+      };
 
-        // Handle PG/House/Apartment variations
-        if (pg['details'] != null &&
-            pg['details'] is List &&
-            pg['details'].isNotEmpty) {
-          final detail = pg['details'][0];
-          normalizedData['wing'] = detail['wing']?.toString() ?? '';
+      // Handle PG/House/Apartment variations
+      if (pg['details'] != null &&
+          pg['details'] is List &&
+          pg['details'].isNotEmpty) {
+        final detail = pg['details'][0];
+        normalizedData['wing'] = detail['wing']?.toString() ?? '';
 
-          if (detail['flats'] != null &&
-              detail['flats'] is List &&
-              detail['flats'].isNotEmpty) {
-            final flat = detail['flats'][0];
-            normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
-            normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
-            normalizedData['ownerName'] = flat['ownerName']?.toString() ?? '';
-            normalizedData['email'] = flat['email']?.toString() ?? '';
-            normalizedData['mobile'] = flat['mobileNumber']?.toString() ?? '';
-            normalizedData['alternateMobile'] = flat['altMoNo']?.toString() ?? '';
-            normalizedData['ownerAddress'] = flat['ownerAddress']?.toString() ?? '';
-          }
-        }
-
-        // For PG: handle flats → rooms → beds
-        if (pg['flats'] != null &&
-            pg['flats'] is List &&
-            pg['flats'].isNotEmpty) {
-          final flat = pg['flats'][0];
-          normalizedData['wing'] = flat['wing']?.toString() ?? '';
+        if (detail['flats'] != null &&
+            detail['flats'] is List &&
+            detail['flats'].isNotEmpty) {
+          final flat = detail['flats'][0];
           normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
           normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
+          normalizedData['ownerName'] = flat['ownerName']?.toString() ?? '';
+          normalizedData['email'] = flat['email']?.toString() ?? '';
+          normalizedData['mobile'] = flat['mobileNumber']?.toString() ?? '';
+          normalizedData['alternateMobile'] = flat['altMoNo']?.toString() ?? '';
+          normalizedData['ownerAddress'] = flat['ownerAddress']?.toString() ?? '';
+        }
+      }
 
-          if (flat['rooms'] != null &&
-              flat['rooms'] is List &&
-              flat['rooms'].isNotEmpty) {
-            final room = flat['rooms'][0];
-            normalizedData['roomNumber'] = room['roomNumber']?.toString() ?? '';
+      // For PG: handle flats → rooms → beds
+      if (pg['flats'] != null &&
+          pg['flats'] is List &&
+          pg['flats'].isNotEmpty) {
+        final flat = pg['flats'][0];
+        normalizedData['wing'] = flat['wing']?.toString() ?? '';
+        normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
+        normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
 
-            if (room['beds'] != null &&
-                room['beds'] is List &&
-                room['beds'].isNotEmpty) {
-              final bed = room['beds'][0];
-              normalizedData['bedNumber'] = bed['bedNumber']?.toString() ?? '';
-            }
+        if (flat['rooms'] != null &&
+            flat['rooms'] is List &&
+            flat['rooms'].isNotEmpty) {
+          final room = flat['rooms'][0];
+          normalizedData['roomNumber'] = room['roomNumber']?.toString() ?? '';
+
+          if (room['beds'] != null &&
+              room['beds'] is List &&
+              room['beds'].isNotEmpty) {
+            final bed = room['beds'][0];
+            normalizedData['bedNumber'] = bed['bedNumber']?.toString() ?? '';
           }
         }
-
-        setState(() {
-          pgDetails = normalizedData;
-          isLoading = false;
-        });
-
-        log("Property normalized: $normalizedData");
-      } else {
-        setState(() => isLoading = false);
       }
-    } catch (e) {
+
+      setState(() {
+        pgDetails = normalizedData;
+        isLoading = false;
+      });
+
+      log("Property normalized: $normalizedData");
+        } catch (e) {
       log("Error fetching pg: $e");
       setState(() => isLoading = false);
     }

@@ -3,11 +3,8 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
-import 'package:property_care_taker/Providers/property_provider.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
-import 'package:provider/provider.dart';
 
 class HouseDetailsScreen extends StatefulWidget {
   
@@ -72,42 +69,38 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
 
       log("Raw house response: $house");
 
-      if (house != null) {
-        // Normalize data for UI
-        final normalizedData = <String, String>{
-          'id': house['_id']?.toString() ?? '',
-          'name': house['name']?.toString() ?? '',
-          'address':
-              '${house['houseAddress1'] ?? ''} ${house['houseAddress2'] ?? ''}',
-          'ownerName': house['ownerName']?.toString() ?? '',
-          'email': house['email']?.toString() ?? '',
-          'mobile': house['mobileNumber']?.toString() ?? '',
-          'alternateMobile': house['altMoNo']?.toString() ?? '',
-          'ownerAddress': house['ownerAddress']?.toString() ?? '',
-          'wing': '', // Not in your backend
-          'flatNumber': '',
-          'flatType': '',
-        };
+      // Normalize data for UI
+      final normalizedData = <String, String>{
+        'id': house['_id']?.toString() ?? '',
+        'name': house['name']?.toString() ?? '',
+        'address':
+            '${house['houseAddress1'] ?? ''} ${house['houseAddress2'] ?? ''}',
+        'ownerName': house['ownerName']?.toString() ?? '',
+        'email': house['email']?.toString() ?? '',
+        'mobile': house['mobileNumber']?.toString() ?? '',
+        'alternateMobile': house['altMoNo']?.toString() ?? '',
+        'ownerAddress': house['ownerAddress']?.toString() ?? '',
+        'wing': '', // Not in your backend
+        'flatNumber': '',
+        'flatType': '',
+      };
 
-        // Fetch first flat directly from house['flats']
-        if (house['flats'] != null &&
-            house['flats'] is List &&
-            house['flats'].isNotEmpty) {
-          final flat = house['flats'][0];
-          normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
-          normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
-        }
-
-        setState(() {
-          houseDetails = normalizedData;
-          isLoading = false;
-        });
-
-        log("House normalized: $normalizedData");
-      } else {
-        setState(() => isLoading = false);
+      // Fetch first flat directly from house['flats']
+      if (house['flats'] != null &&
+          house['flats'] is List &&
+          house['flats'].isNotEmpty) {
+        final flat = house['flats'][0];
+        normalizedData['flatNumber'] = flat['flatNumber']?.toString() ?? '';
+        normalizedData['flatType'] = flat['flatType']?.toString() ?? '';
       }
-    } catch (e) {
+
+      setState(() {
+        houseDetails = normalizedData;
+        isLoading = false;
+      });
+
+      log("House normalized: $normalizedData");
+        } catch (e) {
       log("Error fetching house: $e");
       setState(() => isLoading = false);
     }

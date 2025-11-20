@@ -148,7 +148,7 @@ Future<void> _sendOtp() async {
                             padding: EdgeInsets.only(left: 8),
                             child: Row(
                               children: [
-                                const Text(
+                                Text(
                                   "Please Enter Your Mobile Number",
                                   style: TextStyle(
                                     fontSize: 14,

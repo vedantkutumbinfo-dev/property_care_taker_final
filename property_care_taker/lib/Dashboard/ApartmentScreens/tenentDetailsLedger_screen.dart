@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/apartmentFlatTenentDetails_screen.dart';
 
 class ApartmentTenantDetailsScreen extends StatefulWidget {
   const ApartmentTenantDetailsScreen({super.key});
@@ -127,7 +127,7 @@ class _ApartmentTenantDetailsScreenState extends State<ApartmentTenantDetailsScr
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => FlatTenentDetailsScreen(flatData: {}, propertyId: '',)),
+                              builder: (context) => ApartmentFlatTenentDetailsScreen(flatData: {}, propertyId: '',)),
                         );
                       },
                       child: const Icon(

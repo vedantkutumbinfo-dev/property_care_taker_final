@@ -51,12 +51,12 @@ class DashboardScreen extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          IconButton(onPressed:() => null,
+                          IconButton(onPressed:() {},
                            icon: Image.asset("assets/images/arrowleft.png")),
                           const SizedBox(width: 5),
                           const Text("Dec 21"),
                           const SizedBox(width: 5),
-                          IconButton(onPressed:() => null,
+                          IconButton(onPressed:() {},
                            icon: Image.asset("assets/images/arrowright.png")),
                         ],
                       ),

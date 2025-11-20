@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenantFinal_screen.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
 
 class TenentSuccessScreen extends StatelessWidget {
   final String propertyId;

@@ -121,7 +121,7 @@ class _TenentFinalScreen extends State<TenentFinalScreen>
       final propertyId = widget.propertyId;
       final url = Uri.parse("${ApiConstants.fetchPropertyById}?id=$propertyId");
       
-      log("$propertyId");
+      log(propertyId);
       log("📡 Fetching property details from: $url");
       
       final response = await http.get(

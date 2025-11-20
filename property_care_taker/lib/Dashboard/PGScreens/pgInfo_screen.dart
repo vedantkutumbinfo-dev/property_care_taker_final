@@ -312,6 +312,7 @@ class _PGInfoScreenState extends State<PGInfoScreen> {
                                     int.tryParse(flatNumberController.text) ??
                                     1,
                                 'flatType': typeController.text,
+                                'wing': wingController.text,
                                 'rooms': [
                                   {
                                     'roomNumber':

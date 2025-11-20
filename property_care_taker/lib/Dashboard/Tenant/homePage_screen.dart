@@ -16,14 +16,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class TenantHomePageScreen extends StatefulWidget {
   final String tenantId;
 
-  TenantHomePageScreen({super.key, required this.tenantId});
+  const TenantHomePageScreen({super.key, required this.tenantId});
 
   @override
   State<TenantHomePageScreen> createState() => _TenantHomePageScreenState();
 }
 
 class _TenantHomePageScreenState extends State<TenantHomePageScreen> {
-  int _selectedIndex = 0;
+  final int _selectedIndex = 0;
   bool isLoading = false;
   String? tenantName;
   String? tenantEmail;

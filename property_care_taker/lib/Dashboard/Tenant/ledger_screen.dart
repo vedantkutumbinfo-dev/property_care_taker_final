@@ -3,12 +3,14 @@ import 'package:property_care_taker/Dashboard/Tenant/help_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
 
 class TenantLedgerScreen extends StatefulWidget {
+  const TenantLedgerScreen({super.key});
+
   @override
   State<TenantLedgerScreen> createState() => _TenantLedgerScreenState();
 }
 
 class _TenantLedgerScreenState extends State<TenantLedgerScreen> {
-  int _selectedIndex = 1;
+  final int _selectedIndex = 1;
 
   final List<Map<String, String>> ledgerData = [
     {"month": "March", "due": "20,000", "payment": "20,000", "balance": "20,000"},

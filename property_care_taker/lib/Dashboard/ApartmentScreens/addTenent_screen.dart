@@ -3,24 +3,24 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent2_screen.dart';
-import 'package:property_care_taker/Dashboard/ApartmentScreens/flatTenentDetails_screen.dart';
+import 'package:property_care_taker/Dashboard/ApartmentScreens/apartmentFlatTenentDetails_screen.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class AddTenantScreen extends StatefulWidget {
+class AddTenantApartmentScreen extends StatefulWidget {
   final String propertyId;
 
   final Map<String, dynamic> flatData;
 
-  const AddTenantScreen({
+  const AddTenantApartmentScreen({
     super.key,
     required this.propertyId,
     required this.flatData,
   });
 
   @override
-  State<AddTenantScreen> createState() => _AddTenantScreenState();
+  State<AddTenantApartmentScreen> createState() => _AddTenantApartmentScreenState();
 
   /// Helper for detail row
   static Widget _buildDetailRow(String label, String value) {
@@ -48,7 +48,7 @@ class AddTenantScreen extends StatefulWidget {
   }
 }
 
-class _AddTenantScreenState extends State<AddTenantScreen> {
+class _AddTenantApartmentScreenState extends State<AddTenantApartmentScreen> {
   final TextEditingController ownerNameController = TextEditingController();
   final TextEditingController mobileController = TextEditingController();
   final TextEditingController alternateController = TextEditingController();
@@ -137,8 +137,8 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
 
   @override
   Widget build(BuildContext context) {
-    log(" Received flatData in AddTenantScreen: ${widget.flatData}");
-    log(" Received propertyId in AddTenantScreen: ${widget.propertyId}");
+    log(" Received flatData in AddTenantApartmentScreen: ${widget.flatData}");
+    log(" Received propertyId in AddTenantApartmentScreen: ${widget.propertyId}");
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -164,7 +164,7 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                      (context) => FlatTenentDetailsScreen(
+                                      (context) => ApartmentFlatTenentDetailsScreen(
                                         flatData: widget.flatData,
                                         propertyId: '',
                                       ),
@@ -243,23 +243,23 @@ class _AddTenantScreenState extends State<AddTenantScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  AddTenantScreen._buildDetailRow(
+                  AddTenantApartmentScreen._buildDetailRow(
                     "Property Name",
                     widget.flatData["propertyName"] ?? "N/A",
                   ),
-                  AddTenantScreen._buildDetailRow(
+                  AddTenantApartmentScreen._buildDetailRow(
                     "Wing",
                     widget.flatData["wing"]?.toString() ?? "N/A",
                   ),
-                  AddTenantScreen._buildDetailRow(
+                  AddTenantApartmentScreen._buildDetailRow(
                     "Flat Number",
                     widget.flatData["flatNumber"]?.toString() ?? "N/A",
                   ),
-                  AddTenantScreen._buildDetailRow(
+                  AddTenantApartmentScreen._buildDetailRow(
                     "Type of Flat",
                     widget.flatData["flatType"] ?? "N/A",
                   ),
-                  AddTenantScreen._buildDetailRow(
+                  AddTenantApartmentScreen._buildDetailRow(
                     "Address",
                     "${widget.flatData["propertyAddress1"] ?? ""}, ${widget.flatData["propertyAddress2"] ?? ""}",
                   ),
