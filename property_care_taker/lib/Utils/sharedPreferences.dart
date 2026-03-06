@@ -9,6 +9,12 @@ class UserPreferences {
     required String name,
     required String email,
     required String mobileNumber,
+    String? altMoNo,
+    String? address1,
+    String? address2,
+    String? businessName,
+    String? officeAddress,
+    String? gender,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('token', token);
@@ -17,9 +23,39 @@ class UserPreferences {
     await prefs.setString('email', email);
     await prefs.setString('mobileNumber', mobileNumber);
 
+    if (altMoNo != null) {
+      await prefs.setString('altMoNo', altMoNo);
+    }
+
+    if (address1 != null) {
+      await prefs.setString('address1', address1);
+    }
+
+    if (address2 != null) {
+      await prefs.setString('address2', address2);
+    }
+
+    if (businessName != null) {
+      await prefs.setString('businessName', businessName);
+    }
+
+    if (officeAddress != null) {
+      await prefs.setString('officeAddress', officeAddress);
+    }
+
     // Save role for clarity (helps you know which login is active)
     final role = email.isNotEmpty ? "broker" : "tenant";
     await prefs.setString('role', role);
+  }
+
+  static Future<void> saveProfileImage(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profileImage', path);
+  }
+
+  static Future<String?> getProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('profileImage');
   }
 
   /// Get all saved user data
@@ -32,6 +68,11 @@ class UserPreferences {
       'email': prefs.getString('email'),
       'mobileNumber': prefs.getString('mobileNumber'),
       'role': prefs.getString('role'),
+      'altMoNo': prefs.getString('altMoNo'),
+      'address1': prefs.getString('address1'), // ✅ ADD
+      'address2': prefs.getString('address2'),
+      'businessName': prefs.getString('businessName'),
+      'officeAddress': prefs.getString('officeAddress'),
     };
   }
 
@@ -59,6 +100,28 @@ class UserPreferences {
     final dataString = prefs.getString('tenantData');
     if (dataString == null) return null;
     return jsonDecode(dataString);
+  }
+
+  static Future<void> saveQrImage(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('qrImage', path);
+  }
+
+  static Future<String?> getQrImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('qrImage');
+  }
+
+  // 🔹 Save UPI ID
+  static Future<void> saveUpiId(String upi) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('upiId', upi);
+  }
+
+  // 🔹 Get UPI ID
+  static Future<String?> getUpiId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('upiId');
   }
 
   /// Clear everything (for logout)

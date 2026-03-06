@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.dart';
+import 'package:property_care_taker/Dashboard/HouseScreens/AddTenantForHouse.dart';
 //import 'package:property_care_taker/Dashboard/ApartmentScreens/flatDisplay_screen.dart';
 import 'package:property_care_taker/Dashboard/dashboard.dart';
 import 'package:property_care_taker/Dashboard/ledgerList_screen.dart';
@@ -12,14 +13,19 @@ class HouseFlatTenentDetailsScreen extends StatefulWidget {
   final String propertyId;
   final Map<String, dynamic> flatData;
 
-  const HouseFlatTenentDetailsScreen({super.key, required this.flatData, required this.propertyId});
+  const HouseFlatTenentDetailsScreen({
+    super.key,
+    required this.flatData,
+    required this.propertyId,
+  });
 
   @override
   State<HouseFlatTenentDetailsScreen> createState() =>
       _HouseFlatTenentDetailsScreenState();
 }
 
-class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScreen>
+class _HouseFlatTenentDetailsScreenState
+    extends State<HouseFlatTenentDetailsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _currentIndex = 1;
@@ -27,7 +33,7 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
     log("Received flatData in details screen: ${widget.flatData}");
     log("Received propertyId in details screen: ${widget.propertyId}");
   }
@@ -67,8 +73,18 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
   // ---------- Bottom Navigation ----------
   Widget _buildBottomNavigationBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List.generate(4, (index) {
@@ -93,19 +109,25 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  isSelected ? selectedIcons[index] : icons[index],
-                  width: 33,
-                  height: 44,
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Image.asset(
+                    isSelected ? selectedIcons[index] : icons[index],
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                isSelected
-                    ? const Icon(
-                      Icons.arrow_drop_up,
-                      color: Colors.black,
-                      size: 20,
-                    )
-                    : const SizedBox(height: 20),
+                SizedBox(
+                  height: 4,
+                  child:
+                      isSelected
+                          ? const Icon(
+                            Icons.arrow_drop_up,
+                            color: Colors.black,
+                            size: 20,
+                          )
+                          : null,
+                ),
               ],
             ),
           );
@@ -190,8 +212,9 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
                               alignment: Alignment.centerLeft,
                               child: GestureDetector(
                                 onTap: () {
-                                  Navigator.pop(context);
+                                  Navigator.pop(context, widget.flatData);
                                 },
+
                                 child: const Icon(
                                   Icons.arrow_back,
                                   size: 30,
@@ -225,7 +248,7 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
                     indicatorColor: const Color(0xFF1FB198),
                     tabs: const [
                       Tab(text: "House Details"),
-                      Tab(text: "Tenant History"),
+                      
                       Tab(text: "Ledger"),
                     ],
                   ),
@@ -237,129 +260,117 @@ class _HouseFlatTenentDetailsScreenState extends State<HouseFlatTenentDetailsScr
                     controller: _tabController,
                     children: [
                       // Apartment Details Tab
-                      Stack(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                          
-                            children: [
-                              
-                              const SizedBox(height: 13),
-                              Center(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF2F3E5C),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 40,
-                                      vertical: 12,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    elevation: 4,
+                      SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: 20),
+
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+
+                          children: [
+                            const SizedBox(height: 13),
+                            Center(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2F3E5C),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 40,
+                                    vertical: 12,
                                   ),
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => AddTenantApartmentScreen( flatData:widget.flatData, propertyId: widget.propertyId, ),  // pass the flat data
-                                      ),
-                                    );
-                                  },
-                                  child: const Text(
-                                    "ADD TENENT",
-                                    style: TextStyle(
-                                      fontFamily: "Poppins",
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
+                                  elevation: 4,
                                 ),
-                              ),
-                              const SizedBox(height: 13),
-                              Container(
-                                width: 430,
-                                color: Color.fromRGBO(31, 177, 152, 1),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 30),
-                                  child: const Text(
-                                    "Flat Details",
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                      color: Colors.white,
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => AddTenantHouseScreen(
+                                            propertyId: widget.propertyId,
+                                            flatData: widget.flatData,
+                                          ),
                                     ),
+                                  );
+                                },
+                                child: const Text(
+                                  "ADD TENANT",
+                                  style: TextStyle(
+                                    fontFamily: "Poppins",
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
-                          
-                              buildDetailRow("Name", 'houseName'),
-                              buildDetailRow("Wing", 'wing'),
-                              buildDetailRow("Type of Flat", 'flatType'),
-                              buildDetailRow("Flat Number", 'flatNumber'),
-                              buildDetailRow("Address", 'houseAddress1'),
-                          
-                              const SizedBox(height: 14),
-                          
-                              Container(
-                                width: 430,
-                                color: Color.fromRGBO(31, 177, 152, 1),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 30),
-                                  child: const Text(
-                                    "Owner Details",
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
+                            ),
+                            const SizedBox(height: 13),
+                            Container(
+                              width: 430,
+                              color: Color.fromRGBO(31, 177, 152, 1),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 30),
+                                child: const Text(
+                                  "Flat Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
-                          
-                              buildDetailRow("Name", 'ownerName'),
-                              buildDetailRow("Mobile Number", 'mobile'),
-                              buildDetailRow("Alternate Number", 'alternateMobile',),
-                              buildDetailRow("Email Id", 'email'),
-                              buildDetailRow("Address", 'ownerAddress'),
-                          
-                              /// Bottom decorative image
-                              Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Image.asset(
-                                  'assets/images/addProperty.png',
-                                  height: 252,
-                                  width: 570,
-                                  fit: BoxFit.cover,
+                            ),
+                            const SizedBox(height: 14),
+
+                            buildDetailRow("Name", 'houseName'),
+                            buildDetailRow("Type of Flat", 'flatType'),
+                            buildDetailRow("Flat Number", 'flatNumber'),
+                            buildDetailRow("Address", 'houseAddress1'),
+
+                            const SizedBox(height: 14),
+
+                            Container(
+                              width: 430,
+                              color: Color.fromRGBO(31, 177, 152, 1),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 30),
+                                child: const Text(
+                                  "Owner Details",
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
+                            ),
+
+                            buildDetailRow("Name", 'ownerName'),
+                            buildDetailRow("Mobile Number", 'mobile'),
+                            buildDetailRow(
+                              "Alternate Number",
+                              'alternateMobile',
+                            ),
+                            buildDetailRow("Email Id", 'email'),
+                            buildDetailRow("Address", 'ownerAddress'),
+
+                            /// Bottom decorative image
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Image.asset(
+                                'assets/images/addProperty.png',
+                                height: 252,
+                                width: 570,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
 
-                      // Tenant History Tab
-                      Column(
-                        children: [
-                          const Center(child: Text("Tenant History Data")),
-                          SizedBox(height: 400,),
-                          /// Bottom decorative image
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Image.asset(
-                              'assets/images/addProperty.png',
-                              height: 262,
-                              width: 570,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ],
-                      ),
+                      
 
                       // --------- Tab 3: Ledger ---------
                       SingleChildScrollView(

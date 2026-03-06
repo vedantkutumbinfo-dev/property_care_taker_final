@@ -1,13 +1,11 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/registrationSuccessful_screen.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
-
-
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -17,41 +15,29 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  bool rememberMe = false;
-  int selectedTab = 0; // 0 = Broker, 1 = Tenant
+  int selectedTab = 0; // 0 = Caretaker, 1 = Tenant
 
-  // Controllers
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController mobileController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
-  final TextEditingController address1Controller = TextEditingController();
-  final TextEditingController address2Controller = TextEditingController();
-
-
-
-  // final String brokerURL =
-  //     'https://pct-backend-production-e752.up.railway.app/api/broker/register';
-  // final String tenantURL =
-  //     'https://pct-backend-production-e752.up.railway.app/api/tenent/register';
+  final nameController = TextEditingController();
+  final mobileController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  final address1Controller = TextEditingController();
+  final address2Controller = TextEditingController();
 
   Future<void> registerUser() async {
-    // For Broker: check password match
-    if (selectedTab == 0 &&
-        passwordController.text != confirmPasswordController.text) {
+    if (passwordController.text != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Passwords do not match")),
       );
       return;
     }
 
-    // Centralized URLs
-    final url = selectedTab == 0 ? ApiConstants.brokerRegister : ApiConstants.tenantRegister;
+    final url = selectedTab == 0
+        ? ApiConstants.brokerRegister
+        : ApiConstants.tenantRegister;
 
-
-    // Build body depending on type
-    final Map<String, dynamic> body = selectedTab == 0
+    final body = selectedTab == 0
         ? {
             "name": nameController.text.trim(),
             "email": emailController.text.trim(),
@@ -63,57 +49,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
             "name": nameController.text.trim(),
             "email": emailController.text.trim(),
             "mobileNumber": mobileController.text.trim(),
-            "address1": address1Controller.text.trim(), 
+            "address1": address1Controller.text.trim(),
             "address2": address2Controller.text.trim(),
             "password": passwordController.text.trim(),
             "confirmPassword": confirmPasswordController.text.trim(),
           };
 
-    try {
-      log("Sending POST request to: $url");
-      log("Request body: ${jsonEncode(body)}");
+    final response = await http.post(
+      Uri.parse(url),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
 
-      final response = await http.post(
-            Uri.parse(url),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 10));
+    final responseData = jsonDecode(response.body);
 
-      log('Response status: ${response.statusCode}');
-      log('Response body: ${response.body}');
+    if (response.statusCode == 200 && responseData['success'] == true) {
+      await UserPreferences.saveUserData(
+        userId: responseData['data']['_id'],
+        token: '',
+        name: responseData['data']['name'] ?? '',
+        email: responseData['data']['email'] ?? '',
+        mobileNumber: responseData['data']['mobileNumber'] ?? '',
+      );
 
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && responseData['success'] == true) {
-        final String userId = responseData['data']['_id'];
-        final name = responseData['data']['name'] ?? '';
-        final email = responseData['data']['email'] ?? '';
-        final mobile = responseData['data']['mobileNumber'] ?? '';
-
-        await UserPreferences.saveUserData(
-          userId: userId,
-          token: '',
-          name: name,
-          email: email,
-          mobileNumber: mobile,
-        );
-
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => RegistrationSuccessScreen(name: name),
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => RegistrationSuccessScreen(
+            name: responseData['data']['name'],
           ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(responseData['message'] ?? 'Registration failed')),
-        );
-      }
-    } on http.ClientException catch (e) {
-      log("ClientException: $e");
+        ),
+      );
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Network issue (ClientException)')),
+        SnackBar(content: Text(responseData['message'] ?? 'Registration failed')),
       );
     }
   }
@@ -124,60 +93,42 @@ class _SignUpScreenState extends State<SignUpScreen> {
       backgroundColor: const Color(0xFFE7F4F1),
       body: Stack(
         children: [
-          Positioned(
-            top: -70,
-            left: 0,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0x4D1FB198),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: -100,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0x4D1FB198),
-              ),
-            ),
-          ),
+          _bgCircle(top: -70.h, left: 0),
+          _bgCircle(top: 0, left: -100.w),
+
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 children: [
-                  const SizedBox(height: 55),
-                  Column(
-                    children: [
-                      Image.asset('assets/images/splash_logo.png', height: 65),
-                      const SizedBox(height: 8),
-                      const Text(
-                        "Property Care Taker",
-                        style: TextStyle(
-                          fontSize: 18  ,
-                          fontWeight: FontWeight.w600,
-                          color: Color.fromRGBO(18, 94, 81, 1),
-                          fontFamily: 'Poppins',
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: 55.h),
+
+                  Image.asset(
+                    'assets/images/splash_logo.png',
+                    height: 65.h,
                   ),
-                  const SizedBox(height: 20),
+
+                  SizedBox(height: 8.h),
+
+                  Text(
+                    "Property Care Taker",
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Poppins',
+                      color: const Color.fromRGBO(18, 94, 81, 1),
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  /// CARD
                   Container(
-                    width: 370,
-                    height: 665,
-                    // padding:
-                    //     const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    width: 1.sw,
+                    padding: EdgeInsets.symmetric(vertical: 20.h),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(15.r),
                       boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
@@ -188,267 +139,122 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     child: Column(
                       children: [
-                        // Tab Switch
-                        // Row(
-                        //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        //   children: [
-                        //     GestureDetector(
-                        //       onTap: () {
-                        //         setState(() {
-                        //           selectedTab = 0;
-                        //         });
-                        //       },
-                        //       child: Image.asset('assets/images/broker.png'),
-                        //     ),
-                        //     GestureDetector(
-                        //       onTap: () {
-                        //         setState(() {
-                        //           selectedTab = 1;
-                        //         });
-                        //       },
-                        //       child: Image.asset('assets/images/broker.png'),
-                        //     ),
-                        //   ],
-                        // ),
+                        /// USER TYPE TOGGLE
+                        Column(
+                          children: [
+                            Row(
+                              children: [
+                                _userTypeTab("CARETAKER", 0),
+                                _userTypeTab("TENANT", 1),
+                              ],
+                            ),
+                            SizedBox(height: 6.h),
+                            Container(
+                              width: double.infinity,
+                              height: 1.h,
+                              color: const Color(0xFFDDDDDD),
+                            ),
+                            AnimatedAlign(
+                              duration:
+                                  const Duration(milliseconds: 250),
+                              alignment: selectedTab == 0
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              child: Container(
+                                width: 0.5.sw - 48.w,
+                                height: 2.h,
+                                color: selectedTab == 1
+                                    ? const Color(0xFFFF3D00)
+                                    : const Color(0xFF1E2A3A),
+                              ),
+                            ),
+                          ],
+                        ),
 
-                        GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      selectedTab =
-                                          selectedTab == 0
-                                              ? 1
-                                              : 0; // Toggle between 0 and 1
-                                    });
-                                  },
-                                  child: Image.asset(
-                                    selectedTab == 0
-                                        ? 'assets/images/broker.png'
-                                        : 'assets/images/tenent.png',
-                                    width: 500,
-                                    height: 50,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                        const SizedBox(height: 33),
-                        const Text(
-                          "SIGN UP",
+                        SizedBox(height: 25.h),
+
+                        Text(
+                          "Sign up",
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
-                            fontFamily: 'Poppins',
-                            color: Color.fromRGBO(18, 94, 81, 1),
+                            color:
+                                const Color.fromRGBO(18, 94, 81, 1),
                           ),
                         ),
-                        const SizedBox(height: 14),
 
-                        // Name Field
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
-                          child: TextFormField(
-                            controller: nameController,
-                            decoration: InputDecoration(
-                              hintText: selectedTab == 0
-                                  ? "Broker Full Name"
-                                  : "Tenant Full Name",
-                              hintStyle: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                  fontFamily: 'Poppins'),
-                              enabledBorder: const UnderlineInputBorder(
-                                borderSide: BorderSide(color: Color(0xFF1FB198)),
-                              ),
-                            ),
-                          ),
+                        SizedBox(height: 20.h),
+
+                        _field(
+                          nameController,
+                          selectedTab == 0
+                              ? "Caretaker Full Name"
+                              : "Tenant Full Name",
                         ),
-                        const SizedBox(height: 20),
+                        _field(mobileController, "Mobile Number",
+                            type: TextInputType.phone),
+                        _field(emailController, "Email Id",
+                            type: TextInputType.emailAddress),
 
-                        // Mobile Field
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
-                          child: TextFormField(
-                            controller: mobileController,
-                            keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                              hintText: "Mobile Number",
-                              hintStyle: TextStyle(fontSize: 14),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Color(0xFF1FB198)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        _field(passwordController, "Password",
+                            obscure: true),
+                        _field(confirmPasswordController,
+                            "Confirm Password",
+                            obscure: true),
 
-                        // Email Field
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 58.0),
-                          child: TextFormField(
-                            controller: emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              hintText: "Email Id",
-                              hintStyle: TextStyle(fontSize: 14),
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Color(0xFF1FB198)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Address fields (Only for Tenant)
                         if (selectedTab == 1) ...[
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              obscureText: true,
-                              controller: passwordController,
-                              decoration: const InputDecoration(
-                                hintText: "Password",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              obscureText: true,
-                              controller: confirmPasswordController,
-                              decoration: const InputDecoration(
-                                hintText: "Confirm Password",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              controller: address1Controller,
-                              decoration: const InputDecoration(
-                                hintText: "Address 1",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              controller: address2Controller,
-                              decoration: const InputDecoration(
-                                hintText: "Address 2",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
+                          _field(address1Controller, "Address 1"),
+                          _field(address2Controller, "Address 2"),
                         ],
 
-                        // Password (Only for Broker)
-                        if (selectedTab == 0) ...[
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              controller: passwordController,
-                              obscureText: true,
-                              decoration: const InputDecoration(
-                                hintText: "Password",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 58.0),
-                            child: TextFormField(
-                              controller: confirmPasswordController,
-                              obscureText: true,
-                              decoration: const InputDecoration(
-                                hintText: "Confirm Password",
-                                hintStyle: TextStyle(fontSize: 14),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Color(0xFF1FB198)),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 55),
-                        ],
+                        SizedBox(height: 30.h),
 
-                        // Submit Button
                         ElevatedButton(
                           onPressed: registerUser,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1FB198),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 40, vertical: 12),
+                            backgroundColor:
+                                const Color(0xFF1FB198),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 40.w, vertical: 12.h),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(15),
+                              borderRadius:
+                                  BorderRadius.circular(15.r),
                             ),
-                            elevation: 6,
                           ),
-                          child: const Text(
+                          child: Text(
                             "CREATE ACCOUNT",
                             style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: Colors.white),
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 16),
 
-                        // Sign in redirect
+                        SizedBox(height: 16.h),
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text("Already have an account ? "),
+                            Text(
+                              "Already have an account ? ",
+                              style: TextStyle(fontSize: 13.sp),
+                            ),
                             GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) =>
-                                          const SignInScreen()),
-                                );
-                              },
-                              child: const Text(
-                                "SIGN IN",
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const SignInScreen(),
+                                ),
+                              ),
+                              child: Text(
+                                "Sign in",
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  fontSize: 13.sp,
                                   fontWeight: FontWeight.bold,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor:
-                                      Color.fromRGBO(0, 0, 0, 1),
-                                  decorationThickness: 1.00,
+                                  decoration:
+                                      TextDecoration.underline,
                                 ),
                               ),
                             ),
@@ -457,12 +263,78 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 40),
+
+                  SizedBox(height: 40.h),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _bgCircle({required double top, required double left}) {
+    return Positioned(
+      top: top,
+      left: left,
+      child: Container(
+        width: 200.w,
+        height: 200.h,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Color(0x4D1FB198),
+        ),
+      ),
+    );
+  }
+
+  Widget _userTypeTab(String text, int index) {
+    final isSelected = selectedTab == index;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => selectedTab = index),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8.h),
+          child: Center(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: isSelected
+                    ? (index == 1
+                        ? const Color(0xFFFF3D00)
+                        : const Color(0xFF1E2A3A))
+                    : const Color(0xFF9E9E9E),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String hint, {
+    bool obscure = false,
+    TextInputType type = TextInputType.text,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscure,
+        keyboardType: type,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(fontSize: 14.sp),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF1FB198)),
+          ),
+        ),
       ),
     );
   }

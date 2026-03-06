@@ -17,11 +17,12 @@ class PGAddFlatScreen extends StatefulWidget {
   });
 
   @override
-  State<PGAddFlatScreen> createState() =>
-      _PGAddFlatScreenState();
+  State<PGAddFlatScreen> createState() => _PGAddFlatScreenState();
 }
 
 class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
+  List<Map<String, dynamic>> existingFlats = [];
+
   final TextEditingController buildingNameController = TextEditingController();
   final TextEditingController wingController = TextEditingController();
   final TextEditingController typeController = TextEditingController();
@@ -79,6 +80,27 @@ class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
 
     if (response.statusCode == 200) {
       final propertyData = jsonDecode(response.body)['data'];
+      final List<dynamic> flatsFromApi = propertyData['flats'] ?? [];
+
+      existingFlats =
+          flatsFromApi
+              .map<Map<String, dynamic>>(
+                (flat) => {
+                  "flatNumber": flat['flatNumber'],
+                  "flatType": flat['flatType'],
+                  "wing": flat['wing'],
+                  "rooms":
+                      flat['rooms']
+                          ?.map(
+                            (room) => {
+                              "roomNumber": room['roomNumber'],
+                              "bedCount": room['beds']?.length ?? 0,
+                            },
+                          )
+                          .toList(),
+                },
+              )
+              .toList();
 
       setState(() {
         buildingNameController.text = propertyData['name'] ?? "";
@@ -89,7 +111,6 @@ class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
         alternateController.text = propertyData['altMoNo'] ?? "";
         emailController.text = propertyData['email'] ?? "";
         ownerAddressController.text = propertyData['ownerAddress'] ?? "";
-
       });
 
       log("Property prefilled: ${propertyData.toString()}");
@@ -109,6 +130,16 @@ class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
   }
 
   Future<void> addFlatToBackend() async {
+    // ✅ VALIDATION
+    if (flatNumberController.text.isEmpty ||
+        roomNumberController.text.isEmpty ||
+        bedNumberController.text.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Fill all flat details")));
+      return;
+    }
+
     setState(() => _isSaving = true);
 
     final prefs = await SharedPreferences.getInstance();
@@ -122,56 +153,61 @@ class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
       return;
     }
 
-    Map<String, dynamic> flatData = {
-      "id": widget.propertyId,
-      "flats": [
+    // ✅ DUPLICATE CHECK
+    final flatExists = existingFlats.any(
+      (f) => f['flatNumber'].toString() == flatNumberController.text.trim(),
+    );
+
+    if (flatExists) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Flat already exists")));
+      setState(() => _isSaving = false);
+      return;
+    }
+
+    // 🔥 CREATE NEW FLAT
+    final newFlat = {
+      "flatNumber": int.parse(flatNumberController.text.trim()),
+      "flatType": typeController.text.trim(),
+      "wing": wingController.text.trim(),
+      "rooms": [
         {
-          "flatNumber": flatNumberController.text.trim(),
-          "flatType": typeController.text.trim(),
-          "wing" : wingController.text.trim(),
-          "rooms": [
-            {
-              "roomNumber": roomNumberController.text.trim(),
-              "beds": [
-                {
-                  "bedNumber": bedNumberController.text.trim(),
-                  "status": "Available",
-                },
-              ],
-            },
-          ],
+          "roomNumber": int.parse(roomNumberController.text.trim()),
+          "bedCount": int.parse(bedNumberController.text.trim()),
         },
       ],
     };
 
-    log("Sending flat data: ${jsonEncode(flatData)}");
+    // 🔥 MERGE WITH EXISTING FLATS
+    final updatedFlats = [...existingFlats, newFlat];
 
-    final response = await http.post(
-      Uri.parse(ApiConstants.addPG),
+    final payload = {"pgId": widget.propertyId, "flats": updatedFlats};
+
+    log("Sending FULL flats list: ${jsonEncode(payload)}");
+
+    final response = await http.put(
+      Uri.parse(ApiConstants.addFlatsWithRooms),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
         'x-access-token': token,
       },
-      body: jsonEncode(flatData),
+      body: jsonEncode(payload),
     );
-
-    log("Status: ${response.statusCode}");
-    log("Body: ${response.body}");
 
     setState(() => _isSaving = false);
 
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("Flat added successfully")));
 
-      Navigator.pop(context, true); // return true to refresh previous screen
+      Navigator.pop(context, true); // ✅ refresh list
     } else {
-      final message = jsonDecode(response.body)['message'] ?? "Flat add failed";
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(const SnackBar(content: Text("Failed to add flat")));
     }
   }
 
@@ -197,13 +233,9 @@ class _PGAddFlatScreenState extends State<PGAddFlatScreen> {
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => PropertyListScreen(),
-                                ),
-                              );
+                              Navigator.pop(context);
                             },
+
                             child: const Icon(
                               Icons.arrow_back,
                               size: 30,

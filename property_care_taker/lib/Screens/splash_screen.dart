@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -12,84 +13,85 @@ class SplashScreen extends StatelessWidget {
         children: [
           // Ellipse 1
           Positioned(
-            top: -70,
-            left: 0,
+            top: -70.h,
+            left: 0.w,
             child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
+              width: 200.w,
+              height: 200.h,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0x4D1FB198),
+                color: Color(0x4D1FB198),
               ),
             ),
           ),
+
           // Ellipse 2
           Positioned(
-            top: 0,
-            left: -100,
+            top: 0.h,
+            left: -100.w,
             child: Container(
-              width: 200,
-              height: 200,
-              decoration: BoxDecoration(
+              width: 200.w,
+              height: 200.h,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0x4D1FB198),
+                color: Color(0x4D1FB198),
               ),
             ),
           ),
+
           SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // App icon or logo
+                    // Logo
                     Image.asset(
                       'assets/images/splash_logo.png',
-                      height: 120,
+                      height: 120.h,
                       fit: BoxFit.contain,
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h),
 
                     Text(
                       "PROPERTY CARE TAKER",
                       style: TextStyle(
                         fontFamily: 'Poppins',
-                        fontSize: 18,
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.w600,
                         height: 1.0,
-                        letterSpacing: 0,
-                        color: Color(0xFF1E3D3D),
+                        color: const Color(0xFF1E3D3D),
                       ),
                     ),
 
-                    const SizedBox(height: 16),
-                    
+                    SizedBox(height: 16.h),
+
                     SizedBox(
-                      width: 297,
+                      width: 297.w,
                       child: Text(
                         "Lorem ipsum dolor sit amet consectetur. Eget sit nec et euismod. Consequat urna quam felis interdum quisque. Malesuada adipiscing tristique ut eget sed.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontWeight: FontWeight.w400,
-                          fontSize: 12,
+                          fontSize: 12.sp,
                           height: 1.57,
-                          letterSpacing: 0.0,
                           color: Colors.black.withAlpha(222),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h),
 
+                    // Get Started Button
                     ElevatedButton(
                       onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SignInScreen(),
+                            builder: (context) => const SignInScreen(),
                           ),
                         );
                       },
@@ -99,14 +101,17 @@ class SplashScreen extends StatelessWidget {
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(15.r),
                         ),
                       ),
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: BorderRadius.circular(15.r),
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF1FB198), Color(0xFF1FB198)],
+                            colors: [
+                              Color(0xFF1FB198),
+                              Color(0xFF1FB198),
+                            ],
                           ),
                           boxShadow: const [
                             BoxShadow(
@@ -116,16 +121,17 @@ class SplashScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(40, 10, 40, 10),
-                          child: Text(
-                            "GET STARTED",
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: Colors.white,
-                            ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 40.w,
+                          vertical: 10.h,
+                        ),
+                        child: Text(
+                          "GET STARTED",
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14.sp,
+                            color: Colors.white,
                           ),
                         ),
                       ),

@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/Tenant/forgotPassword_screen.dart';
 import 'package:property_care_taker/Dashboard/Tenant/homePage_screen.dart';
@@ -25,41 +25,13 @@ class _SignInScreenState extends State<SignInScreen> {
   final passwordController = TextEditingController();
 
   bool rememberMe = false;
-  UserType selectedUserType = UserType.broker; // default to Broker
+  UserType selectedUserType = UserType.broker;
 
-  // --- Helper methods to get proper API URLs from constants ---
-
-  String getForgotPasswordUrl() {
-    final url = selectedUserType == UserType.tenant
-        ? ApiConstants.tenantForgotPassword
-        : ApiConstants.brokerForgotPassword;
-    log("ForgotPassword URL: $url");
-    return url;
-  }
-
-  String getVerifyOtpUrl() {
-    final url = selectedUserType == UserType.tenant
-        ? ApiConstants.tenantVerifyOtp
-        : ApiConstants.brokerVerifyOtp;
-    log("VerifyOtp URL: $url");
-    return url;
-  }
-
-  String getChangePasswordUrl() {
-    final url = selectedUserType == UserType.tenant
-        ? ApiConstants.tenantChangePassword
-        : ApiConstants.brokerChangePassword;
-    log("ChangePassword URL: $url");
-    return url;
-  }
-
-  // Login function
   Future<void> loginUser() async {
-    final String backendUrl = selectedUserType == UserType.broker ? ApiConstants.brokerLogin : ApiConstants.tenantLogin;
-
-    log("Selected tab: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",);
-    log("Backend URL: $backendUrl");
-    log("Sending login request with userName: ${userNameController.text.trim()}",);
+    final backendUrl =
+        selectedUserType == UserType.broker
+            ? ApiConstants.brokerLogin
+            : ApiConstants.tenantLogin;
 
     try {
       final response = await http.post(
@@ -71,20 +43,14 @@ class _SignInScreenState extends State<SignInScreen> {
         }),
       );
 
-      log("Response status: ${response.statusCode}");
-      log("Response body: ${response.body}");
-
       final responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['success'] == true) {
-        log("Login success");
-
         final prefs = await SharedPreferences.getInstance();
-        if (selectedUserType == UserType.broker) {
-          final String token = responseData['token'] ?? '';
-          await prefs.setString('token', token);
-          log("Broker token saved: $token");
+        final token = responseData['token'] ?? '';
+        await prefs.setString('token', token);
 
+        if (selectedUserType == UserType.broker) {
           final broker = responseData['data'];
           await UserPreferences.saveUserData(
             userId: broker['_id'] ?? '',
@@ -93,30 +59,19 @@ class _SignInScreenState extends State<SignInScreen> {
             email: broker['email'] ?? '',
             mobileNumber: broker['mobileNumber'] ?? '',
           );
-          log("Broker data saved in preferences");
 
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => HomeScreen()),
+            MaterialPageRoute(builder: (_) => const HomeScreen()),
           );
-          log("Navigated to Broker HomeScreen");
         } else {
-          final String token = responseData['token'] ?? ''; // tenant token
-          await prefs.setString('token', token);
-
           final tenantId = responseData['tenentId'] ?? '';
-
-          log("Tenant profile response: ${response.body}"); 
-          final tenant = responseData['data'] ?? {};
-          log("Resolved tenantId: $tenantId");
-
-          // Save tenantId + token, leave others empty for now
           await UserPreferences.saveUserData(
             token: token,
-            userId: tenantId, // store tenantId
-            name: "", // backend didn’t return
-            email: "", // backend didn’t return
-            mobileNumber: "", // backend didn’t return
+            userId: tenantId,
+            name: '',
+            email: '',
+            mobileNumber: '',
           );
 
           Navigator.pushReplacement(
@@ -127,353 +82,318 @@ class _SignInScreenState extends State<SignInScreen> {
           );
         }
       } else {
-        log("Login failed: ${responseData['message']}");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(responseData['message'] ?? 'Login failed')),
         );
       }
-    } catch (e) {
-      log("Exception during login: $e");
+    } catch (_) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Something went wrong.')));
-    }
-  }
-
-  // Forgot Password
-  void handleForgotPassword(String emailOrMobile) async {
-    final url = getForgotPasswordUrl();
-    log(
-      "Initiating Forgot Password flow for ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
-    );
-
-    try {
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'emailOrMobile': emailOrMobile}),
-      );
-
-      log("Forgot Password response status: ${response.statusCode}");
-      log("Forgot Password response body: ${response.body}");
-
-      if (response.statusCode == 200) {
-        log("OTP sent successfully");
-        // Navigate to OTP screen here if needed
-      } else {
-        log("Forgot Password failed");
-      }
-    } catch (e) {
-      log("Exception in Forgot Password: $e");
+      ).showSnackBar(const SnackBar(content: Text('Something went wrong')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color(0xFFE7F4F1),
-      body: SingleChildScrollView(
-        child: Stack(
-          children: [
-            Positioned(
-              top: -70,
-              left: 0,
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0x4D1FB198),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              left: -100,
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0x4D1FB198),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const SizedBox(height: 50),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 98, right: 98),
-                      child: SizedBox(
-                        width: 203,
-                        height: 105,
-                        child: Column(
+      body: Stack(
+        children: [
+          _bgCircle(top: -70.h, left: 0),
+          _bgCircle(top: 0, left: -100.w),
+
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              child: Column(
+                children: [
+                  SizedBox(height: 55.h),
+
+                  Image.asset('assets/images/splash_logo.png', height: 70.h),
+
+                  SizedBox(height: 10.h),
+
+                  Text(
+                    "Property Care Taker",
+                    style: TextStyle(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+
+                  SizedBox(height: 20.h),
+
+                  /// CARD
+                  Container(
+                    width: 1.sw,
+                    padding: EdgeInsets.symmetric(vertical: 20.h),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15.r),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color.fromARGB(66, 41, 41, 41),
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        /// USER TYPE TOGGLE
+                        Column(
                           children: [
-                            Image.asset(
-                              'assets/images/splash_logo.png',
-                              height: 65,
+                            Row(
+                              children: [
+                                _userTypeTab("CARETAKER", UserType.broker),
+                                _userTypeTab("TENANT", UserType.tenant),
+                              ],
                             ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              "Property Care Taker",
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: Color.fromRGBO(0, 0, 0, 0.8),
-                                fontFamily: 'Poppins',
+
+                            SizedBox(height: 6.h),
+
+                            /// BASE DIVIDER
+                            Container(
+                              width: double.infinity,
+                              height: 1.h,
+                              color: const Color(0xFFDDDDDD),
+                            ),
+
+                            /// ACTIVE INDICATOR
+                            AnimatedAlign(
+                              duration: const Duration(milliseconds: 250),
+                              alignment:
+                                  selectedUserType == UserType.broker
+                                      ? Alignment.centerLeft
+                                      : Alignment.centerRight,
+                              child: Container(
+                                width: 0.5.sw - 48.w,
+                                height: 2.h,
+                                color:
+                                    selectedUserType == UserType.tenant
+                                        ? const Color(
+                                          0xFFFF3D00,
+                                        ) // TENANT color (rgba(255,61,0,1))
+                                        : const Color(
+                                          0xFF1E2A3A,
+                                        ), // CARETAKER color
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 13),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 30, right: 30),
-                      child: SizedBox(
-                        width: 370,
-                        height: 495,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color.fromARGB(66, 41, 41, 41),
-                                blurRadius: 8,
-                                offset: Offset(0, 4),
+
+                        SizedBox(height: 20.h),
+
+                       
+
+                        SizedBox(height: 70.h),
+
+                        _inputField(userNameController, "Mobile / Email"),
+                        _inputField(
+                          passwordController,
+                          "Password",
+                          obscure: true,
+                        ),
+
+                        SizedBox(height: 8.h),
+
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 10.w),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    value: rememberMe,
+                                    onChanged: (v) {
+                                      setState(() => rememberMe = v!);
+                                    },
+                                    activeColor: const Color(0xFF1FB198),
+                                  ),
+                                  Text(
+                                    "Remember me",
+                                    style: TextStyle(fontSize: 12.sp),
+                                  ),
+                                ],
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) =>
+                                              selectedUserType ==
+                                                      UserType.broker
+                                                  ? const ForgotPasswordScreen()
+                                                  : const tenentForgotPasswordScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  "Forget password?",
+                                  style: TextStyle(
+                                    fontSize: 12.sp,
+                                    color: Colors.black,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      selectedUserType =
-                                          selectedUserType == UserType.broker
-                                              ? UserType.tenant
-                                              : UserType.broker;
-                                    });
-                                    log(
-                                      "Switched tab to: ${selectedUserType == UserType.broker ? "Broker" : "Tenant"}",
-                                    );
-                                  },
-                                  child: Image.asset(
-                                    selectedUserType == UserType.broker
-                                        ? 'assets/images/broker.png'
-                                        : 'assets/images/tenent.png',
-                                    width: 500,
-                                    height: 50,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                                const SizedBox(height: 7),
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 90),
-                                  child: Text(
-                                    "SIGN IN",
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Poppins',
-                                      color: Color.fromRGBO(18, 94, 81, 1),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 45,
-                                    right: 45,
-                                  ),
-                                  child: TextFormField(
-                                    controller: userNameController,
-                                    decoration: InputDecoration(
-                                      hintText: "Username",
-                                      hintStyle: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w400,
-                                        fontFamily: 'Poppins',
-                                      ),
-                                      enabledBorder: const UnderlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: Color(0xFF1FB198),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 45,
-                                    right: 45,
-                                  ),
-                                  child: TextFormField(
-                                    controller: passwordController,
-                                    obscureText: true,
-                                    decoration: const InputDecoration(
-                                      hintText: "Password",
-                                      hintStyle: TextStyle(fontSize: 14),
-                                      enabledBorder: UnderlineInputBorder(
-                                        borderSide: BorderSide(
-                                          color: Color(0xFF1FB198),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 7),
-                                Row(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        left: 18,
-                                        right: 12,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Checkbox(
-                                            value: rememberMe,
-                                            onChanged: (value) {
-                                              setState(() {
-                                                rememberMe = value!;
-                                              });
-                                              log("Remember me: $rememberMe");
-                                            },
-                                            activeColor: const Color(
-                                              0xFF1FB198,
-                                            ),
-                                          ),
-                                          const Text(
-                                            "Remember me",
-                                            style: TextStyle(fontSize: 12),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        if (selectedUserType ==
-                                            UserType.broker) {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      const ForgotPasswordScreen(), // Broker forgot password screen
-                                            ),
-                                          );
-                                          log(
-                                            "Navigated to Broker ForgotPasswordScreen",
-                                          );
-                                        } else {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      const tenentForgotPasswordScreen(), // Tenant forgot password screen
-                                            ),
-                                          );
-                                          log(
-                                            "Navigated to Tenant ForgotPasswordScreen",
-                                          );
-                                        }
-                                      },
-                                      child: const Text(
-                                        "Forget password?",
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                ElevatedButton(
-                                  onPressed: loginUser,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF1FB198),
-                                    padding: const EdgeInsets.only(
-                                      left: 40,
-                                      right: 40,
-                                      top: 10,
-                                      bottom: 10,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    elevation: 6,
-                                  ),
-                                  child: const Text(
-                                    "LOG IN",
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Text("Don't have an account ? "),
-                                    GestureDetector(
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder:
-                                                (context) =>
-                                                    const SignUpScreen(),
-                                          ),
-                                        );
-                                        log("Navigated to SignUpScreen");
-                                      },
-                                      child: const Text(
-                                        "SIGN UP",
-                                        style: TextStyle(
-                                          color: Color.fromRGBO(0, 0, 0, 1),
-                                          fontWeight: FontWeight.bold,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: Color.fromRGBO(
-                                            0,
-                                            0,
-                                            0,
-                                            1,
-                                          ),
-                                          decorationThickness: 1.00,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                        ),
+
+                        SizedBox(height: 20.h),
+
+                        ElevatedButton(
+                          onPressed: loginUser,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1FB198),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 50.w,
+                              vertical: 12.h,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15.r),
+                            ),
+                          ),
+                          child: Text(
+                            "LOG IN",
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
                         ),
-                      ),
+
+                        SizedBox(height: 16.h),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Don't have an account ? ",
+                              style: TextStyle(fontSize: 13.sp),
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SignUpScreen(),
+                                  ),
+                                );
+                              },
+                              child: Text(
+                                "Sign up",
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+
+                  SizedBox(height: 40.h),
+                ],
               ),
             ),
-            Positioned(
-              left: 150.28,
-              width: 121.15,
-              top: 196,
-              height: 162,
-              child: Image.asset('assets/images/SignIn_logo.png', height: 162),
+          ),
+
+          /// CENTER IMAGE
+          Positioned(
+            top: 200.h,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Image.asset('assets/images/SignIn_logo.png', height: 135.h),
+                SizedBox(height: 2.h),
+                Text(
+                  "Sign in",
+                  style: TextStyle(
+                    fontSize: 21.sp,
+                    fontWeight: FontWeight.bold,
+                    color: const Color.fromRGBO(18, 94, 81, 1),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bgCircle({required double top, required double left}) {
+    return Positioned(
+      top: top,
+      left: left,
+      child: Container(
+        width: 200.w,
+        height: 200.h,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Color(0x4D1FB198),
+        ),
+      ),
+    );
+  }
+
+  Widget _userTypeTab(String text, UserType type) {
+    final isSelected = selectedUserType == type;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() => selectedUserType = type);
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 8.h),
+          child: Center(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color:
+                    isSelected
+                  ? (type == UserType.tenant
+                      ? const Color(0xFFFF3D00)
+                      : const Color(0xFF1E2A3A))
+                  : const Color(0xFF9E9E9E),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _inputField(
+    TextEditingController controller,
+    String hint, {
+    bool obscure = false,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 10.h),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscure,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(fontSize: 14.sp),
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Color(0xFF1FB198)),
+          ),
         ),
       ),
     );

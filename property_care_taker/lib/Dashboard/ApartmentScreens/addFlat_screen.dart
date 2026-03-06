@@ -9,11 +9,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppartmentAddFlatScreen extends StatefulWidget {
   final String propertyId;
   final String propertyName;
+  final List<Map<String, dynamic>> existingFlats;
 
   const AppartmentAddFlatScreen({
     super.key,
     required this.propertyId,
     required this.propertyName,
+     required this.existingFlats,
   });
 
   @override
@@ -99,6 +101,23 @@ class _AppartmentAddFlatScreenState extends State<AppartmentAddFlatScreen> {
   }
 
   Future<void> addFlatToBackend() async {
+    final newFlatNumber = flatNumberController.text.trim();
+final newWing = wingController.text.trim();
+
+bool alreadyExists = widget.existingFlats.any((flat) =>
+    flat["flatNumber"].toString() == newFlatNumber &&
+    flat["wing"].toString() == newWing);
+
+if (alreadyExists) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text("Flat number already exists in this wing"),
+      backgroundColor: Colors.red,
+    ),
+  );
+  setState(() => _isSaving = false);
+  return;
+}
     setState(() => _isSaving = true);
 
     final prefs = await SharedPreferences.getInstance();
@@ -152,6 +171,37 @@ class _AppartmentAddFlatScreenState extends State<AppartmentAddFlatScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<bool> editApartmentFlatBackend(
+    String flatId,
+    String newFlatNumber,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    if (token == null) return false;
+
+    try {
+      final response = await http.put(
+        Uri.parse(ApiConstants.editApartmentFlat),
+        headers: {
+          "Authorization": "Bearer $token",
+          "x-access-token": token,
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode({"flatId": flatId, "flatNumber": newFlatNumber}),
+      );
+
+      log("EDIT FLAT STATUS => ${response.statusCode}");
+      log("EDIT FLAT BODY => ${response.body}");
+
+      return response.statusCode == 200 &&
+          jsonDecode(response.body)["success"] == true;
+    } catch (e) {
+      log("Edit flat error: $e");
+      return false;
     }
   }
 

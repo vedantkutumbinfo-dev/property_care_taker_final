@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenantFinal_screen.dart';
-
+import 'dart:developer';
 class TenentSuccessScreen extends StatelessWidget {
   final String propertyId;
   final String tenantId;
   final String tenantName;
+  final Map<String, dynamic> flatData;
   const TenentSuccessScreen({
-    super.key, 
-    required this.tenantId, 
-    required this.tenantName, 
-    required this.propertyId});
+  super.key,
+  required this.tenantId,
+  required this.tenantName,
+  required this.propertyId,
+  required this.flatData,
+});
 
   @override
   Widget build(BuildContext context) {
+    log("🔥 Received flatData in TenentSuccessScreen:");
+    log(flatData.toString());
     return Scaffold(
       backgroundColor: const Color(0xFF2E2E2E), 
       body: Center(
@@ -84,7 +89,7 @@ class TenentSuccessScreen extends StatelessWidget {
                                   builder:
                                   (context) => TenentFinalScreen(
                                     propertyId: propertyId,
-                                    tenantId: tenantId,
+                                    tenantId: tenantId, flatData: flatData,
                                     ),
                                   ),
                                   );

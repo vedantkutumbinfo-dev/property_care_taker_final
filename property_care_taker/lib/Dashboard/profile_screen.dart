@@ -8,6 +8,7 @@ import 'package:property_care_taker/Dashboard/qrViewScreen.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
 import 'dart:convert';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -20,10 +21,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   File? _image;
+  String? backendImageUrl;
   Map<String, dynamic>? settlementBankAccount;
 
   bool isEditing = false;
-  String selectedGender = "Male";
+  String? selectedGender;
 
   final businessNameController = TextEditingController();
   final nameController = TextEditingController();
@@ -38,6 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    fetchProfileFromBackend();
     loadUserData();
   }
 
@@ -53,12 +56,78 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.dispose();
   }
 
+  Future<void> fetchProfileFromBackend() async {
+    final userData = await UserPreferences.getUserData();
+    final token = userData['token'];
+    final brokerId = userData['userId'];
+
+    if (token == null || brokerId == null) return;
+
+    final url = Uri.parse(
+      "${ApiConstants.baseUrl}/broker/profile?id=$brokerId",
+    );
+
+    print("Fetching profile from backend...");
+
+    final response = await http.get(
+      url,
+      headers: {"Content-Type": "application/json", "x-access-token": token},
+    );
+
+    print("Fetch STATUS: ${response.statusCode}");
+    print("Fetch BODY: ${response.body}");
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      final brokerData = decoded['data'];
+
+      setState(() {
+        nameController.text = brokerData['name'] ?? '';
+        emailController.text = brokerData['email'] ?? '';
+        mobileController.text = brokerData['mobileNumber'] ?? '';
+        altMobileController.text = brokerData['altMoNo'] ?? '';
+        address1Controller.text = brokerData['address1'] ?? '';
+        address2Controller.text = brokerData['address2'] ?? '';
+        businessNameController.text = brokerData['businessName'] ?? '';
+        officeAddressController.text = brokerData['officeAddress'] ?? '';
+        selectedGender = brokerData['gender'] ?? "Male";
+      });
+
+      // Update local cache
+      await UserPreferences.saveUserData(
+        userId: brokerId,
+        token: token,
+        name: brokerData['name'] ?? '',
+        email: brokerData['email'] ?? '',
+        mobileNumber: brokerData['mobileNumber'] ?? '',
+        altMoNo: brokerData['altMoNo'],
+        address1: brokerData['address1'],
+        address2: brokerData['address2'],
+        businessName: brokerData['businessName'],
+        officeAddress: brokerData['officeAddress'],
+        gender: brokerData['gender'],
+      );
+      setState(() {
+        backendImageUrl = brokerData['profileImage'];
+        print("📸 Backend Image URL: $backendImageUrl");
+      });
+    }
+  }
+
   Future<void> loadUserData() async {
     final userData = await UserPreferences.getUserData();
+
+    print("USER DATA FROM PREFS: $userData"); // ✅ ADD THIS
+
     setState(() {
       nameController.text = userData['name'] ?? '';
       emailController.text = userData['email'] ?? '';
       mobileController.text = userData['mobileNumber'] ?? '';
+      altMobileController.text = userData['altMoNo'] ?? '';
+      address1Controller.text = userData['address1'] ?? '';
+      address2Controller.text = userData['address2'] ?? '';
+      businessNameController.text = userData['businessName'] ?? '';
+      officeAddressController.text = userData['officeAddress'] ?? '';
     });
   }
 
@@ -69,8 +138,10 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
 
       if (pickedFile != null) {
+        final imagePath = pickedFile.path;
+
         setState(() {
-          _image = File(pickedFile.path);
+          _image = File(imagePath);
         });
       }
     } catch (e) {
@@ -80,15 +151,22 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
   }
 
+  static Future<void> saveProfileImage(String path) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profileImage', path);
+  }
+
+  static Future<String?> getProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('profileImage');
+  }
+
   Future<void> _updateProfile() async {
-    
     final url = ApiConstants.brokerEditProfile;
 
     final userData = await UserPreferences.getUserData();
-    var token = userData['token'];
-    final brokerId = userData['id'];
-
-    log("Token: $token");
+    final token = userData['token'];
+    final brokerId = userData['userId'];
 
     if (token == null || token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -96,59 +174,67 @@ class _ProfileScreenState extends State<ProfileScreen>
       );
       return;
     }
-    log(
-      jsonEncode({
-        "id": brokerId,
-        "name": nameController.text,
-        "mobileNumber": mobileController.text,
-        "altMobile": altMobileController.text,
-        "email": emailController.text,
-        "address1": address1Controller.text,
-        "address2": address2Controller.text,
-        "gender": selectedGender,
-      }),
-    );
 
-    log(
-      "Headers: ${{'Content-Type': 'application/json', 'Authorization': 'Bearer $token'}}",
-    );
-    final response = await http.put(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-        'x-access-token': token,
-      },
-      body: jsonEncode({
-        "id": brokerId,
-        "name": nameController.text,
-        "mobileNumber": mobileController.text,
-        "altMobile": altMobileController.text,
-        "email": emailController.text,
-        "address1": address1Controller.text,
-        "address2": address2Controller.text,
-        "gender": selectedGender,
-      }),
-    );
-    log("Response status: ${response.statusCode}");
-    log("Response body: ${response.body}");
+    String? base64Image;
 
-    if (response.statusCode == 200) {
-      await UserPreferences.saveUserData(
-        token: token,
-        userId: brokerId ?? "",
-        name: nameController.text,
-        email: emailController.text,
-        mobileNumber: mobileController.text,
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully')),
-      );
-      Navigator.pop(context, true);
+    // ✅ Convert image to base64 if selected
+    if (_image != null) {
+      List<int> imageBytes = await _image!.readAsBytes();
+      String rawBase64 = base64Encode(imageBytes);
+
+      // Add MIME type prefix (VERY IMPORTANT)
+      base64Image = "data:image/jpeg;base64,$rawBase64";
+
+      print("📤 Sending image with prefix");
+      print("📤 IMAGE SELECTED");
+      print("Image path: ${_image!.path}");
+      print("Base64 length: ${base64Image.length}");
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to update profile')));
+      print("⚠️ No image selected");
+    }
+
+    final Map<String, dynamic> bodyData = {
+      "id": brokerId,
+      "name": nameController.text,
+      "mobileNumber": mobileController.text,
+      "altMoNo": altMobileController.text,
+      "email": emailController.text,
+      "address1": address1Controller.text,
+      "address2": address2Controller.text,
+      "gender": selectedGender,
+      "businessName": businessNameController.text,
+      "officeAddress": officeAddressController.text,
+    };
+
+    // ✅ Add image only if exists
+    if (base64Image != null) {
+      bodyData["profileImage"] = base64Image;
+    }
+    print("📤 SENDING DATA TO BACKEND:");
+
+    try {
+      final response = await http.put(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json', 'x-access-token': token},
+        body: jsonEncode(bodyData),
+      );
+      print("📥 RESPONSE STATUS: ${response.statusCode}");
+      print("📥 RESPONSE BODY: ${response.body}");
+
+      print("STATUS: ${response.statusCode}");
+      print("BODY: ${response.body}");
+
+      if (response.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Profile updated successfully')),
+        );
+      } else {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(response.body)));
+      }
+    } catch (e) {
+      print("ERROR: $e");
     }
   }
 
@@ -260,9 +346,10 @@ class _ProfileScreenState extends State<ProfileScreen>
           radius: 60,
           backgroundColor: Colors.grey[300],
           backgroundImage:
-              _image != null
-                  ? FileImage(_image!) as ImageProvider
-                  : const AssetImage('assets/images/profilePicDemo.png'),
+              backendImageUrl != null && backendImageUrl!.isNotEmpty
+                  ? NetworkImage("${ApiConstants.serverUrl}$backendImageUrl")
+                  : const AssetImage('assets/images/profilePicDemo.png')
+                      as ImageProvider,
         ),
         Positioned(
           top: 4,
@@ -305,7 +392,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       child: Column(
         children: [
           // 1. Business Name
-          _buildEditableField('Name', businessNameController),
+          _buildEditableField('Business Name', businessNameController),
 
           // 2. Name (tenant sees when they make payment)
           _buildEditableField('Name', nameController),

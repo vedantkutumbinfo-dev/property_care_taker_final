@@ -8,17 +8,19 @@ import 'package:property_care_taker/Dashboard/ApartmentScreens/addTenent_screen.
 import 'package:property_care_taker/Dashboard/ApartmentScreens/tenentSuccess_screen.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
 
 class TenantDocumentsScreen extends StatefulWidget {
   final String tenantId;
   final String tenantName;
   final String propertyId; // pass the property id
-
+  final Map<String, dynamic> flatData;
   const TenantDocumentsScreen({
     super.key,
     required this.tenantId,
     required this.tenantName,
     required this.propertyId,
+    required this.flatData,
   });
 
   @override
@@ -27,19 +29,20 @@ class TenantDocumentsScreen extends StatefulWidget {
 
 class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
     with SingleTickerProviderStateMixin {
+  DateTimeRange? _rentDateRange;
   late TabController _tabController;
 
   // Class-level controllers
   final TextEditingController _joiningDate = TextEditingController();
-  final TextEditingController _leavingDate = TextEditingController();
-  final TextEditingController _rentPaymentDate = TextEditingController();
   final TextEditingController _monthlyRent = TextEditingController();
   final TextEditingController _securityDeposit = TextEditingController();
   final TextEditingController _aadharNumber = TextEditingController();
 
-  final TextEditingController _identityProofController = TextEditingController();
+  final TextEditingController _identityProofController =
+      TextEditingController();
   final TextEditingController _addressProofController = TextEditingController();
-  final TextEditingController _rentAgreementController = TextEditingController();
+  final TextEditingController _rentAgreementController =
+      TextEditingController();
   final TextEditingController _tenantImageController = TextEditingController();
 
   // Store picked file paths
@@ -48,22 +51,72 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
   String? rentAgreementPath;
   String? tenantImagePath;
 
+ bool _validateOtherDetails() {
+  if (_monthlyRent.text.trim().isEmpty ||
+      _joiningDate.text.trim().isEmpty ||
+      _rentDateRange == null ||
+      _securityDeposit.text.trim().isEmpty ||
+      _aadharNumber.text.trim().isEmpty) {
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Please fill all the details completely"),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    return false;
+  }
+
+  return true;
+}
+
   @override
   void initState() {
     super.initState();
     log("TenantDocumentsScreen initialized for tenantId: ${widget.tenantId}");
+    log("🔥 Received flatData in TenantDocumentsScreen:");
+    log(widget.flatData.toString());
     _tabController = TabController(length: 3, vsync: this, initialIndex: 2);
 
-     _checkToken();
+    _checkToken();
+  }
+
+  Future<void> _pickRentDateRangeSimple() async {
+    final DateTime? start = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (start == null) return;
+
+    final DateTime? end = await showDatePicker(
+      context: context,
+      initialDate: start,
+      firstDate: start,
+      lastDate: DateTime(2100),
+    );
+
+    if (end == null) return;
+
+    setState(() {
+      _rentDateRange = DateTimeRange(start: start, end: end);
+    });
   }
 
   Future<void> _checkToken() async {
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString("token");
-  log("Token available at TenantDocumentsScreen: $token");
-}
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString("token");
+    log("Token available at TenantDocumentsScreen: $token");
+  }
 
-  Future<void> _pickDate(TextEditingController controller, String fieldName) async {
+  Future<void> _pickDate(
+    TextEditingController controller,
+    String fieldName,
+  ) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -76,8 +129,11 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
     }
   }
 
-  Widget _buildTextField(TextEditingController controller, String hint,
-      {bool expand = false}) {
+  Widget _buildTextField(
+    TextEditingController controller,
+    String hint, {
+    bool expand = false,
+  }) {
     final textField = TextField(
       controller: controller,
       decoration: InputDecoration(
@@ -116,39 +172,46 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
   }
 
   Widget _buildUploadField(
-      String hint, TextEditingController controller, void Function(String) onPicked) {
+    String hint,
+    TextEditingController controller,
+    void Function(String) onPicked,
+  ) {
     return Expanded(
       child: Row(
         children: [
           Expanded(
-            child: TextField(
-              controller: controller,
-              readOnly: true,
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: const TextStyle(fontSize: 14),
-                enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Color(0xFF00A187)),
-                ),
-                focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Color(0xFF00A187)),
+            child: GestureDetector(
+              onTap:
+                  () => _pickFileOrCamera(
+                    hint,
+                    controller,
+                    onPicked,
+                  ), // ✅ tap on textfield
+              child: AbsorbPointer(
+                child: TextField(
+                  controller: controller,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    hintText: hint,
+                    hintStyle: const TextStyle(fontSize: 14),
+                    enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color(0xFF00A187)),
+                    ),
+                    focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color(0xFF00A187)),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
           GestureDetector(
-            onTap: () async {
-              log("Picking file for $hint");
-              FilePickerResult? result = await FilePicker.platform.pickFiles(
-                type: FileType.any,
-              );
-              if (result != null) {
-                String filePath = result.files.single.path!;
-                controller.text = filePath;
-                onPicked(filePath);
-                log("Picked file for $hint: $filePath");
-              }
-            },
+            onTap:
+                () => _pickFileOrCamera(
+                  hint,
+                  controller,
+                  onPicked,
+                ), // ✅ icon tap also works
             child: Image.asset(
               "assets/images/uploadIcon.png",
               width: 30,
@@ -159,39 +222,40 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
       ),
     );
   }
-  
+
   Future<void> _saveTenantDocuments() async {
-  try {
-    log("======== SAVE TENANT DOCUMENTS START ========");
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString("token");
 
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString("token");
+      if (token == null || token.isEmpty) {
+        log("Token is null or empty. Redirecting to login...");
+        return;
+      }
 
-    if (token == null || token.isEmpty) {
-      log("Token is null or empty. Redirecting to login...");
-      return;
-    }
+      // New helper to encode a file as base64 string with prefix, or empty string if no file
+      Future<String> encodeFileBase64(String? path) async {
+        if (path == null) return "";
+        final file = File(path);
+        if (!await file.exists()) return "";
+        final bytes = await file.readAsBytes();
 
-    // New helper to encode a file as base64 string with prefix, or empty string if no file
-    Future<String> encodeFileBase64(String? path) async {
-      if (path == null) return "";
-      final file = File(path);
-      if (!await file.exists()) return "";
-      final bytes = await file.readAsBytes();
+        // Determine mime type based on extension
+        String mimeType = "image/jpeg"; // default fallback
+        final ext = path.split('.').last.toLowerCase();
+        if (ext == 'png') {
+          mimeType = 'image/png';
+        } else if (ext == 'jpg' || ext == 'jpeg')
+          mimeType = 'image/jpeg';
+        else if (ext == 'pdf')
+          mimeType = 'application/pdf';
+        // Add other mime types if needed
 
-      // Determine mime type based on extension
-      String mimeType = "image/jpeg"; // default fallback
-      final ext = path.split('.').last.toLowerCase();
-      if (ext == 'png') {
-        mimeType = 'image/png';
-      } else if (ext == 'jpg' || ext == 'jpeg') mimeType = 'image/jpeg';
-      else if (ext == 'pdf') mimeType = 'application/pdf';
-      // Add other mime types if needed
+        final base64Str = base64Encode(bytes);
+        return "data:$mimeType;base64,$base64Str";
+      }
 
-      final base64Str = base64Encode(bytes);
-      return "data:$mimeType;base64,$base64Str";
-    }
-    String? convertDateToIso(String dateStr) {
+      String? convertDateToIso(String dateStr) {
         if (dateStr.isEmpty) return null;
         try {
           final parts = dateStr.split('/');
@@ -206,61 +270,119 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
         }
       }
 
+      // Build request body with base64 encoded files or empty string
+      Map<String, dynamic> requestBody = {
+        "id": widget.tenantId,
+        "propertyId": widget.propertyId,
+        "monthlyRent": _monthlyRent.text,
+        "joiningDate": convertDateToIso(_joiningDate.text) ?? "",
+        "securityDeposite": _securityDeposit.text,
+        "startRentPayDate":
+            _rentDateRange != null
+                ? _rentDateRange!.start.toIso8601String().split('T').first
+                : "",
 
-    // Build request body with base64 encoded files or empty string
-    Map<String, dynamic> requestBody = {
-      "id": widget.tenantId,
-      "propertyId": widget.propertyId,
-      "monthlyRent": _monthlyRent.text,
-      "securityDeposit": _securityDeposit.text,
-      "joiningDate": convertDateToIso(_joiningDate.text) ?? "",
-      "leavingDate": convertDateToIso(_leavingDate.text) ?? "",
-      "rentPaymentDate": convertDateToIso(_rentPaymentDate.text) ?? "",
-      "aadharNumber": _aadharNumber.text,
-      "identityProof": await encodeFileBase64(identityProofPath),
-      "addressProof": await encodeFileBase64(addressProofPath),
-      "rentAgreement": await encodeFileBase64(rentAgreementPath),
-      "profileImage": await encodeFileBase64(tenantImagePath),
-    };
+        "endRentPayDate":
+            _rentDateRange != null
+                ? _rentDateRange!.end.toIso8601String().split('T').first
+                : "",
+        "aadhaarNumber": _aadharNumber.text,
+        "identityProof": await encodeFileBase64(identityProofPath),
+        "addressProof": await encodeFileBase64(addressProofPath),
+        "rentAgreement": await encodeFileBase64(rentAgreementPath),
+        "profileImage": await encodeFileBase64(tenantImagePath),
+      };
 
-    log("Sending Payload: ${jsonEncode(requestBody)}");
+      log("Sending Payload: ${jsonEncode(requestBody)}");
 
-    final url = Uri.parse(ApiConstants.tenantDocs);
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-access-token': token,
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode(requestBody),
-    );
-
-    log("Response Status: ${response.statusCode}");
-    log("Response Body: ${response.body}");
-
-    if (response.statusCode == 200) {
-      log("Tenant updated successfully");
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => TenentSuccessScreen(
-            propertyId: widget.propertyId,
-            tenantId: widget.tenantId,
-            tenantName: widget.tenantName,
-          ),
-        ),
+      final url = Uri.parse(ApiConstants.tenantDocs);
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-access-token': token,
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(requestBody),
       );
-    } else {
-      log("Failed to update tenant: ${response.statusCode}");
+
+      log("Response Status: ${response.statusCode}");
+      log("Response Body: ${response.body}");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        log("Tenant updated successfully");
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) => TenentSuccessScreen(
+                  propertyId: widget.propertyId,
+                  tenantId: widget.tenantId,
+                  tenantName: widget.tenantName,
+                  flatData: widget.flatData, // pass it
+                ),
+          ),
+        );
+      } else {
+        log("Failed to update tenant: ${response.statusCode}");
+        log("Server message: ${response.body}");
+      }
+
+      log("======== SAVE TENANT DOCUMENTS END ========");
+    } catch (e) {
+      log("Error saving tenant: $e");
     }
-
-    log("======== SAVE TENANT DOCUMENTS END ========");
-  } catch (e) {
-    log("Error saving tenant: $e");
   }
-}
 
+  Future<void> _pickFileOrCamera(
+    String hint,
+    TextEditingController controller,
+    void Function(String) onPicked,
+  ) async {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera),
+                title: const Text("Camera"),
+                onTap: () async {
+                  Navigator.pop(context);
+                  final picker = ImagePicker();
+                  final XFile? image = await picker.pickImage(
+                    source: ImageSource.camera,
+                  );
+                  if (image != null) {
+                    controller.text = image.path;
+                    onPicked(image.path);
+                    log("Camera image picked for $hint: ${image.path}");
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text("Gallery / Files"),
+                onTap: () async {
+                  Navigator.pop(context);
+                  FilePickerResult? result = await FilePicker.platform
+                      .pickFiles(type: FileType.any);
+                  if (result != null) {
+                    final path = result.files.single.path!;
+                    controller.text = path;
+                    onPicked(path);
+                    log("File picked for $hint: $path");
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -336,22 +458,53 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
                           ),
                         ),
                         const SizedBox(height: 8),
-                        _buildTextField(_monthlyRent, "Monthly Rent (Amount in rupees)"),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            _buildDateField("Joining date", _joiningDate),
-                            const SizedBox(width: 16),
-                            _buildDateField("Leaving date", _leavingDate),
-                          ],
+                        _buildTextField(
+                          _monthlyRent,
+                          "Monthly Rent (Amount in rupees)",
                         ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            _buildDateField("Rent Payment Date", _rentPaymentDate),
+                            _buildDateField("Joining date", _joiningDate),
+                          ],
+                        ),
+
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                readOnly: true,
+                                onTap: _pickRentDateRangeSimple,
+                                decoration: const InputDecoration(
+                                  hintText: "Rent Payment Range",
+                                  suffixIcon: Icon(Icons.calendar_month),
+                                  enabledBorder: UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0xFF00A187),
+                                    ),
+                                  ),
+                                  focusedBorder: UnderlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0xFF00A187),
+                                    ),
+                                  ),
+                                ),
+                                controller: TextEditingController(
+                                  text:
+                                      _rentDateRange == null
+                                          ? ""
+                                          : "${_rentDateRange!.start.day}/${_rentDateRange!.start.month}/${_rentDateRange!.start.year} - "
+                                              "${_rentDateRange!.end.day}/${_rentDateRange!.end.month}/${_rentDateRange!.end.year}",
+                                ),
+                              ),
+                            ),
                             const SizedBox(width: 16),
-                            _buildTextField(_securityDeposit, "Security Deposit",
-                                expand: true),
+                            _buildTextField(
+                              _securityDeposit,
+                              "Security Deposite",
+                              expand: true,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 24),
@@ -367,21 +520,33 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            _buildUploadField("Identity Proof", _identityProofController,
-                                (path) => identityProofPath = path),
+                            _buildUploadField(
+                              "Identity Proof",
+                              _identityProofController,
+                              (path) => identityProofPath = path,
+                            ),
                             const SizedBox(width: 16),
-                            _buildUploadField("Address Proof", _addressProofController,
-                                (path) => addressProofPath = path),
+                            _buildUploadField(
+                              "Address Proof",
+                              _addressProofController,
+                              (path) => addressProofPath = path,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            _buildUploadField("Rent Agreement", _rentAgreementController,
-                                (path) => rentAgreementPath = path),
+                            _buildUploadField(
+                              "Rent Agreement",
+                              _rentAgreementController,
+                              (path) => rentAgreementPath = path,
+                            ),
                             const SizedBox(width: 16),
-                            _buildUploadField("Tenant Image", _tenantImageController,
-                                (path) => tenantImagePath = path),
+                            _buildUploadField(
+                              "Tenant Image",
+                              _tenantImageController,
+                              (path) => tenantImagePath = path,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 32),
@@ -397,7 +562,11 @@ class _TenantDocumentsScreenState extends State<TenantDocumentsScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            onPressed: _saveTenantDocuments,
+                            onPressed: () {
+                              if (_validateOtherDetails()) {
+                                _saveTenantDocuments();
+                              }
+                            },
                             child: const Text(
                               "SAVE",
                               style: TextStyle(

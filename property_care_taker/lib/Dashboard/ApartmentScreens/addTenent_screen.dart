@@ -20,7 +20,8 @@ class AddTenantApartmentScreen extends StatefulWidget {
   });
 
   @override
-  State<AddTenantApartmentScreen> createState() => _AddTenantApartmentScreenState();
+  State<AddTenantApartmentScreen> createState() =>
+      _AddTenantApartmentScreenState();
 
   /// Helper for detail row
   static Widget _buildDetailRow(String label, String value) {
@@ -74,7 +75,7 @@ class _AddTenantApartmentScreenState extends State<AddTenantApartmentScreen> {
         "mobileNumber": mobileController.text,
         "altMobileNumber": alternateController.text,
         "email": emailController.text,
-        "address": ownerAddressController.text,
+        "address1": ownerAddressController.text,
         "flatId": widget.flatData["flatId"] ?? "",
       };
 
@@ -99,6 +100,22 @@ class _AddTenantApartmentScreenState extends State<AddTenantApartmentScreen> {
           final tenantId = data["data"]["_id"];
           final tenantName = data["data"]["name"];
 
+          // 🔹 UPDATE FLAT STATUS + LINK TENANT
+          await http.put(
+            Uri.parse(ApiConstants.editApartmentFlat),
+            headers: {
+              "Authorization": "Bearer $token",
+              "x-access-token": token,
+              "Content-Type": "application/json",
+            },
+            body: jsonEncode({
+              "appartmentId": widget.propertyId,
+              "wing": widget.flatData["wing"],
+              "flatId": widget.flatData["flatId"],
+              "bookedTenentId": tenantId,
+            }),
+          );
+
           // 🔹 Save for later use
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('tenantId', tenantId);
@@ -114,6 +131,7 @@ class _AddTenantApartmentScreenState extends State<AddTenantApartmentScreen> {
                     tenantId: tenantId,
                     tenantName: tenantName,
                     propertyId: widget.propertyId,
+                     flatData: widget.flatData,
                   ),
             ),
           );
@@ -138,207 +156,219 @@ class _AddTenantApartmentScreenState extends State<AddTenantApartmentScreen> {
   @override
   Widget build(BuildContext context) {
     log(" Received flatData in AddTenantApartmentScreen: ${widget.flatData}");
-    log(" Received propertyId in AddTenantApartmentScreen: ${widget.propertyId}");
+    log(
+      " Received propertyId in AddTenantApartmentScreen: ${widget.propertyId}",
+    );
     return Scaffold(
+      backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Builder(
-              builder:
-                  (context) => Container(
-                    color: const Color.fromRGBO(31, 177, 152, 1),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Back arrow (aligned left)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => ApartmentFlatTenentDetailsScreen(
-                                        flatData: widget.flatData,
-                                        propertyId: '',
-                                      ),
-                                ),
-                              );
-                            },
-                            child: const Icon(
-                              Icons.arrow_back,
-                              size: 30,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
 
-                        // Title (centered)
-                        const Text(
-                          'ADD TENANT',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+          child: Container(
+            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Builder(
+                  builder:
+                      (context) => Container(
+                        color: const Color.fromRGBO(31, 177, 152, 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
                         ),
-                      ],
-                    ),
-                  ),
-            ),
-            const SizedBox(height: 8),
-
-            /// Tab Indicator (Only one active tab: House)
-            Container(
-              decoration: const BoxDecoration(),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        const Text(
-                          "House",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF00A187),
-                          ),
-                        ),
-                        Stack(
+                        child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            const Divider(thickness: 1.5),
-                            Container(
-                              width: 45,
-                              height: 2,
-                              color: Color.fromRGBO(31, 177, 152, 1),
+                            // Back arrow (aligned left)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              ApartmentFlatTenentDetailsScreen(
+                                                flatData: widget.flatData,
+                                                propertyId: '',
+                                              ),
+                                    ),
+                                  );
+                                },
+                                child: const Icon(
+                                  Icons.arrow_back,
+                                  size: 30,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+
+                            // Title (centered)
+                            const Text(
+                              'ADD TENANT',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+                      ),
+                ),
+                const SizedBox(height: 8),
 
-            /// Flat Details Section
-            Padding(
-              padding: const EdgeInsets.only(left: 26),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    "FLAT DETAILS",
+                /// Tab Indicator (Only one active tab: House)
+                Container(
+                  decoration: const BoxDecoration(),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            const Text(
+                              "Apartment",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF00A187),
+                              ),
+                            ),
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                const Divider(thickness: 1.5),
+                                Container(
+                                  width: 45,
+                                  height: 2,
+                                  color: Color.fromRGBO(31, 177, 152, 1),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                /// Flat Details Section
+                Padding(
+                  padding: const EdgeInsets.only(left: 26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "FLAT DETAILS",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromRGBO(18, 94, 81, 1),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      AddTenantApartmentScreen._buildDetailRow(
+                        "Property Name",
+                        widget.flatData["propertyName"] ?? "N/A",
+                      ),
+                      AddTenantApartmentScreen._buildDetailRow(
+                        "Wing",
+                        widget.flatData["wing"]?.toString() ?? "N/A",
+                      ),
+                      AddTenantApartmentScreen._buildDetailRow(
+                        "Flat Number",
+                        widget.flatData["flatNumber"]?.toString() ?? "N/A",
+                      ),
+                      AddTenantApartmentScreen._buildDetailRow(
+                        "Type of Flat",
+                        widget.flatData["flatType"] ?? "N/A",
+                      ),
+                      AddTenantApartmentScreen._buildDetailRow(
+                        "Address",
+                        "${widget.flatData["propertyAddress1"] ?? ""}, ${widget.flatData["propertyAddress2"] ?? ""}",
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 40),
+
+                /// Tenant Details Section
+                Padding(
+                  padding: const EdgeInsets.only(left: 26),
+                  child: const Text(
+                    "TENANT DETAILS",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Color.fromRGBO(18, 94, 81, 1),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  AddTenantApartmentScreen._buildDetailRow(
-                    "Property Name",
-                    widget.flatData["propertyName"] ?? "N/A",
-                  ),
-                  AddTenantApartmentScreen._buildDetailRow(
-                    "Wing",
-                    widget.flatData["wing"]?.toString() ?? "N/A",
-                  ),
-                  AddTenantApartmentScreen._buildDetailRow(
-                    "Flat Number",
-                    widget.flatData["flatNumber"]?.toString() ?? "N/A",
-                  ),
-                  AddTenantApartmentScreen._buildDetailRow(
-                    "Type of Flat",
-                    widget.flatData["flatType"] ?? "N/A",
-                  ),
-                  AddTenantApartmentScreen._buildDetailRow(
-                    "Address",
-                    "${widget.flatData["propertyAddress1"] ?? ""}, ${widget.flatData["propertyAddress2"] ?? ""}",
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 40),
-
-            /// Tenant Details Section
-            Padding(
-              padding: const EdgeInsets.only(left: 26),
-              child: const Text(
-                "TENANT DETAILS",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color.fromRGBO(18, 94, 81, 1),
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.only(left: 26, right: 26),
-              child: Column(
-                children: [
-                  CustomTextField(
-                    label: 'Tenant Name',
-                    controller: ownerNameController,
-                  ),
-                  Row(
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.only(left: 26, right: 26),
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: CustomTextField(
-                          label: 'Mobile Number',
-                          controller: mobileController,
-                        ),
+                      CustomTextField(
+                        label: 'Tenant Name',
+                        controller: ownerNameController,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: CustomTextField(
-                          label: 'Alternate Number',
-                          controller: alternateController,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: CustomTextField(
+                              label: 'Mobile Number',
+                              controller: mobileController,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: CustomTextField(
+                              label: 'Alternate Number',
+                              controller: alternateController,
+                            ),
+                          ),
+                        ],
                       ),
+                      CustomTextField(
+                        label: 'Email Id',
+                        controller: emailController,
+                      ),
+                      CustomTextField(
+                        label: 'Address',
+                        controller: ownerAddressController,
+                      ),
+                      const SizedBox(height: 20),
                     ],
                   ),
-                  CustomTextField(
-                    label: 'Email Id',
-                    controller: emailController,
-                  ),
-                  CustomTextField(
-                    label: 'Address',
-                    controller: ownerAddressController,
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
+                ),
 
-            /// Save & Next Button
-            Center(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Color.fromRGBO(39, 55, 77, 1),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+                /// Save & Next Button
+                Center(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color.fromRGBO(39, 55, 77, 1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    onPressed: _saveTenant,
+                    child: const Text(
+                      "SAVE & NEXT",
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ),
-                onPressed: _saveTenant,
-                child: const Text(
-                  "SAVE & NEXT",
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

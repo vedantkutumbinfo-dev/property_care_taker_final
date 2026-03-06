@@ -40,7 +40,7 @@ class _PGDetailsScreenState extends State<PGDetailsScreen> {
     }
     final url = Uri.parse("${ApiConstants.fetchPGById}?id=$id");
 
-    final response = await http.get(
+    final response = await http.post(
        url,
       headers: {
         'Content-Type': 'application/json',

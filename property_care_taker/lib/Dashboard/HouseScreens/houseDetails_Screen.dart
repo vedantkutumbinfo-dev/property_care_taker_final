@@ -80,7 +80,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
         'mobile': house['mobileNumber']?.toString() ?? '',
         'alternateMobile': house['altMoNo']?.toString() ?? '',
         'ownerAddress': house['ownerAddress']?.toString() ?? '',
-        'wing': '', // Not in your backend
+        
         'flatNumber': '',
         'flatType': '',
       };
@@ -260,7 +260,7 @@ class _HouseDetailsScreenState extends State<HouseDetailsScreen> {
               ),
           
               buildDetailRow("Name", houseDetails?['name']),
-              buildDetailRow("Wing", houseDetails?['wing']),
+              
               buildDetailRow("Type of Flat", houseDetails?['flatType']),
               buildDetailRow("Flat Number", houseDetails?['flatNumber']),
               buildDetailRow("Address", houseDetails?['address']),

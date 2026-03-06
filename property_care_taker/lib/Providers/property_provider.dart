@@ -99,6 +99,25 @@ class PropertyProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void removeProperty(dynamic id) {
+  _properties.removeWhere(
+    (p) => p['id'].toString() == id.toString(),
+  );
+  notifyListeners();
+}
+
+void updatePropertyName(dynamic id, String newName) {
+  final index = _properties.indexWhere(
+    (p) => p['id'].toString() == id.toString(),
+  );
+
+  if (index != -1) {
+    _properties[index]['name'] = newName;
+    notifyListeners();
+  }
+}
+
+
   
 
   

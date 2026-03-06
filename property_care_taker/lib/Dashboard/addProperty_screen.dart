@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:property_care_taker/Dashboard/ApartmentScreens/appartmentInfo_screen.dart';
 import 'package:property_care_taker/Dashboard/HouseScreens/houseInfo_screen.dart';
 import 'package:property_care_taker/Dashboard/PGScreens/pgInfo_screen.dart';
+import 'package:property_care_taker/Dashboard/home_Screen.dart';
 import 'package:property_care_taker/Dashboard/propertiesList_screen.dart';
 
 class AddPropertyScreen extends StatefulWidget {
@@ -13,7 +14,11 @@ class AddPropertyScreen extends StatefulWidget {
 
 class _AddPropertyScreenState extends State<AddPropertyScreen> {
   String? selectedOption;
-  Map<String, bool> hoverStates = {'Apartment': false, 'House': false, 'PG': false};
+  Map<String, bool> hoverStates = {
+    'Apartment': false,
+    'House': false,
+    'PG': false,
+  };
 
   Future<void> _navigateAndReturn(BuildContext context, Widget screen) async {
     final result = await Navigator.push(
@@ -22,7 +27,11 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
     );
 
     if (result != null && result is Map<String, dynamic>) {
-      Navigator.pop(context, result); // Pass result back to PropertyListScreen
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => HomeScreen()),
+        (route) => false, // removes ALL previous routes
+      );
     }
   }
 
@@ -35,7 +44,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
             Builder(
               builder:
                   (context) => Container(
-                    color:const Color.fromRGBO(31, 177, 152, 1),
+                    color: const Color.fromRGBO(31, 177, 152, 1),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
@@ -48,15 +57,13 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                           alignment: Alignment.centerLeft,
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
+                              Navigator.pushAndRemoveUntil(
                                 context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) =>
-                                          PropertyListScreen(),
-                                ),
+                                MaterialPageRoute(builder: (_) => HomeScreen()),
+                                (route) => false,
                               );
                             },
+
                             child: const Icon(
                               Icons.arrow_back,
                               size: 30,
@@ -64,7 +71,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                             ),
                           ),
                         ),
-        
+
                         // Title (centered)
                         const Text(
                           'ADD NEW PROPERTY',
@@ -91,7 +98,11 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                     label: 'Apartment',
                     isSelected: selectedOption == 'Apartment',
                     isHovered: hoverStates['Apartment'] ?? false,
-                    onTap: () => _navigateAndReturn(context, const AppartmentInfoScreen()),
+                    onTap:
+                        () => _navigateAndReturn(
+                          context,
+                          const AppartmentInfoScreen(),
+                        ),
                     onHoverChanged: (isHovering) {
                       setState(() {
                         hoverStates['Apartment'] = isHovering;
@@ -105,7 +116,11 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                     label: 'House',
                     isSelected: selectedOption == 'House',
                     isHovered: hoverStates['House'] ?? false,
-                    onTap: () => _navigateAndReturn(context, const HouseInfoScreen()),
+                    onTap:
+                        () => _navigateAndReturn(
+                          context,
+                          const HouseInfoScreen(),
+                        ),
                     onHoverChanged: (isHovering) {
                       setState(() {
                         hoverStates['House'] = isHovering;
@@ -119,7 +134,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                     label: 'PG',
                     isSelected: selectedOption == 'PG',
                     isHovered: hoverStates['PG'] ?? false,
-                    onTap: () => _navigateAndReturn(context, const PGInfoScreen()),
+                    onTap:
+                        () => _navigateAndReturn(context, const PGInfoScreen()),
                     onHoverChanged: (isHovering) {
                       setState(() {
                         hoverStates['PG'] = isHovering;
@@ -158,11 +174,15 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                 height: 20,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isSelected ? const Color.fromRGBO(18, 94, 81, 1) : Colors.white,
+                  color:
+                      isSelected
+                          ? const Color.fromRGBO(18, 94, 81, 1)
+                          : Colors.white,
                   border: Border.all(
-                    color: isSelected || isHovered
-                        ? const Color.fromRGBO(18, 94, 81, 1)
-                        : const Color.fromRGBO(133, 133, 133, 1),
+                    color:
+                        isSelected || isHovered
+                            ? const Color.fromRGBO(18, 94, 81, 1)
+                            : const Color.fromRGBO(133, 133, 133, 1),
                     width: 5.0,
                   ),
                 ),
@@ -174,9 +194,10 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                   fontFamily: 'Poppins',
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: isSelected || isHovered
-                      ? const Color.fromRGBO(18, 94, 81, 1)
-                      : const Color.fromRGBO(133, 133, 133, 1),
+                  color:
+                      isSelected || isHovered
+                          ? const Color.fromRGBO(18, 94, 81, 1)
+                          : const Color.fromRGBO(133, 133, 133, 1),
                 ),
               ),
             ],

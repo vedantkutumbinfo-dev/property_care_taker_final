@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Screens/otp_screen.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
-
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -25,15 +25,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-  final Uri url = Uri.parse(ApiConstants.brokerForgotPassword);
-
+    final Uri url = Uri.parse(ApiConstants.brokerForgotPassword);
 
     try {
       final response = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
-          "userName": mobile, 
+          "userName": mobile,
         }),
       );
 
@@ -46,16 +45,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OTPScreen(mobileNumber: mobile,),
+            builder: (_) => OTPScreen(mobileNumber: mobile),
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(responseData['message'] ?? 'Failed to send OTP')),
+          SnackBar(
+            content:
+                Text(responseData['message'] ?? 'Failed to send OTP'),
+          ),
         );
       }
-    } catch (e) {
-      print("Error: $e");
+    } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Error sending OTP')),
       );
@@ -69,12 +70,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       backgroundColor: const Color(0xFFE7F4F1),
       body: Stack(
         children: [
+          /// Background Circles
           Positioned(
-            top: -70,
+            top: -70.h,
             left: 0,
             child: Container(
-              width: 200,
-              height: 200,
+              width: 200.w,
+              height: 200.w,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color(0x4D1FB198),
@@ -83,128 +85,150 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
           Positioned(
             top: 0,
-            left: -100,
+            left: -100.w,
             child: Container(
-              width: 200,
-              height: 200,
+              width: 200.w,
+              height: 200.w,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color(0x4D1FB198),
               ),
             ),
           ),
+
           SafeArea(
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const SizedBox(height: 90),
-                  Column(
-                    children: [
-                      Image.asset('assets/images/splash_logo.png', height: 65),
-                      const SizedBox(height: 8),
-                      const Text(
-                        "Property Care Taker",
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E3D3D),
-                          fontFamily: 'Poppins',
-                        ),
-                      ),
-                    ],
+                  SizedBox(height: 90.h),
+
+                  /// Logo
+                  Image.asset(
+                    'assets/images/splash_logo.png',
+                    height: 65.h,
                   ),
-                  const SizedBox(height: 30),
-                  Center(
-                    child: Container(
-                      width: 386,
-                      height: 375,
-                      margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color.fromRGBO(0, 0, 0, 0.25),
-                            blurRadius: 30,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const SizedBox(height: 16),
-                          const Text(
+                  SizedBox(height: 8.h),
+                  Text(
+                    "Property Care Taker",
+                    style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF1E3D3D),
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+
+                  SizedBox(height: 30.h),
+
+                  /// Card
+                  Container(
+                    width: 1.sw,
+                    margin: EdgeInsets.symmetric(horizontal: 24.w),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 28.h,
+                    ),
+                    constraints: BoxConstraints(maxWidth: 390.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromRGBO(0, 0, 0, 0.25),
+                          blurRadius: 30.r,
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Text(
                             "Forget Password",
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 18.sp,
                               fontWeight: FontWeight.bold,
                               fontFamily: 'Poppins',
-                              color: Color(0xFF1E3D3D),
+                              color: const Color(0xFF1E3D3D),
                             ),
                           ),
-                          const SizedBox(height: 43),
-                          const Padding(
-                            padding: EdgeInsets.only(left: 8),
-                            child: Row(
-                              children: [
-                                Text(
-                                  "Please Enter Your Mobile Number",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xFF707070),
-                                    fontFamily: 'Poppins',
-                                  ),
-                                  textAlign: TextAlign.center,
+                        ),
+
+                        SizedBox(height: 36.h),
+
+                        Text(
+                          "Please Enter Your Mobile Number",
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            color: const Color(0xFF707070),
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+
+                        SizedBox(height: 10.h),
+
+                        /// Mobile Input
+                        TextField(
+                          controller: _mobileController,
+                          keyboardType: TextInputType.phone,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 14.h,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(12.r),
+                              borderSide: const BorderSide(
+                                color:
+                                    Color.fromRGBO(31, 177, 152, 1),
+                                width: 1.5,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(12.r),
+                              borderSide: const BorderSide(
+                                color:
+                                    Color.fromRGBO(31, 177, 152, 1),
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 48.h),
+
+                        /// Send OTP Button
+                        Center(
+                          child: SizedBox(
+                            width: 220.w,
+                            height: 42.h,
+                            child: ElevatedButton(
+                              onPressed: _sendOtp,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    const Color(0xFF1FB198),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(15.r),
                                 ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          TextField(
-                            controller: _mobileController,
-                            keyboardType: TextInputType.phone,
-                            decoration: InputDecoration(
-                              enabledBorder: const OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: Color.fromRGBO(31, 177, 152, 1),
-                                  width: 1.5,
+                                elevation: 6,
+                              ),
+                              child: Text(
+                                "SEND OTP",
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Poppins',
+                                  color: Colors.white,
                                 ),
                               ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(24),
-                                borderSide: const BorderSide(
-                                  color: Color.fromRGBO(31, 177, 152, 1),
-                                  width: 2,
-                                ),
-                              ),
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                             ),
                           ),
-                          const SizedBox(height: 55),
-                          ElevatedButton(
-                            onPressed: _sendOtp,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1FB198),
-                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              elevation: 6,
-                            ),
-                            child: const Text(
-                              "SEND OTP",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

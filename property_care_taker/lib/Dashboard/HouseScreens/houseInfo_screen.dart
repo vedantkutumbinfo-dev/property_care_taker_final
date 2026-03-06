@@ -17,7 +17,7 @@ class HouseInfoScreen extends StatefulWidget {
 
 class _HouseInfoScreenState extends State<HouseInfoScreen> {
   final TextEditingController buildingNameController = TextEditingController();
-  final TextEditingController wingController = TextEditingController();
+
   final TextEditingController typeController = TextEditingController();
   final TextEditingController houseController = TextEditingController();
   final TextEditingController address1Controller = TextEditingController();
@@ -33,7 +33,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
   @override
   void dispose() {
     buildingNameController.dispose();
-    wingController.dispose();
+    
     typeController.dispose();
     houseController.dispose();
     address1Controller.dispose();
@@ -190,13 +190,8 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                     const SizedBox(height: 17),
                     Row(
                       children: [
-                        Expanded(
-                          child: CustomTextField(
-                            label: 'Wing',
-                            controller: wingController,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
+                        
+                        
                         Expanded(
                           child: CustomTextField(
                             label: 'Type of Flat',
@@ -303,7 +298,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                             'ownerAddress': ownerAddressController.text,
                             'flats': [
                               {
-                                'wing': wingController.text,
+                                
                                 'flatNumber': houseController.text,
                                 'flatType': typeController.text,
                               },
@@ -339,7 +334,7 @@ class _HouseInfoScreenState extends State<HouseInfoScreen> {
                                   detail['flats'].isNotEmpty) {
                                 final flat = detail['flats'][0];
                                 normalizedData.addAll({
-                                  'wing': detail['wing']?.toString() ?? '',
+                                  
                                   'flatNumber':
                                       flat['flatNumber']?.toString() ?? '',
                                   'flatType':

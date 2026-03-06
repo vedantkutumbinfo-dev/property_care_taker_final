@@ -27,7 +27,7 @@ class _ApartmentFlatTenentDetailsScreenState extends State<ApartmentFlatTenentDe
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
     log("Received flatData in details screen: ${widget.flatData}");
     log("Received propertyId in details screen: ${widget.propertyId}");
   }
@@ -67,8 +67,18 @@ class _ApartmentFlatTenentDetailsScreenState extends State<ApartmentFlatTenentDe
   // ---------- Bottom Navigation ----------
   Widget _buildBottomNavigationBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      color: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        color: Colors.white,
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 6,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List.generate(4, (index) {
@@ -93,19 +103,25 @@ class _ApartmentFlatTenentDetailsScreenState extends State<ApartmentFlatTenentDe
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  isSelected ? selectedIcons[index] : icons[index],
-                  width: 33,
-                  height: 44,
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Image.asset(
+                    isSelected ? selectedIcons[index] : icons[index],
+                    fit: BoxFit.contain,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                isSelected
-                    ? const Icon(
-                      Icons.arrow_drop_up,
-                      color: Colors.black,
-                      size: 20,
-                    )
-                    : const SizedBox(height: 20),
+                SizedBox(
+                  height: 4,
+                  child:
+                      isSelected
+                          ? const Icon(
+                            Icons.arrow_drop_up,
+                            color: Colors.black,
+                            size: 20,
+                          )
+                          : null,
+                ),
               ],
             ),
           );
@@ -225,7 +241,6 @@ class _ApartmentFlatTenentDetailsScreenState extends State<ApartmentFlatTenentDe
                     indicatorColor: const Color(0xFF1FB198),
                     tabs: const [
                       Tab(text: "Apartment Details"),
-                      Tab(text: "Tenant History"),
                       Tab(text: "Ledger"),
                     ],
                   ),
@@ -343,23 +358,7 @@ class _ApartmentFlatTenentDetailsScreenState extends State<ApartmentFlatTenentDe
                         ],
                       ),
 
-                      // Tenant History Tab
-                      Column(
-                        children: [
-                          const Center(child: Text("Tenant History Data")),
-                          SizedBox(height: 400,),
-                          /// Bottom decorative image
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Image.asset(
-                              'assets/images/addProperty.png',
-                              height: 262,
-                              width: 570,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ],
-                      ),
+                      
 
                       // --------- Tab 3: Ledger ---------
                       SingleChildScrollView(

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:property_care_taker/Dashboard/ApartmentScreens/Demo_Screen.dart';
-import 'package:property_care_taker/Dashboard/addTenant_screen.dart';
+import 'package:property_care_taker/Dashboard/Tenant/addTenant_screen.dart';
 import 'package:property_care_taker/Utils/sharedPreferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:property_care_taker/Utils/api_constants.dart';
@@ -53,7 +53,7 @@ class TenantsListScreenState extends State<TenantsListScreen> {
     log("Headers: $headers");
 
 
-    final response = await http.get(url, headers: headers);
+    final response = await http.post(url, headers: headers);
 
     log("Response status code: ${response.statusCode}");
     log("Raw response body: ${response.body}");
@@ -123,7 +123,7 @@ class TenantsListScreenState extends State<TenantsListScreen> {
     return counts;
   }
 
-  @override
+  /*@override
   Widget build(BuildContext context) {
     log("[Build] TenantsListScreen building...");
     final properties = filteredProperties;
@@ -367,4 +367,43 @@ class TenantsListScreenState extends State<TenantsListScreen> {
       ),
     );
   }
-}
+}*/
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: Colors.white,
+    body: SafeArea(
+      child: Column(
+        children: [
+          Container(
+            alignment: Alignment.center,
+            width: double.infinity,
+            color: const Color.fromRGBO(31, 177, 152, 1),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: const Text(
+              'TENANT LIST',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const Expanded(
+            child: Center(
+              child: Text(
+                "Coming Soon",
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}}

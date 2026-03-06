@@ -1,309 +1,321 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:property_care_taker/Dashboard/addProperty_screen.dart';
+import 'package:property_care_taker/Dashboard/tenantsList_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  /// 📅 Current phone date
+  DateTime selectedDate = DateTime.now();
+
+  /// Format date like "Dec 21"
+  String get formattedDate {
+    return "${_monthName(selectedDate.month)} ${selectedDate.day}";
+  }
+
+  String _monthName(int month) {
+    const months = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+    return months[month - 1];
+  }
+
+  /// 📆 Date picker
+  Future<void> _pickDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(1),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(30),
-            decoration: const BoxDecoration(color: Colors.white),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Scaffold(
+      backgroundColor: Colors.grey[100],
+
+      body: SafeArea(
+        bottom: true,
+
+        /// ✅ OVERFLOW FIX IS HERE
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// 🔹 Overall Payment Summary
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(10.w),
+                color: Colors.white,
+                child: Column(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          "Overall Payment Summary",
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Overall Payment Summary",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.sp,
+                              ),
+                            ),
+                            SizedBox(height: 3.h),
+                            Text(
+                              "INR 50,00,000",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16.sp,
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          "INR 50,00,000",
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+
+                        /// 📅 DATE BUTTON
+                        OutlinedButton(
+                          onPressed: () => _pickDate(context),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.black),
+                            minimumSize: Size(100.w, 35.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 5.h,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/images/arrowleft.png',
+                                width: 18.w,
+                                height: 18.h,
+                              ),
+                              SizedBox(width: 4.w),
+                              Text(
+                                formattedDate,
+                                style: TextStyle(fontSize: 13.sp),
+                              ),
+                              SizedBox(width: 4.w),
+                              Image.asset(
+                                'assets/images/arrowright.png',
+                                width: 18.w,
+                                height: 18.h,
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.black),
-                        minimumSize: const Size(
-                          120,
-                          40,
-                        ), // <-- set width & height
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 1,
-                        ), // inner spacing
+
+                    SizedBox(height: 6.h),
+
+                    /// Progress bar
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 7,
+                          child: Container(
+                            height: 6.h,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1FB198),
+                              borderRadius: BorderRadius.circular(3.r),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: Container(
+                            height: 6.h,
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.only(
+                                topRight: Radius.circular(3.r),
+                                bottomRight: Radius.circular(3.r),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    SizedBox(height: 6.h),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Rent Paid\nINR 35,00,000",
+                          style: TextStyle(
+                            color: const Color(0xFF1FB198),
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                        Text(
+                          "Balance\nINR 15,00,000",
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              Container(height: 1.h, color: Colors.black),
+
+              /// Graph
+              Container(
+                width: double.infinity,
+                height: screenHeight * 0.25,
+                padding: EdgeInsets.all(8.w),
+                color: Colors.white,
+                child: Image.asset(
+                  "assets/images/homeGraph.png",
+                  fit: BoxFit.contain,
+                ),
+              ),
+
+              Container(height: 1.h, color: Colors.black),
+
+              /// Pie Chart
+              Container(
+                width: double.infinity,
+                height: screenHeight * 0.25,
+                padding: EdgeInsets.all(8.w),
+                color: Colors.white,
+                child: Image.asset(
+                  "assets/images/homePieChart.png",
+                  fit: BoxFit.contain,
+                ),
+              ),
+
+              Container(height: 1.h, color: Colors.black),
+
+              /// 🔹 Quick Services
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 12.w),
+                color: Colors.white,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(vertical: 25.h),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: const Color.fromRGBO(31, 177, 152, 1),
+                          width: 1.9,
+                        ),
                       ),
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          IconButton(onPressed:() {},
-                           icon: Image.asset("assets/images/arrowleft.png")),
-                          const SizedBox(width: 5),
-                          const Text("Dec 21"),
-                          const SizedBox(width: 5),
-                          IconButton(onPressed:() {},
-                           icon: Image.asset("assets/images/arrowright.png")),
+                          _quickItem("Share QR", "assets/images/qrcode.png", () {}),
+                          _quickItem(
+                            "Add Property",
+                            "assets/images/properties.png",
+                            () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AddPropertyScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                         /* _quickItem(
+                            "Tenant",
+                            "assets/images/Tenant.png",
+                            () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const TenantsListScreen(),
+                                ),
+                              );
+                            },
+                          ),*/
                         ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 1),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 7,
-                      child: Container(
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: Color(0xFF1FB198),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 3,
-                      child: Container(
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.only(
-                            topRight: Radius.circular(4),
-                            bottomRight: Radius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Rent Paid\nINR 35,00,000",
-                      style: TextStyle(color: Color(0xFF1FB198)),
-                    ),
-                    Text(
-                      "Balance\nINR 15,00,000",
-                      style: TextStyle(color: Colors.red),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(color: Colors.white),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Image.asset("assets/images/homeGraph.png"),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(color: Colors.white),
-            child: Column(
-              children: [
-                Image.asset("assets/images/homePieChart.png"),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          // Container(
-          //   padding: const EdgeInsets.symmetric(vertical: 16),
-          //   decoration: const BoxDecoration(color: Colors.white),
-          //   child: Row(
-          //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          //     children: [
-          //       _quickService(Icons.qr_code, "Share QR", () {}, Color.fromRGBO(31, 177, 152, 1)),
-          //       _quickService(Icons.add_business, "+ Property", () {
-          //         Navigator.push(
-          //           context,
-          //           MaterialPageRoute(builder: (_) => const AddPropertyScreen()),
-          //         );
-          //       }, Color.fromRGBO(31, 177, 152, 1)),
-          //       _quickService(Icons.person_add_alt, "+Tenant", () {}, Color.fromRGBO(31, 177, 152, 1)),
-          //     ],
-          //   ),
-          // ),
-          Center(
-            child: Stack(
-              children: [
-                // Main box
-                Container(
-                  width: MediaQuery.of(context).size.width * 0.95,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                    horizontal: 15,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(
-                      color: const Color.fromRGBO(31, 177, 152, 1),
-                      width: 2,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      GestureDetector(
-                        onTap: () {},
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Image.asset("assets/images/qrcode.png"),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              "Share QR",
-                              style: TextStyle(
-                                color: Color.fromRGBO(83, 83, 83, 1),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const AddPropertyScreen(),
-                            ),
-                          );
-                        },
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Image.asset(
-                                "assets/images/properties.png",
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              "+ Property",
-                              style: TextStyle(
-                                color: Color.fromRGBO(83, 83, 83, 1),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {},
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Image.asset("assets/images/Tenant.png"),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              "+ Tenant",
-                              style: TextStyle(
-                                color: Color.fromRGBO(83, 83, 83, 1),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                
 
-                // Quick Services label floating on top border
-                Container(
-                  // height: 431,
-                  // width: 732,
-                  
-                  child: Positioned(
-                    left: 0,
-                    right: 0,
-                    top: -5,
-                    child: Center(
-                      child: Container(
-                        color: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: const Text(
-                          "Quick Services",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color.fromRGBO(
-                              18,
-                              94,
-                              81,
-                              1,
-                            ), //rgba(18, 94, 81, 1)
+                    Positioned(
+                      top: -10,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 2,
+                          ),
+                          color: Colors.white,
+                          child: const Text(
+                            "Quick Services",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: Color.fromRGBO(18, 94, 81, 1),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _quickItem(String label, String iconPath, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        children: [
+          SizedBox(
+            width: 39.w,
+            height: 39.w,
+            child: Padding(
+              padding: EdgeInsets.all(4.w),
+              child: Image.asset(iconPath),
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: const Color.fromRGBO(83, 83, 83, 1),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-Widget _quickService(IconData icon, String label, VoidCallback onPressed, Color iconColor) {
-  return ElevatedButton(
-    style: ElevatedButton.styleFrom(
-      shadowColor: Colors.white,
-      backgroundColor: Colors.white,
-      foregroundColor: iconColor,
-    ),
-    onPressed: onPressed,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 28, color: iconColor),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Color.fromRGBO(31, 177, 152, 1),
-          ),
-        ),
-      ],
-    ),
-  );
 }

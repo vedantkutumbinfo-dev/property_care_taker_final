@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:property_care_taker/Screens/signIn_screen.dart';
 
 class PasswordSuccessScreen extends StatelessWidget {
@@ -7,102 +8,103 @@ class PasswordSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF2E2E2E), // Dark background from Figma
+      backgroundColor: const Color(0xFF2E2E2E),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.only(left: 32,right: 31,top: 283,bottom: 282),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Container(
-            width: 367,
-            height: 367,
-            padding: const EdgeInsets.all(24),
+            width: 1.sw,
+            constraints: BoxConstraints(
+              maxWidth: 360.w,
+            ),
+            padding: EdgeInsets.symmetric(
+              horizontal: 24.w,
+              vertical: 28.h,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.r),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.1),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
+                  blurRadius: 12.r,
+                  offset: Offset(0, 6.h),
                 ),
               ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                //SizedBox(height: 56,),
-                // Checkmark Icon
-                Padding(
-                  padding:  EdgeInsets.only(top: 35),
-                  child: Container(
-                    height: 84,
-                    width: 84 ,
-                    padding:  EdgeInsets.all(12),
-                    decoration:  BoxDecoration(
-                      color: Color.fromRGBO(222, 250, 246, 1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Container(
-                      child: const Icon(
-                        Icons.check,
-                        color: Color.fromRGBO(31, 177, 152, 1),
-                        size: 55,
-                      ),
-                    ),
+                /// Check Icon
+                Container(
+                  height: 84.h,
+                  width: 84.w,
+                  padding: EdgeInsets.all(12.w),
+                  decoration: const BoxDecoration(
+                    color: Color.fromRGBO(222, 250, 246, 1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.check,
+                    color: const Color.fromRGBO(31, 177, 152, 1),
+                    size: 55.sp,
                   ),
                 ),
-                const SizedBox(height: 26),
-          
-                // Title Text
-                const Text(
+
+                SizedBox(height: 26.h),
+
+                /// Title
+                Text(
                   'Password Changed Successful',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Poppins',
-                    fontSize: 18,
-                    color: Color.fromRGBO(31, 177, 152,1),
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.w600,
+                    color: const Color.fromRGBO(31, 177, 152, 1),
                   ),
                 ),
-                const SizedBox(height: 11),
-          
-                // Subtext
-                const Text(
+
+                SizedBox(height: 11.h),
+
+                /// Subtext
+                Text(
                   'Your password has changed',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     color: Colors.black54,
                   ),
                 ),
-                const SizedBox(height: 37),
-          
-                // Done Button
+
+                SizedBox(height: 32.h),
+
+                /// Button
                 SizedBox(
-                  width: 225,
-                  height: 41,
+                  width: 225.w,
+                  height: 41.h,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => const SignInScreen (),
-                                ),
-                              );
-                    
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SignInScreen(),
+                        ),
+                      );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromRGBO(31, 177, 152, 1),
+                      backgroundColor:
+                          const Color.fromRGBO(31, 177, 152, 1),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(11),
+                        borderRadius: BorderRadius.circular(11.r),
                       ),
                       elevation: 4,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Go to Login Page',
                       style: TextStyle(
                         fontFamily: 'Poppins',
-                        fontSize: 14,
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: 1.2,

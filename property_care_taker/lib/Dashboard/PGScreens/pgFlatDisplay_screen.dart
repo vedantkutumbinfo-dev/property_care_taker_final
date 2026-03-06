@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:property_care_taker/Dashboard/PGScreens/AddRoom.dart';
 import 'package:property_care_taker/Dashboard/PGScreens/addNewFlat_screen.dart';
 import 'package:property_care_taker/Dashboard/PGScreens/pgFlatTenentDetails_screen.dart';
 import 'package:property_care_taker/Dashboard/PGScreens/pgRoomDisplay_screen.dart';
@@ -24,6 +25,8 @@ class PGFlatDisplayListScreen extends StatefulWidget {
 
 class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
     with SingleTickerProviderStateMixin {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = "";
   late TabController _tabController;
   List<Map<String, dynamic>> apartments = [];
   bool isLoading = true;
@@ -47,8 +50,95 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: tabs.length, vsync: this);
+
+    _tabController = TabController(length: 4, vsync: this)..addListener(() {
+      setState(() {});
+    });
+
     fetchFlats();
+  }
+
+  List<Map<String, dynamic>> get filteredFlats {
+    List<Map<String, dynamic>> baseList;
+
+    switch (_tabController.index) {
+      case 1: // Booked (at least one non-available room)
+        baseList =
+            apartments.where((flat) {
+              final rooms = List<Map<String, dynamic>>.from(
+                flat["rooms"] ?? [],
+              );
+              return rooms.any((r) => r["status"] != "Available");
+            }).toList();
+        break;
+
+      case 2: // Available (all rooms available)
+        baseList =
+            apartments.where((flat) {
+              final rooms = List<Map<String, dynamic>>.from(
+                flat["rooms"] ?? [],
+              );
+              return rooms.every((r) => r["status"] == "Available");
+            }).toList();
+        break;
+
+      case 3: // Notice (none for PG)
+        baseList = [];
+        break;
+
+      default:
+        baseList = apartments;
+    }
+
+    if (_searchQuery.isEmpty) return baseList;
+
+    return baseList.where((flat) {
+      final flatNumber = flat["flatNumber"]?.toString().toLowerCase() ?? "";
+      final wing = flat["wing"]?.toString().toLowerCase() ?? "";
+
+      final combined = "$wing$flatNumber";
+      final search = _searchQuery.replaceAll(" ", "").toLowerCase();
+
+      return flatNumber.contains(search) ||
+          wing.contains(search) ||
+          combined.contains(search);
+    }).toList();
+  }
+
+  Future<void> deleteRoom(String flatId, String roomId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token') ?? '';
+
+      final response = await http.put(
+        Uri.parse(ApiConstants.removeRoom), // baseUrl + /remove-room
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+          'x-access-token': token,
+        },
+        body: jsonEncode({
+          "pgId": widget.propertyId,
+          "flatId": flatId,
+          "roomId": roomId,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        fetchFlats(); // refresh list
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Room deleted successfully")),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'] ?? "Delete failed")),
+        );
+      }
+    } catch (e) {
+      log("Delete room error: $e");
+    }
   }
 
   Future<void> fetchFlats() async {
@@ -92,48 +182,32 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
       final pgData = body['data'];
       final List<dynamic> flats = pgData['flats'] ?? [];
 
-      final List<Map<String, dynamic>> structuredList = [];
-
-      for (final flat in flats) {
-        String flatNumber = flat['flatNumber'].toString();
-        String wing = flat['wing']?.toString() ?? "";
-
-        // Check if this flat already exists
-        final existingFlatIndex = structuredList.indexWhere(
-          (f) => f["flatNumber"] == flatNumber && f["wing"] == wing,
-        );
-
-        // Convert room list
-        List<Map<String, dynamic>> roomList =
-            (flat['rooms'] ?? []).map<Map<String, dynamic>>((room) {
-              return {
-                "roomNumber": room['roomNumber'],
-                "beds": room['beds'] ?? [],
-              };
-            }).toList();
-
-        if (existingFlatIndex != -1) {
-          // Flat already exists → append rooms
-          structuredList[existingFlatIndex]["rooms"].addAll(roomList);
-        } else {
-          // Add new flat
-          structuredList.add({
-            "flatId": flat['_id'].toString(),
-            "flatNumber": flatNumber,
-            "flatType": flat['flatType'].toString(),
-            "wing": wing,
-            "rooms": roomList,
-            "pgName": pgData['name'] ?? '',
-            "pgAddress1": pgData['pgAddress1'] ?? '',
-            "pgAddress2": pgData['pgAddress2'] ?? '',
-            "ownerName": pgData['ownerName'] ?? '',
-            "mobile": pgData['mobileNumber'] ?? '',
-            "alternateMobile": pgData['altMoNo'] ?? '',
-            "email": pgData['email'] ?? '',
-            "ownerAddress": pgData['ownerAddress'] ?? '',
-          });
-        }
-      }
+      final List<Map<String, dynamic>> structuredList =
+          flats.map<Map<String, dynamic>>((flat) {
+            return {
+              "flatId": flat['_id'].toString(),
+              "flatNumber": flat['flatNumber'].toString(),
+              "flatType": flat['flatType'],
+              "wing": flat['wing'] ?? "",
+              "rooms":
+                  (flat['rooms'] ?? []).map<Map<String, dynamic>>((room) {
+                    return {
+                      "_id": room['_id'],
+                      "roomNumber": room['roomNumber'],
+                      "beds": room['beds'] ?? [],
+                      "status": room['status'], // 🔥 REQUIRED
+                    };
+                  }).toList(),
+              "pgName": pgData['name'],
+              "pgAddress1": pgData['pgAddress1'],
+              "pgAddress2": pgData['pgAddress2'],
+              "ownerName": pgData['ownerName'],
+              "mobile": pgData['mobileNumber'],
+              "alternateMobile": pgData['altMoNo'],
+              "email": pgData['email'],
+              "ownerAddress": pgData['ownerAddress'],
+            };
+          }).toList();
 
       setState(() {
         apartments = structuredList;
@@ -143,6 +217,153 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
       log("Error: $e");
       setState(() => isLoading = false);
     }
+  }
+
+  Widget flatRow(Map<String, dynamic> flat) {
+    final rooms = List<Map<String, dynamic>>.from(flat['rooms'] ?? []);
+
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () async {
+            final result = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (_) => PGFlatDetailsAddRoomScreen(
+                      pgId: widget.propertyId,
+                      flatData: flat,
+                    ),
+              ),
+            );
+
+            if (result == true) {
+              fetchFlats(); // 🔥 THIS IS THE KEY
+            }
+          },
+
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // LEFT BAR
+                Container(width: 4, height: 36, color: Colors.indigo),
+                const SizedBox(width: 10),
+
+                // FLAT NUMBER
+                SizedBox(
+                  width: 60,
+                  child: Text(
+                   // "Flat  ${flat['wing']} ${flat['flatNumber']}",
+                   " ${flat['wing']} ${flat['flatNumber']}",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+
+                // ROOMS
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children:
+                        rooms.map((room) {
+                          final isAvailable = room['status'] == "Available";
+
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+
+                            // 👉 Normal Tap → Open Room
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (_) => PGRoomDetailsScreen(
+                                        pgId: widget.propertyId,
+                                        pgName: widget.pgName,
+                                        flatId: flat['flatId'],
+                                        flatNumber: int.parse(
+                                          flat['flatNumber'].toString(),
+                                        ),
+                                        roomId: room['_id'],
+                                        roomNumber: room['roomNumber'],
+                                        flatData: flat,
+                                      ),
+                                ),
+                              );
+                            },
+
+                            // 🔥 Long Press → Show Delete Dialog
+                            onLongPress: () {
+                              showDialog(
+                                context: context,
+                                builder:
+                                    (context) => AlertDialog(
+                                      title: const Text("Delete Room"),
+                                      content: Text(
+                                        "Are you sure you want to delete Room ${room['roomNumber']}?",
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed:
+                                              () => Navigator.pop(context),
+                                          child: const Text("Cancel"),
+                                        ),
+                                        TextButton(
+                                          onPressed: () async {
+                                            Navigator.pop(context);
+                                            await deleteRoom(
+                                              flat['flatId'],
+                                              room['_id'],
+                                            );
+                                          },
+                                          child: const Text(
+                                            "Delete",
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                              );
+                            },
+
+                            child: Container(
+                              width: 36,
+                              height: 28,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color:
+                                    room['status'] == "Available"
+                                        ? Colors.green
+                                        : Colors.green.shade400,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                "R${room['roomNumber']}",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        /// ✅ DIVIDER BETWEEN FLATS
+        const Divider(height: 1, thickness: 1, color: Colors.black26),
+      ],
+    );
   }
 
   @override
@@ -208,14 +429,20 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
                             border: Border.all(color: Colors.black, width: 1),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(Icons.search, color: Colors.grey),
                               SizedBox(width: 8),
                               Expanded(
                                 child: TextField(
-                                  decoration: InputDecoration(
-                                    hintText: "Search",
+                                  controller: _searchController,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _searchQuery = value.toLowerCase();
+                                    });
+                                  },
+                                  decoration: const InputDecoration(
+                                    hintText: "Search Flat Number",
                                     border: InputBorder.none,
                                   ),
                                 ),
@@ -226,8 +453,8 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
                       ),
                       const SizedBox(width: 10),
                       ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
+                        onPressed: () async {
+                          final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder:
@@ -237,6 +464,10 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
                                   ),
                             ),
                           );
+
+                          if (result == true) {
+                            fetchFlats(); // 🔥 REQUIRED
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2D3E50),
@@ -277,132 +508,16 @@ class _PGFlatDisplayScreenState extends State<PGFlatDisplayListScreen>
                           ? const Center(child: CircularProgressIndicator())
                           : apartments.isEmpty
                           ? const Center(child: Text("No flats found"))
-                          : ListView.builder(
-                            itemCount: apartments.length,
-                            itemBuilder: (context, index) {
-                              final flat = apartments[index];
-                              final rooms =
-                                  (flat["rooms"] as List)
-                                      .map(
-                                        (room) =>
-                                            Map<String, dynamic>.from(room),
-                                      )
-                                      .toList();
+                          : Builder(
+                            builder: (context) {
+                              final list = filteredFlats;
 
-                              //---Navigates to the Flat info---
-                              return GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (_) => PGFlatTenentDetailsScreen(
-                                            flatId: flat['flatId'],
-                                            flatNumber: flat['flatNumber'],
-                                            pgName: widget.pgName,
-                                            rooms: rooms,
-                                            flatData: flat,
-                                            propertyId: widget.propertyId,
-                                          ),
-                                    ),
-                                  );
+                              return ListView.builder(
+                                itemCount: list.length,
+                                itemBuilder: (context, index) {
+                                  final flat = list[index];
+                                  return flatRow(flat);
                                 },
-                                child: Column(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 10,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "${flat["wing"]} ${flat["flatNumber"]}",
-                                            style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 20),
-                                          Wrap(
-                                            spacing: 8,
-                                            children:
-                                                rooms.map((roomData) {
-                                                  final roomNumber =
-                                                      roomData["roomNumber"]
-                                                          .toString();
-                                                  //---Navigates to rooms info---
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      Navigator.push(
-                                                        context,
-                                                        MaterialPageRoute(
-                                                          builder:
-                                                              (
-                                                                _,
-                                                              ) => PGRoomDetailsScreen(
-                                                                flatId:
-                                                                    flat['flatId'],
-                                                                flatNumber:
-                                                                    int.tryParse(
-                                                                      flat['flatNumber']
-                                                                          .toString(),
-                                                                    ) ??
-                                                                    0,
-                                                                roomNumber:
-                                                                    int.tryParse(
-                                                                      roomNumber,
-                                                                    ) ??
-                                                                    0,
-                                                                pgName:
-                                                                    flat['pgName'],
-                                                                rooms:
-                                                                    roomData["beds"] ??
-                                                                    [],
-                                                              ),
-                                                          settings:
-                                                              RouteSettings(
-                                                                arguments: flat,
-                                                              ),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Container(
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 12,
-                                                            vertical: 8,
-                                                          ),
-                                                      color:
-                                                          const Color.fromRGBO(
-                                                            22,
-                                                            161,
-                                                            99,
-                                                            1,
-                                                          ),
-                                                      child: Text(
-                                                        "R$roomNumber",
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                }).toList(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-                                    if (index != apartments.length - 1)
-                                      const Divider(
-                                        color: Colors.black26,
-                                        thickness: 1,
-                                      ),
-                                  ],
-                                ),
                               );
                             },
                           ),
